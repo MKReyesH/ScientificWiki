@@ -1,23 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://MKReyesH.github.io/ScientificWiki/doc/Physics/example3.html</loc>
-    <lastmod>2026-05-30T19:47:00.365Z</lastmod>
+    <loc>https://MKReyesH.github.io/ScientificWiki/index.html</loc>
+    <lastmod>2026-12-01T14:06:34.353Z</lastmod>
   </url>
   <url>
-    <loc>https://MKReyesH.github.io/ScientificWiki/doc/Examples/example1.html</loc>
-    <lastmod>2026-05-30T19:47:00.365Z</lastmod>
+    <loc>https://MKReyesH.github.io/ScientificWiki/doc/Examples/example3.html</loc>
+    <lastmod>2026-12-01T14:06:34.349Z</lastmod>
+  </url>
+  <url>
+    <loc>https://MKReyesH.github.io/ScientificWiki/doc/Examples/example5.html</loc>
+    <lastmod>2026-12-01T14:06:34.349Z</lastmod>
   </url>
   <url>
     <loc>https://MKReyesH.github.io/ScientificWiki/about.html</loc>
-    <lastmod>2026-05-30T19:47:00.364Z</lastmod>
+    <lastmod>2026-12-01T14:06:34.348Z</lastmod>
   </url>
   <url>
-    <loc>https://MKReyesH.github.io/ScientificWiki/index.html</loc>
-    <lastmod>2026-05-30T19:47:00.368Z</lastmod>
+    <loc>https://MKReyesH.github.io/ScientificWiki/doc/Examples/example1.html</loc>
+    <lastmod>2026-12-01T14:06:34.349Z</lastmod>
+  </url>
+  <url>
+    <loc>https://MKReyesH.github.io/ScientificWiki/doc/Examples/example4.html</loc>
+    <lastmod>2026-12-01T14:06:34.349Z</lastmod>
   </url>
   <url>
     <loc>https://MKReyesH.github.io/ScientificWiki/doc/Examples/example2.html</loc>
-    <lastmod>2026-05-30T19:47:00.365Z</lastmod>
+    <lastmod>2026-12-01T14:06:34.349Z</lastmod>
   </url>
 </urlset>
