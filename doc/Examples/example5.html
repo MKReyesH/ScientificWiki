@@ -213,7 +213,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <style>
 .dynamic-diagram {
   position: relative;
-  margin-block: 1rem;
+  margin: 1rem auto;
+  max-width: 100%;
   overflow: hidden;
   border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius);
@@ -671,7 +672,7 @@ window.Quarto = {
 <li><code>size: net</code> subtracts the outgoing count from the incoming count. A node with three incoming and one outgoing arrow gets a score of 2. A node with equal counts gets a score of 0.</li>
 </ul>
 <p>Repeated links between the same two nodes in the same direction count once.</p></li>
-<li><p><code>height</code> sets the diagram height in whole pixels (default <code>400</code>, minimum <code>200</code>).</p></li>
+<li><p><code>width</code> and <code>height</code> set the diagram frame in whole pixels (at least 200). By default, the frame uses the available width and is 400 pixels high. When you set a width, the frame is centered and shrinks to fit on narrower screens.</p></li>
 </ul>
 <p>Give a diagram an ID, as in <code>~~~ {#procedure .dynamic-diagram}</code>, to link to it from elsewhere on the page.</p>
 </section>
@@ -692,11 +693,12 @@ window.Quarto = {
 <p>Write <code>A --&gt; B</code> to connect two steps or <code>A -- label --&gt; B</code> to put text on the arrow. Step names and arrow labels accept inline LaTeX math. Ordinary hyphens and minus signs are fine. Keep the spaced <code>--</code> and <code>--&gt;</code> tokens for writing arrows. In this example, the result of the <span class="math inline">\(\chi^2\)</span> check determines which step to follow.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="in">~~~ {#procedure .dynamic-diagram}</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="in">layout: flow</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="in">Collect data --&gt; Check $\chi^2$ {shape="ellipse" color="#69adff"}</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="in">Check $\chi^2$ -- $\chi^2 &lt; 1$ --&gt; Analyze results</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="in">Check $\chi^2$ -- $\chi^2 \ge 1$ --&gt; Review measurements</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="in">~~~</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="procedure" class="dynamic-diagram" style="height:400px" data-diagram="{&quot;direction&quot;:&quot;vertical&quot;,&quot;graph&quot;:0,&quot;highlight&quot;:&quot;all&quot;,&quot;layout&quot;:&quot;flow&quot;,&quot;size&quot;:&quot;uniform&quot;}">
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="in">width: 600</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="in">Collect data --&gt; Check $\chi^2$ {shape="ellipse" color="#69adff"}</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="in">Check $\chi^2$ -- $\chi^2 &lt; 1$ --&gt; Analyze results</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="in">Check $\chi^2$ -- $\chi^2 \ge 1$ --&gt; Review measurements</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="in">~~~</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="procedure" class="dynamic-diagram" style="height:400px;width:600px" data-diagram="{&quot;direction&quot;:&quot;vertical&quot;,&quot;graph&quot;:0,&quot;highlight&quot;:&quot;all&quot;,&quot;layout&quot;:&quot;flow&quot;,&quot;size&quot;:&quot;uniform&quot;}">
 
 </div>
 <p>Hover over a step to highlight its connections. Click a node without a URL to keep its connections highlighted, or click the background to clear them. Drag the background to pan. Use the buttons to zoom, reset the view, or open the diagram in fullscreen. You can also hold Ctrl or Command while scrolling to zoom.</p>
