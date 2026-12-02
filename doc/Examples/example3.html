@@ -259,7 +259,7 @@ div.csl-indent {
   overflow: visible !important;
 }
 .tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-title {
-  white-space: normal;
+  white-space: pre-wrap;
   overflow-wrap: break-word;
 }
 .tabulator .tabulator-header .tabulator-col.tabulator-sortable:hover {
@@ -314,7 +314,7 @@ div.csl-indent {
 }
 .tabulator-row .tabulator-cell {
   border-right-color: var(--bs-border-color) !important;
-  white-space: normal;
+  white-space: pre-wrap;
   overflow-wrap: break-word;
 }
 
@@ -711,7 +711,7 @@ window.Quarto = {
 <p>Standard Markdown tables, as shown in the <a href="../../doc/Examples/example1.html">Quarto Markdown Guide</a>, work well for small static datasets. For larger scientific tables requiring live search, sorting, unit conversions, LaTeX math, or literature references, this template provides a custom <code>dynamic-tables</code> filter that renders interactive Tabulator tables directly from <code>.csv</code> files.</p>
 <section id="quick-one-line-insertion" class="level1">
 <h1>Quick One-Line Insertion</h1>
-<p>Use one record per line in the CSV, including the header. Enclose fields that contain commas in double quotes.</p>
+<p>Start the CSV with a header row. Give every row the same number of fields as the header, leaving a field empty when its value is missing. Enclose a field in straight double quotes if it contains a comma, a line break, or a double quote. Write a literal double quote inside a quoted field as <code>""</code>. Spaces around fields are allowed, as in <code>a, "b,c", d</code>.</p>
 <p>To render a CSV file with default interactive settings, write a standalone paragraph starting with <code>!dynamic-table:</code> followed by the file path:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>!dynamic-table: data/Examples/example-table.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This enables search, clickable column sorting, pagination (15 rows per page, hidden automatically when all rows fit on a single page):</p>
