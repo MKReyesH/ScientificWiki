@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>QED LIV Lower Bounds Table – CAPICLE Gamma LIV</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-027a8b0473c750ee69c81c8d6cc89163.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-aed60f1b90db332e11d368deff4cf774.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-027a8b0473c750ee69c81c8d6cc89163.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/scientificwiki-shared-utils-1.0.0/shared-utils.js"></script>
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+/* Sidebar layout: inline beside search input when present */
+.sidebar-search.has-theme-toggle {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.sidebar-search.has-theme-toggle #quarto-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.sidebar-search.has-theme-toggle .sidebar-tools-main {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-search.has-theme-toggle .sidebar-tools-main .quarto-color-scheme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius, 0.375rem);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color) !important;
+  opacity: 0.85;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.sidebar-search.has-theme-toggle .sidebar-tools-main .quarto-color-scheme-toggle:hover {
+  opacity: 1;
+  background-color: var(--bs-tertiary-bg);
+}
+
+/* Fallback if sidebar search is disabled */
+.sidebar-header {
+  position: relative;
+}
+
+.sidebar-header > .sidebar-tools-main {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-header > .sidebar-tools-main .quarto-color-scheme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: var(--bs-border-radius, 0.375rem);
+  color: var(--bs-body-color) !important;
+  opacity: 0.85;
+}
+
+/* Navbar color adaptation */
+.navbar .quarto-color-scheme-toggle {
+  color: var(--bs-navbar-color, currentColor) !important;
+}
+
+/* 3-state theme icons (inherits Quarto's native .bi inline-block & baseline alignment) */
+.quarto-color-scheme-toggle[data-theme-mode] .bi::before {
+  background-image: none !important;
+  background-color: currentColor;
+  -webkit-mask: no-repeat center / 1rem 1rem;
+  mask: no-repeat center / 1rem 1rem;
+}
+
+/* Automatic (System) — half-circle */
+.quarto-color-scheme-toggle[data-theme-mode="auto"] .bi::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 15A7 7 0 1 0 8 1zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 15A7 7 0 1 0 8 1zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16'/%3E%3C/svg%3E");
+}
+
+/* Light — sun */
+.quarto-color-scheme-toggle[data-theme-mode="light"] .bi::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708'/%3E%3C/svg%3E");
+}
+
+/* Dark — moon */
+.quarto-color-scheme-toggle[data-theme-mode="dark"] .bi::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278'/%3E%3Cpath d='M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.73 1.73 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.73 1.73 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.73 1.73 0 0 0 1.097-1.097zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278'/%3E%3Cpath d='M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.73 1.73 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.73 1.73 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.73 1.73 0 0 0 1.097-1.097zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z'/%3E%3C/svg%3E");
+}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/tabulator-tables@5.5.2/dist/css/tabulator.min.css">
+<style>
+.tabulator-container-wrap {
+  margin: 1.5rem auto;
+  justify-self: center;
+  font-size: 0.9em;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.tabulator {
+  border: 1px solid var(--bs-border-color);
+  background-color: var(--bs-body-bg) !important;
+  color: var(--bs-body-color) !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+.tabulator .tabulator-header {
+  background-color: var(--bs-tertiary-bg) !important;
+  border-bottom: 1px solid var(--bs-border-color) !important;
+  color: var(--bs-body-color) !important;
+}
+.tabulator .tabulator-header .tabulator-col {
+  background-color: transparent !important;
+  border-right-color: var(--bs-border-color) !important;
+  color: var(--bs-body-color) !important;
+  overflow: visible !important;
+}
+.tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-title {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable:hover {
+  background-color: var(--bs-secondary-bg) !important;
+}
+.tabulator .tabulator-header .tabulator-col .tabulator-col-sorter .tabulator-arrow {
+  border-bottom-color: var(--bs-secondary-color);
+}
+.tabulator .tabulator-header .tabulator-col[aria-sort="ascending"] .tabulator-col-sorter .tabulator-arrow {
+  border-bottom-color: var(--bs-body-color);
+}
+.tabulator .tabulator-header .tabulator-col[aria-sort="descending"] .tabulator-col-sorter .tabulator-arrow {
+  border-top-color: var(--bs-body-color);
+}
+.tabulator-col-content {
+  overflow: visible !important;
+}
+.tabulator-header .tabulator-col-title-holder {
+  align-items: flex-start !important;
+}
+.tabulator-header .tabulator-col-sorter {
+  align-self: flex-start !important;
+  margin-top: 2px !important;
+}
+.tabulator-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tabulator-header-filter {
+  margin-top: 4px !important;
+}
+
+.tabulator .tabulator-tableholder {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.tabulator .tabulator-tableholder .tabulator-table {
+  background-color: var(--bs-body-bg) !important;
+  color: var(--bs-body-color) !important;
+}
+.tabulator-row {
+  background-color: var(--bs-body-bg) !important;
+  border-bottom-color: var(--bs-border-color) !important;
+  color: var(--bs-body-color) !important;
+}
+.tabulator-row.tabulator-row-even {
+  background-color: var(--bs-tertiary-bg) !important;
+}
+.tabulator-row.tabulator-selectable:hover {
+  background-color: var(--bs-secondary-bg) !important;
+}
+.tabulator-row .tabulator-cell {
+  border-right-color: var(--bs-border-color) !important;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.tabulator-cell > [data-citation-cell] {
+  white-space: normal;
+}
+
+.tabulator-footer {
+  background-color: var(--bs-tertiary-bg) !important;
+  border-top: 1px solid var(--bs-border-color) !important;
+  color: var(--bs-body-color) !important;
+}
+.tabulator .tabulator-footer .tabulator-paginator {
+  color: var(--bs-body-color) !important;
+}
+.tabulator .tabulator-footer .tabulator-page,
+.tabulator .tabulator-footer .tabulator-page-size {
+  background-color: var(--bs-body-bg) !important;
+  border: 1px solid var(--bs-border-color) !important;
+  color: var(--bs-body-color) !important;
+}
+.tabulator .tabulator-footer .tabulator-page.active {
+  background-color: var(--wiki-accent-surface) !important;
+  border-color: var(--bs-link-color) !important;
+}
+.tabulator .tabulator-footer .tabulator-page:not(.disabled, .active):hover {
+  background-color: var(--bs-secondary-bg) !important;
+  color: var(--bs-body-color) !important;
+}
+
+.tabulator mjx-container {
+  margin: 0 !important;
+}
+
+.tabulator-unified-select {
+  display: block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  font-size: 0.75rem !important;
+  padding: 0.2rem 1.6rem 0.2rem 0.4rem !important;
+  line-height: 1.2 !important;
+  cursor: pointer !important;
+}
+
+.dynamic-table-refs {
+  margin-top: 1.5rem;
+}
+
+.dynamic-table-refs > .csl-bib-body {
+  font-size: 0.9em;
+  opacity: 0.9;
+  overflow-wrap: break-word;
+}
+
+.tabulator:has([data-citation-cell]) {
+  transform: none;
+}
+
+.tabulator .dynamic-table-source-preview {
+  font: inherit;
+  text-align: inherit;
+  white-space: inherit;
+}
+
+.tippy-content:has(> .dynamic-table-source-card) {
+  padding: 0;
+}
+
+.dynamic-table-source-card {
+  overflow: hidden;
+  border-radius: inherit;
+  overflow-wrap: anywhere;
+}
+
+.dynamic-table-source-card figure {
+  margin: 0;
+}
+
+.dynamic-table-source-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dynamic-table-source-card figcaption {
+  padding: 0.25rem 0.75rem 0;
+  font-size: 0.75em;
+}
+
+.dynamic-table-source-details {
+  padding: 0.5rem 0.75rem;
+}
+
+.dynamic-table-source-names {
+  max-height: 4.5em;
+  overflow-y: auto;
+}
+
+</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../include/theme-config.css">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../img/logo/logo_white.png" alt="" class="navbar-logo light-content">
+    <img src="../img/logo/logo_white.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">CAPICLE Gamma LIV</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-examples" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Examples</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-examples">    
+        <li>
+    <a class="dropdown-item" href="../doc/Examples/example1.html">
+ <span class="dropdown-text">How to write in Quarto Markdown</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../doc/Examples/example2.html">
+ <span class="dropdown-text">How to use LaTeX syntax</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../doc/Examples/example3.html">
+ <span class="dropdown-text">How to make dynamic tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../doc/Examples/example4.html">
+ <span class="dropdown-text">How to make dynamic plots</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../doc/Examples/example5.html">
+ <span class="dropdown-text">How to make dynamic diagrams</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link active" href="../doc/bounds.html" aria-current="page"> 
+<span class="menu-text">Bounds</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../doc/backgrounds.html"> 
+<span class="menu-text">Backgrounds</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/CAPICLE/GammaWeb"> <i class="bi bi-github" role="img" aria-label="GitHub Project">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">QED LIV Lower Bounds Table</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="tabulator-container-wrap" data-headers="[&quot;Messenger&quot;,&quot;Sign&quot;,&quot;Effect&quot;,&quot;delta(0)&quot;,&quot;ELIV(1)&quot;,&quot;ELIV(2)&quot;,&quot;CL%&quot;,&quot;Source&quot;,&quot;Reference&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Gamma rays&quot;,&quot;col_1&quot;:&quot;±&quot;,&quot;col_2&quot;:&quot;Birefringence&quot;,&quot;col_3&quot;:&quot;&quot;,&quot;col_4&quot;:&quot;1e16&quot;,&quot;col_5&quot;:&quot;&quot;,&quot;col_6&quot;:&quot;&quot;,&quot;col_7&quot;:&quot;GRB 140206A&quot;,&quot;col_8&quot;:&quot;Gotz:2014vza&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;Gamma rays&quot;,&quot;col_1&quot;:&quot;+&quot;,&quot;col_2&quot;:&quot;Time delays&quot;,&quot;col_3&quot;:&quot;&quot;,&quot;col_4&quot;:&quot;9.02&quot;,&quot;col_5&quot;:&quot;5.74e-8&quot;,&quot;col_6&quot;:&quot;95&quot;,&quot;col_7&quot;:&quot;GRB 221009A&quot;,&quot;col_8&quot;:&quot;LHAASO:2024lub&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;Gamma rays&quot;,&quot;col_1&quot;:&quot;-&quot;,&quot;col_2&quot;:&quot;Time delays&quot;,&quot;col_3&quot;:&quot;&quot;,&quot;col_4&quot;:&quot;8.20&quot;,&quot;col_5&quot;:&quot;5.66e-8&quot;,&quot;col_6&quot;:&quot;95&quot;,&quot;col_7&quot;:&quot;GRB 221009A&quot;,&quot;col_8&quot;:&quot;LHAASO:2024lub&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Gamma rays&quot;,&quot;col_1&quot;:&quot;+&quot;,&quot;col_2&quot;:&quot;Pair decay&quot;,&quot;col_3&quot;:&quot;&quot;,&quot;col_4&quot;:&quot;1.39e5&quot;,&quot;col_5&quot;:&quot;1.17e-4&quot;,&quot;col_6&quot;:&quot;95&quot;,&quot;col_7&quot;:&quot;LHAASO J2032+4102&quot;,&quot;col_8&quot;:&quot;Chen:2021hen&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Gamma rays&quot;,&quot;col_1&quot;:&quot;+&quot;,&quot;col_2&quot;:&quot;Pair decay&quot;,&quot;col_3&quot;:&quot;&quot;,&quot;col_4&quot;:&quot;1.16e5&quot;,&quot;col_5&quot;:&quot;1.04e-4&quot;,&quot;col_6&quot;:&quot;95&quot;,&quot;col_7&quot;:&quot;LHAASO J2032+4102&quot;,&quot;col_8&quot;:&quot;Cao:2021tat&quot;,&quot;id&quot;:4},{&quot;col_0&quot;:&quot;Gamma rays&quot;,&quot;col_1&quot;:&quot;+&quot;,&quot;col_2&quot;:&quot;Photon splitting&quot;,&quot;col_3&quot;:&quot;&quot;,&quot;col_4&quot;:&quot;&quot;,&quot;col_5&quot;:&quot;1.81e-3&quot;,&quot;col_6&quot;:&quot;95&quot;,&quot;col_7&quot;:&quot;LHAASO J2032+4102&quot;,&quot;col_8&quot;:&quot;Cao:2021tat&quot;,&quot;id&quot;:5},{&quot;col_0&quot;:&quot;Gamma rays&quot;,&quot;col_1&quot;:&quot;-&quot;,&quot;col_2&quot;:&quot;Breit-Wheeler&quot;,&quot;col_3&quot;:&quot;&quot;,&quot;col_4&quot;:&quot;4.70&quot;,&quot;col_5&quot;:&quot;1.17e-7&quot;,&quot;col_6&quot;:&quot;&quot;,&quot;col_7&quot;:&quot;Multi-source&quot;,&quot;col_8&quot;:&quot;Lang:2018yog&quot;,&quot;id&quot;:6},{&quot;col_0&quot;:&quot;Gamma rays&quot;,&quot;col_1&quot;:&quot;-&quot;,&quot;col_2&quot;:&quot;Bethe-Heitler&quot;,&quot;col_3&quot;:&quot;&quot;,&quot;col_4&quot;:&quot;&quot;,&quot;col_5&quot;:&quot;1.72e-8&quot;,&quot;col_6&quot;:&quot;95&quot;,&quot;col_7&quot;:&quot;Crab Nebula&quot;,&quot;col_8&quot;:&quot;Rubtsov:2016bea&quot;,&quot;id&quot;:7}]" data-columns="[{&quot;dropdown&quot;:true,&quot;index&quot;:0,&quot;type&quot;:&quot;string&quot;},{&quot;dropdown&quot;:[{&quot;label&quot;:&quot;-&quot;,&quot;values&quot;:[&quot;-&quot;,&quot;±&quot;]},{&quot;label&quot;:&quot;+&quot;,&quot;values&quot;:[&quot;+&quot;,&quot;±&quot;]}],&quot;index&quot;:1,&quot;type&quot;:&quot;string&quot;},{&quot;dropdown&quot;:true,&quot;index&quot;:2,&quot;type&quot;:&quot;string&quot;},{&quot;header&quot;:&quot;$\\delta^{(0)}$&quot;,&quot;index&quot;:3,&quot;latex&quot;:true,&quot;latexnum&quot;:true,&quot;type&quot;:&quot;number&quot;},{&quot;header&quot;:&quot;$E_\\text{LIV}^{(1)}$&quot;,&quot;index&quot;:4,&quot;latex&quot;:true,&quot;latexnum&quot;:true,&quot;map&quot;:{&quot;GeV&quot;:12200000000000000000,&quot;Planck&quot;:1,&quot;eV&quot;:12200000000000000000000000000},&quot;type&quot;:&quot;number&quot;,&quot;units&quot;:[&quot;Planck&quot;,&quot;eV&quot;,&quot;GeV&quot;]},{&quot;header&quot;:&quot;$E_\\text{LIV}^{(2)}$&quot;,&quot;index&quot;:5,&quot;latex&quot;:true,&quot;latexnum&quot;:true,&quot;map&quot;:{&quot;GeV&quot;:12200000000000000000,&quot;Planck&quot;:1,&quot;eV&quot;:12200000000000000000000000000},&quot;type&quot;:&quot;number&quot;,&quot;units&quot;:[&quot;Planck&quot;,&quot;eV&quot;,&quot;GeV&quot;]},{&quot;index&quot;:6,&quot;type&quot;:&quot;number&quot;},{&quot;index&quot;:7,&quot;type&quot;:&quot;string&quot;},{&quot;index&quot;:8,&quot;inspire&quot;:true,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="15" data-sortable="true"></div>
+<details class="dynamic-table-refs quarto-appendix-contents">
+<summary class="fw-semibold py-2">Table references</summary>
+<div class="references csl-bib-body" role="list">
+<div id="ref-dynamic-table-1-Gotz:2014vza" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">Gotz D, Laurent P, Antier S, Covino S, D’Avanzo
+P, D’Elia V and Melandri A 2014 <a href="https://doi.org/10.1093/mnras/stu1634"><span class="nocase">GRB
+140206A: the most distant polarized Gamma-Ray Burst</span></a> <em>Mon.
+Not. Roy. Astron. Soc.</em> <strong>444</strong> 2776–82</div>
+</div>
+<div id="ref-dynamic-table-1-LHAASO:2024lub" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline"><span class="nocase">Cao Z et al</span> 2024 <a href="https://doi.org/10.1103/PhysRevLett.133.071501"><span class="nocase">Stringent Tests of Lorentz Invariance Violation from
+LHAASO Observations of GRB 221009A</span></a> <em>Phys. Rev. Lett.</em>
+<strong>133</strong> 071501</div>
+</div>
+<div id="ref-dynamic-table-1-Chen:2021hen" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">Chen L, Xiong Z, Li C, Chen S and He H 2021 <a href="https://doi.org/10.1088/1674-1137/ac1166"><span class="nocase">Strong constraints on Lorentz violation using new
+<span><span class="math inline"><em>γ</em></span></span>-ray
+observations around PeV</span></a> <em>Chin. Phys. C</em>
+<strong>45</strong> 105105</div>
+</div>
+<div id="ref-dynamic-table-1-Cao:2021tat" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline"><span class="nocase">Cao Z et al</span> 2022 <a href="https://doi.org/10.1103/PhysRevLett.128.051102"><span class="nocase">Exploring Lorentz Invariance Violation from
+Ultrahigh-Energy <span><span class="math inline"><em>γ</em></span></span> Rays Observed by
+LHAASO</span></a> <em>Phys. Rev. Lett.</em> <strong>128</strong>
+051102</div>
+</div>
+<div id="ref-dynamic-table-1-Lang:2018yog" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">Lang R G, Martı́nez-Huerta H and Souza V de 2019
+<a href="https://doi.org/10.1103/PhysRevD.99.043015"><span class="nocase">Improved limits on Lorentz invariance violation from
+astrophysical gamma-ray sources</span></a> <em>Phys. Rev. D</em>
+<strong>99</strong> 043015</div>
+</div>
+<div id="ref-dynamic-table-1-Rubtsov:2016bea" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">Rubtsov G, Satunin P and Sibiryakov S 2017 <a href="https://doi.org/10.1088/1475-7516/2017/05/049"><span class="nocase">Constraints on violation of Lorentz invariance from
+atmospheric showers initiated by multi-TeV photons</span></a>
+<em>JCAP</em> <strong>05</strong> 049</div>
+</div>
+</div>
+<div class="dynamic-table-citations" hidden="">
+<div data-citation-cell="0-col_8">
+<span class="citation" data-cites="dynamic-table-1-Gotz:2014vza"><a href="#ref-dynamic-table-1-Gotz:2014vza" role="doc-biblioref" data-tippy-popperoptions="{&quot;strategy&quot;:&quot;fixed&quot;}">Gotz:2014vza</a></span>
+</div>
+<div data-citation-cell="1-col_8">
+<span class="citation" data-cites="dynamic-table-1-LHAASO:2024lub"><a href="#ref-dynamic-table-1-LHAASO:2024lub" role="doc-biblioref" data-tippy-popperoptions="{&quot;strategy&quot;:&quot;fixed&quot;}">LHAASO:2024lub</a></span>
+</div>
+<div data-citation-cell="2-col_8">
+<span class="citation" data-cites="dynamic-table-1-LHAASO:2024lub"><a href="#ref-dynamic-table-1-LHAASO:2024lub" role="doc-biblioref" data-tippy-popperoptions="{&quot;strategy&quot;:&quot;fixed&quot;}">LHAASO:2024lub</a></span>
+</div>
+<div data-citation-cell="3-col_8">
+<span class="citation" data-cites="dynamic-table-1-Chen:2021hen"><a href="#ref-dynamic-table-1-Chen:2021hen" role="doc-biblioref" data-tippy-popperoptions="{&quot;strategy&quot;:&quot;fixed&quot;}">Chen:2021hen</a></span>
+</div>
+<div data-citation-cell="4-col_8">
+<span class="citation" data-cites="dynamic-table-1-Cao:2021tat"><a href="#ref-dynamic-table-1-Cao:2021tat" role="doc-biblioref" data-tippy-popperoptions="{&quot;strategy&quot;:&quot;fixed&quot;}">Cao:2021tat</a></span>
+</div>
+<div data-citation-cell="5-col_8">
+<span class="citation" data-cites="dynamic-table-1-Cao:2021tat"><a href="#ref-dynamic-table-1-Cao:2021tat" role="doc-biblioref" data-tippy-popperoptions="{&quot;strategy&quot;:&quot;fixed&quot;}">Cao:2021tat</a></span>
+</div>
+<div data-citation-cell="6-col_8">
+<span class="citation" data-cites="dynamic-table-1-Lang:2018yog"><a href="#ref-dynamic-table-1-Lang:2018yog" role="doc-biblioref" data-tippy-popperoptions="{&quot;strategy&quot;:&quot;fixed&quot;}">Lang:2018yog</a></span>
+</div>
+<div data-citation-cell="7-col_8">
+<span class="citation" data-cites="dynamic-table-1-Rubtsov:2016bea"><a href="#ref-dynamic-table-1-Rubtsov:2016bea" role="doc-biblioref" data-tippy-popperoptions="{&quot;strategy&quot;:&quot;fixed&quot;}">Rubtsov:2016bea</a></span>
+</div>
+</div>
+</details>
+
+
+
+<span style="display:none;"><span class="math inline">\(\)</span></span>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<script>
+(() => {
+  if (window.__quartoThemeToggleInit) return;
+  window.__quartoThemeToggleInit = true;
+
+  const QUARTO_KEY = "quarto-color-scheme";
+  const LABELS = {
+    auto: "Theme: Automatic (System)",
+    light: "Theme: Light",
+    dark: "Theme: Dark"
+  };
+
+  const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const nativeToggle = window.quartoToggleColorScheme;
+
+  const storage = {
+    get() { try { return localStorage.getItem(QUARTO_KEY); } catch { return null; } },
+    set(val) { try { localStorage.setItem(QUARTO_KEY, val); } catch {} },
+    remove() { try { localStorage.removeItem(QUARTO_KEY); } catch {} }
+  };
+
+  const isPageDark = () => document.body.classList.contains("quarto-dark");
+
+  const getMode = () => {
+    const val = storage.get();
+    return val === "alternate" ? "dark" : val === "default" ? "light" : "auto";
+  };
+
+  const syncVisual = (wantDark) => {
+    if (typeof nativeToggle === "function") {
+      if (isPageDark() !== wantDark) nativeToggle();
+    } else {
+      document.documentElement.setAttribute("data-bs-theme", wantDark ? "dark" : "light");
+    }
+  };
+
+  const syncButton = (mode) => {
+    document.querySelectorAll(".quarto-color-scheme-toggle").forEach((el) => {
+      el.dataset.themeMode = mode;
+      el.setAttribute("title", LABELS[mode]);
+      el.setAttribute("aria-label", LABELS[mode]);
+    });
+  };
+
+  const applyMode = (mode) => {
+    if (mode === "dark") {
+      syncVisual(true);
+      storage.set("alternate");
+    } else if (mode === "light") {
+      syncVisual(false);
+      storage.set("default");
+    } else {
+      syncVisual(mediaQuery.matches);
+      storage.remove();
+    }
+    syncButton(mode);
+  };
+
+  window.quartoToggleColorScheme = () => {
+    const current = getMode();
+    const next = current === "auto"
+      ? (isPageDark() ? "light" : "dark")
+      : current === "dark"
+        ? (mediaQuery.matches ? "auto" : "light")
+        : (!mediaQuery.matches ? "auto" : "dark");
+    applyMode(next);
+  };
+
+  mediaQuery.addEventListener("change", () => {
+    if (getMode() === "auto") applyMode("auto");
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === QUARTO_KEY) applyMode(getMode());
+  });
+
+  const mountSidebarToggle = () => {
+    const tools = document.querySelector("#quarto-sidebar .sidebar-header .sidebar-tools-main");
+    const searchWrap = document.querySelector("#quarto-sidebar .sidebar-search");
+    if (tools && searchWrap && !searchWrap.contains(tools)) {
+      searchWrap.classList.add("has-theme-toggle");
+      searchWrap.appendChild(tools);
+    }
+  };
+
+  const init = () => {
+    mountSidebarToggle();
+    applyMode(getMode());
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+<script src="https://unpkg.com/tabulator-tables@5.5.2/dist/js/tabulator.min.js"></script>
+<script>
+(() => {
+  if (window.__quartoDynamicTablesInit) return;
+  window.__quartoDynamicTablesInit = true;
+
+  // Scales a numeric value and formats extreme magnitudes in exponential notation
+  function formatScaledNumber(val, factor = 1) {
+    if (val === null || val === undefined || val === "") return "";
+    const num = Number(val);
+    if (isNaN(num)) return String(val);
+
+    const converted = num * factor;
+    const abs = Math.abs(converted);
+    return (abs > 0 && (abs < 1e-3 || abs >= 1e4))
+      ? converted.toExponential(2)
+      : Number(converted.toFixed(4)).toString();
+  }
+
+  // Formats a scaled number as an inline LaTeX math string
+  function toLatexNumberString(val, factor = 1) {
+    if (val === null || val === undefined || val === "") return "";
+    if (isNaN(Number(val))) return String(val);
+    const formatted = formatScaledNumber(val, factor);
+    if (formatted.includes("e")) {
+      const [mantissa, exponent] = formatted.split("e");
+      return `$${mantissa} \\times 10^{${parseInt(exponent, 10)}}$`;
+    }
+    return `$${formatted}$`;
+  }
+
+  // Builds a unified Bootstrap-styled select control for header filters and unit switchers
+  function createSelectMenu(options, onChange, selectedValue = "") {
+    const select = document.createElement("select");
+    select.className = "form-select form-select-sm tabulator-unified-select";
+
+    options.forEach(opt => {
+      const optionEl = document.createElement("option");
+      const val = typeof opt === "object" ? opt.value : opt;
+      const lbl = typeof opt === "object" ? opt.label : opt;
+      optionEl.value = val;
+      optionEl.textContent = lbl;
+      if (String(val) === String(selectedValue)) optionEl.selected = true;
+      select.appendChild(optionEl);
+    });
+
+    select.addEventListener("click", e => e.stopPropagation());
+    select.addEventListener("change", e => onChange(e.target.value));
+    return select;
+  }
+
+  // Header controls composed with the column's display formatter.
+  const ColumnFeatures = {
+    dropdown: (colDef, colCfg, ctx) => {
+      const rawValues = [...new Set(ctx.rows.map(row => row[colCfg.field]).filter(Boolean))];
+      const options = [{ label: "All", value: "" }];
+      if (Array.isArray(colCfg.dropdown)) {
+        const accepted = colCfg.dropdown.map(choice => new Set(choice.values));
+        const valuesByCell = new Map(rawValues.map(value => [value, value.split(",").map(item => item.trim())]));
+        options.push(...colCfg.dropdown.map(({ label }, index) => ({ label, value: String(index) })));
+        colDef.headerFilterFunc = (selected, value) =>
+          selected === "" || (valuesByCell.get(value)?.some(item => accepted[selected].has(item)) ?? false);
+      } else {
+        options.push(...rawValues.sort().map(value => ({ label: value, value })));
+      }
+      colDef.headerFilter = (cell, onRendered, success) => createSelectMenu(options, success);
+    },
+
+    units: (colDef, colCfg, ctx) => {
+      if (!colCfg.units || !colCfg.map) return;
+
+      colDef.titleFormatter = () => {
+        const wrap = document.createElement("div");
+        wrap.className = "tabulator-title-wrap";
+
+        const label = document.createElement("span");
+        label.className = "fw-bold";
+        if (colCfg.isLatex) {
+          label.innerHTML = MathRenderer.get(colCfg.name);
+        } else {
+          label.textContent = colCfg.name;
+        }
+        wrap.appendChild(label);
+
+        const select = createSelectMenu(
+          colCfg.units,
+          async (val) => {
+            const factor = colCfg.map[val];
+            if (factor === undefined) return;
+            ctx.unitFactors[colCfg.index] = factor;
+
+            if (colCfg.isLatex) {
+              await MathRenderer.prepare(ctx.rows.map(r => ctx.formatValue(colCfg, r[colCfg.field])));
+            }
+            ctx.table.redraw(true);
+          },
+          colCfg.units[0]
+        );
+
+        wrap.appendChild(select);
+        return wrap;
+      };
+    }
+  };
+
+  // Builds an object preview from the catalog record and names used in this table.
+  function sourcePreview(object, tableNames) {
+    const card = document.createElement("div");
+    card.className = "dynamic-table-source-card";
+    if (object.thumbnail) {
+      const header = document.createElement("figure");
+      const image = document.createElement("img");
+      image.width = 480;
+      image.height = 240;
+      image.alt = `Optical sky field centered on ${object.main_id}`;
+      image.src = object.thumbnail;
+      const credit = document.createElement("figcaption");
+      credit.textContent = "DSS2 · STScI/NASA · CDS HiPS2FITS";
+      header.append(image, credit);
+      card.append(header);
+    }
+
+    const content = document.createElement("div");
+    content.className = "dynamic-table-source-details";
+    const names = document.createElement("div");
+    const link = document.createElement("a");
+    link.href = object.url;
+    link.textContent = object.main_id;
+    names.className = "dynamic-table-source-names";
+    names.append("Names: ", link);
+    for (const name of tableNames) {
+      if (name === object.main_id) continue;
+      names.append(", ", name);
+      names.tabIndex = 0;
+    }
+    content.appendChild(names);
+
+    const degrees = value => Number.isFinite(value) ? `${Number(value.toFixed(4))}°` : null;
+    const fields = [
+      ["Object type", object.object_type || object.otype],
+      ["RA (ICRS)", degrees(object.ra_deg)],
+      ["Dec (ICRS)", degrees(object.dec_deg)],
+      ["Redshift", object.redshift],
+      ["Distance", Number.isFinite(object.distance) ? `${object.distance} ${object.distance_unit}` : null]
+    ];
+    for (const [label, value] of fields) {
+      if (value === null || value === undefined || value === "") continue;
+      const line = document.createElement("div");
+      line.textContent = `${label}: ${value}`;
+      content.appendChild(line);
+    }
+    card.append(content);
+    return card;
+  }
+
+  // Controller managing Tabulator lifecycle and table-specific rendering.
+  class TabulatorTableController {
+    constructor(container, objectsByName) {
+      this.container = container;
+      this.objectsByName = objectsByName;
+      this.headers = JSON.parse(container.dataset.headers || "[]");
+      this.rows = JSON.parse(container.dataset.rows || "[]");
+      this.perPage = parseInt(container.dataset.perpage || "15", 10);
+      this.searchable = container.dataset.searchable !== "false";
+      this.sortable = container.dataset.sortable !== "false";
+
+      const rawConfig = JSON.parse(container.dataset.columns || "[]");
+      this.unitFactors = {};
+      this.columnConfigs = this.headers.map((h, idx) => {
+        const cfg = rawConfig.find(c => c.index === idx) || {};
+        this.unitFactors[idx] = (cfg.units && cfg.map) ? (cfg.map[cfg.units[0]] ?? 1) : 1;
+        return {
+          ...cfg,
+          index: idx,
+          name: cfg.header || h,
+          field: "col_" + idx,
+          isLatex: Boolean(cfg.latex || cfg.latexnum)
+        };
+      });
+
+      this.table = null;
+      this.init();
+    }
+
+    // Computes a cell's pre-LaTeX display string based on column type and active unit factor
+    formatValue(colCfg, rawVal) {
+      if (colCfg.type === "number") {
+        const factor = this.unitFactors[colCfg.index];
+        return colCfg.latexnum
+          ? toLatexNumberString(rawVal, factor)
+          : formatScaledNumber(rawVal, factor);
+      }
+      return rawVal ?? "";
+    }
+
+    // Collects all initial LaTeX strings across headers and cells for batch rendering
+    collectInitialLatexStrings() {
+      const strings = [];
+      this.columnConfigs.forEach(cfg => {
+        if (!cfg.isLatex) return;
+        strings.push(cfg.name);
+        this.rows.forEach(r => strings.push(this.formatValue(cfg, r[cfg.field])));
+      });
+      return strings;
+    }
+
+    // Hides the pagination footer when all active rows fit within the current page size
+    syncPagination() {
+      if (!this.table) return;
+      const footer = this.table.element?.querySelector(".tabulator-footer");
+      if (!footer) return;
+
+      const activeRows = this.table.getDataCount("active");
+      const pageSize = this.table.getPageSize();
+      footer.style.display = activeRows > pageSize ? "" : "none";
+    }
+
+    // Synchronizes pagination visibility and multi-line row borders
+    syncUI() {
+      this.syncPagination();
+      this.table?.getRows("visible").forEach(row => row.normalizeHeight());
+    }
+
+    // Installs source previews for dynamically rendered cells using Quarto's Tippy.
+    bindSourcePreviews() {
+      const namesByObject = new Map();
+      for (const { field, simbad } of this.columnConfigs) {
+        if (!simbad) continue;
+        for (const row of this.rows) {
+          const object = this.objectsByName.get(row[field]);
+          if (!object) continue;
+          if (!namesByObject.has(object)) namesByObject.set(object, new Set());
+          namesByObject.get(object).add(row[field]);
+        }
+      }
+      if (!namesByObject.size || !window.tippy?.delegate) return false;
+
+      window.tippy.delegate(this.container, {
+        target: ".dynamic-table-source-preview",
+        trigger: "mouseenter click",
+        interactive: true,
+        appendTo: () => document.body,
+        theme: "quarto",
+        arrow: false,
+        placement: "bottom-start",
+        maxWidth: "min(320px, calc(100vw - 24px))",
+        role: "dialog",
+        content: button => {
+          const object = this.objectsByName.get(button.textContent);
+          return object ? sourcePreview(object, namesByObject.get(object)) : "";
+        },
+        onCreate(instance) {
+          if (!instance.reference.matches(".dynamic-table-source-preview")) return;
+          instance.popper.querySelector("[role=dialog]")?.setAttribute("aria-label", "SIMBAD source details");
+          const dismiss = event => {
+            if (event.key !== "Escape" || !instance.state.isVisible) return;
+            event.stopPropagation();
+            instance.hide();
+            instance.reference.focus();
+          };
+          instance.reference.addEventListener("keydown", dismiss);
+          instance.popper.addEventListener("keydown", dismiss);
+        },
+        onShow: instance => { this.activeSourcePreview = instance; },
+        onHide: instance => {
+          if (this.activeSourcePreview === instance) this.activeSourcePreview = null;
+        }
+      });
+      return true;
+    }
+
+    // Keeps table preview clicks in place while preserving visible bibliography links.
+    bindPreviewClicks(hiddenCitations, sourcePreviews) {
+      if (!hiddenCitations && !sourcePreviews) return;
+      this.container.addEventListener("click", event => {
+        if (hiddenCitations) {
+          const citation = event.target.closest('a[role="doc-biblioref"]');
+          if (citation) {
+            event.preventDefault();
+            citation._tippy?.show();
+            return;
+          }
+        }
+        const button = event.target.closest(".dynamic-table-source-preview");
+        if (button && event.detail === 0) {
+          requestAnimationFrame(() => {
+            const preview = button._tippy;
+            if (preview?.state.isVisible) preview.popper.querySelector("a").focus();
+          });
+        }
+      });
+    }
+
+    // Initializes math cache, Tabulator instance, and search filter
+    async init() {
+      const latexStrings = this.collectInitialLatexStrings();
+      if (latexStrings.length > 0) {
+        await MathRenderer.prepare(latexStrings);
+      }
+      const references = this.container.nextElementSibling;
+      const source = references?.querySelector(":scope > .dynamic-table-citations");
+      const citations = new Map(Array.from(source?.children ?? [], node => [node.dataset.citationCell, node]));
+      const sourcePreviews = this.bindSourcePreviews();
+      this.bindPreviewClicks(Boolean(source && references.hidden), sourcePreviews);
+      source?.remove();
+
+      let searchInput = null;
+      if (this.searchable) {
+        const topBar = document.createElement("div");
+        topBar.className = "d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2";
+        topBar.innerHTML = '<input type="text" class="form-control form-control-sm tabulator-search-input" style="width:220px;" placeholder="Search table...">';
+        this.container.appendChild(topBar);
+        searchInput = topBar.querySelector(".tabulator-search-input");
+      }
+
+      const tableDiv = document.createElement("div");
+      this.container.appendChild(tableDiv);
+
+      const columns = this.columnConfigs.map(colCfg => {
+        const colDef = {
+          title: colCfg.name,
+          field: colCfg.field,
+          maxWidth: 320,
+          headerSort: colCfg.sortable !== undefined ? colCfg.sortable : this.sortable,
+          sorter: colCfg.type === "number" ? "number" : "string",
+          sorterParams: { alignEmptyValues: "bottom" },
+          headerHozAlign: "left"
+        };
+
+        if (colCfg.isLatex && !colCfg.units) {
+          colDef.titleFormatter = () => MathRenderer.get(colCfg.name);
+        }
+
+        if (colCfg.inspire) {
+          colDef.formatter = cell => citations.get(`${cell.getRow().getIndex()}-${colCfg.field}`)
+            ?? document.createTextNode(cell.getValue() ?? "");
+        } else if (colCfg.simbad) {
+          colDef.formatter = cell => {
+            const name = cell.getValue() ?? "";
+            const object = this.objectsByName.get(name);
+            if (!object) return document.createTextNode(name);
+            if (!sourcePreviews) {
+              const link = document.createElement("a");
+              link.href = object.url;
+              link.textContent = name;
+              return link;
+            }
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "btn btn-link p-0 border-0 align-baseline dynamic-table-source-preview";
+            button.setAttribute("aria-haspopup", "dialog");
+            button.textContent = name;
+            return button;
+          };
+        } else if (colCfg.isLatex) {
+          colDef.formatter = cell => MathRenderer.get(this.formatValue(colCfg, cell.getValue()));
+        } else if (colCfg.type === "number") {
+          colDef.formatter = cell => this.formatValue(colCfg, cell.getValue());
+        }
+
+        if (colCfg.dropdown) ColumnFeatures.dropdown(colDef, colCfg, this);
+        if (colCfg.units) ColumnFeatures.units(colDef, colCfg, this);
+
+        return colDef;
+      });
+
+      this.table = new Tabulator(tableDiv, {
+        data: this.rows,
+        columns: columns,
+        layout: "fitData",
+        renderVertical: "basic",
+        responsiveLayout: false,
+        pagination: "local",
+        paginationSize: this.perPage,
+        paginationSizeSelector: [10, 15, 25, 50],
+        movableColumns: false
+      });
+
+      if (sourcePreviews) this.table.on("renderStarted", () => this.activeSourcePreview?.hide());
+      this.table.on("renderComplete", () => this.syncUI());
+
+      if (searchInput) {
+        let searchTimer = null;
+        const fields = this.columnConfigs.map(c => c.field);
+        const rowSearchIndex = new WeakMap();
+        const getRowText = (row) => {
+          let text = rowSearchIndex.get(row);
+          if (text === undefined) {
+            text = fields.map(f => row[f] ?? "").join("\0").toLowerCase();
+            rowSearchIndex.set(row, text);
+          }
+          return text;
+        };
+
+        searchInput.addEventListener("input", (e) => {
+          clearTimeout(searchTimer);
+          const query = e.target.value.toLowerCase().trim();
+          searchTimer = setTimeout(() => {
+            if (query === "") {
+              this.table.clearFilter();
+            } else {
+              this.table.setFilter(data => getRowText(data).includes(query));
+            }
+          }, 150);
+        });
+      }
+    }
+  }
+
+  function initDynamicTables() {
+    const sources = document.getElementById("dynamic-table-simbad-objects");
+    const objectsByName = new Map();
+    if (sources) {
+      for (const object of Object.values(JSON.parse(sources.textContent))) {
+        for (const name of object.names) objectsByName.set(name, object);
+      }
+    }
+    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el, objectsByName));
+  }
+
+  if (document.readyState === "loading") {
+    // Quarto initializes citations on document before the event bubbles to window.
+    window.addEventListener("DOMContentLoaded", initDynamicTables, {once: true});
+  } else {
+    initDynamicTables();
+  }
+})();
+
+</script>
+
+
+
+
+</body></html>
