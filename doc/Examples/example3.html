@@ -1654,9 +1654,10 @@ Herb:1977ek
     link.textContent = object.main_id;
     names.className = "dynamic-table-source-names";
     names.append("Names: ", link);
-    if (tableNames.some(name => name !== object.main_id)) names.tabIndex = 0;
     for (const name of tableNames) {
-      if (name !== object.main_id) names.append(", ", name);
+      if (name === object.main_id) continue;
+      names.append(", ", name);
+      names.tabIndex = 0;
     }
     content.appendChild(names);
 
