@@ -102,9 +102,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-e60448dd2670c0cd409c6118d28f5375.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-39ccb53bddbdaba1d77dd06de9e15ab3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-e60448dd2670c0cd409c6118d28f5375.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-fa075996d0b1a5a6a31264810f41157e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-437da5e0a04c5d306a874c7fdb2d9750.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-fa075996d0b1a5a6a31264810f41157e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/scientificwiki-shared-utils-1.0.0/shared-utils.js"></script>
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
@@ -1524,7 +1524,6 @@ Herb:1977ek
 })();
 </script>
 <script src="https://unpkg.com/tabulator-tables@5.5.2/dist/js/tabulator.min.js"></script>
-<script type="application/json" id="dynamic-table-simbad-objects">{"18288848":{"dec_deg":41.03333333333333,"main_id":"LHAASO J2032+4102","names":["LHAASO J2032+4102"],"object_type":"Gamma-ray Source","otype":"gam","ra_deg":307.99999999999994,"redshift":null,"thumbnail":"../../persistent/thumbnails/18288848.jpg","update_date":"2026-07-31","url":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=LHAASO%20J2032%2B4102"},"795871":{"dec_deg":22.0174,"main_id":"M   1","names":["Crab Nebula","M   1"],"object_type":"SuperNova Remnant","otype":"SNR","ra_deg":83.6324,"redshift":null,"thumbnail":"../../persistent/thumbnails/795871.jpg","update_date":"2026-10-05","url":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201"},"8447519":{"dec_deg":66.76186111111112,"main_id":"Fermi bn140206304","names":["GRB 140206A"],"object_type":"Gamma-ray Burst","otype":"gB","ra_deg":145.32041666666666,"redshift":2.739,"thumbnail":"../../persistent/thumbnails/8447519.jpg","update_date":"2026-09-11","url":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Fermi%20bn140206304"}}</script>
 <script>
 (() => {
   if (window.__quartoDynamicTablesInit) return;
@@ -1666,7 +1665,8 @@ Herb:1977ek
       ["Object type", object.object_type || object.otype],
       ["RA (ICRS)", degrees(object.ra_deg)],
       ["Dec (ICRS)", degrees(object.dec_deg)],
-      ["Redshift", object.redshift]
+      ["Redshift", object.redshift],
+      ["Distance", Number.isFinite(object.distance) ? `${object.distance} ${object.distance_unit}` : null]
     ];
     for (const [label, value] of fields) {
       if (value === null || value === undefined || value === "") continue;
