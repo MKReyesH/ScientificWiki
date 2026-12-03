@@ -1,0 +1,48 @@
+{
+  "18288848": {
+    "coordinate_bibcode": "2022ApJ...925...85H",
+    "dec_deg": 41.03333333333333,
+    "main_id": "LHAASO J2032+4102",
+    "names": [
+      "LHAASO J2032+4102"
+    ],
+    "object_type": "Gamma-ray Source",
+    "oid": 18288848,
+    "otype": "gam",
+    "ra_deg": 307.99999999999994,
+    "redshift": null,
+    "redshift_bibcode": null,
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=LHAASO%20J2032%2B4102"
+  },
+  "795871": {
+    "coordinate_bibcode": "2022A&A...661A..38P",
+    "dec_deg": 22.0174,
+    "main_id": "M   1",
+    "names": [
+      "Crab Nebula",
+      "M   1"
+    ],
+    "object_type": "SuperNova Remnant",
+    "oid": 795871,
+    "otype": "SNR",
+    "ra_deg": 83.6324,
+    "redshift": null,
+    "redshift_bibcode": null,
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201"
+  },
+  "8447519": {
+    "coordinate_bibcode": "2014GCNR..466....1L",
+    "dec_deg": 66.76186111111112,
+    "main_id": "Fermi bn140206304",
+    "names": [
+      "GRB 140206A"
+    ],
+    "object_type": "Gamma-ray Burst",
+    "oid": 8447519,
+    "otype": "gB",
+    "ra_deg": 145.32041666666666,
+    "redshift": 2.739,
+    "redshift_bibcode": "2014MNRAS.444.2776G",
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Fermi%20bn140206304"
+  }
+}

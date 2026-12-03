@@ -373,6 +373,12 @@ div.csl-indent {
   transform: none;
 }
 
+.tabulator .dynamic-table-source-preview {
+  font: inherit;
+  text-align: inherit;
+  white-space: inherit;
+}
+
 </style>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
@@ -762,7 +768,7 @@ window.Quarto = {
 <li><code>units(Unit1: factor1, Unit2: factor2, ...)</code>: Implies <code>number</code> and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.</li>
 <li><code>latexnum</code>: Implies both <code>number</code> and <code>latex</code>. It displays numeric cells as inline math using the same magnitude thresholds as <code>number</code>. For example, <code>1.057e-4</code> displays as <span class="math inline">\(1.06 \times 10^{-4}\)</span>. The formatting updates when the user switches units.</li>
 <li><code>inspire</code> implies <code>string</code> and takes bare INSPIRE-HEP citation keys such as <code>ReyesHung:2023udr</code>. Separate multiple keys with commas or semicolons. If you use commas, quote the entire CSV field. Hover over a resolved key for Quarto’s citation preview. Click it to jump to its entry in the table’s reference list. With <code>show-biblio: hidden</code>, clicking opens the preview. Each table’s references use the document’s citation style. Citations in the main text <span class="citation" data-cites="ReyesHung:2023udr">[<a href="#ref-ReyesHung:2023udr" role="doc-biblioref">1</a>]</span> use the page bibliography.</li>
-<li><code>simbad</code> implies <code>string</code> and takes one astronomical object name or catalog identifier per cell. For example, use <code>col 0: header="Source", simbad</code> for a first column containing names such as <code>Crab Nebula</code> or <code>GRB 221009A</code>. When SIMBAD finds an unambiguous match, the name in the table links to the object record. Unresolved names stay as plain text.</li>
+<li><code>simbad</code> implies <code>string</code> and takes one astronomical object name or catalog identifier per cell. For example, use <code>col 0: header="Source", simbad</code> for a first column containing names such as <code>Crab Nebula</code> or <code>GRB 221009A</code>. When SIMBAD finds an unambiguous match, hover over the name or click it to see the object details. The canonical name in the preview links to SIMBAD. Names that refer to the same object appear in each other’s previews when they occur in the same table. Unresolved names stay as plain text.</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">~~~ {.dynamic-table}</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="in">src: data/Examples/example-table.csv</span></span>
@@ -844,10 +850,10 @@ Herb:1977ek
 </div>
 </details>
 </section>
-<section id="testing-simbad-links" class="level2">
-<h2 class="anchored" data-anchor-id="testing-simbad-links">Testing SIMBAD Links</h2>
-<p>The source names below link to SIMBAD when a match is found. The <code>Multi-source</code> row shows how an unresolved label appears.</p>
-<div class="tabulator-container-wrap" data-headers="[&quot;Source&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Crab Nebula&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;GRB 140206A&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;LHAASO J2032+4102&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Multi-source&quot;,&quot;id&quot;:3}]" data-columns="[{&quot;index&quot;:0,&quot;simbad&quot;:true,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="15" data-sortable="true"></div>
+<section id="testing-simbad-previews" class="level2">
+<h2 class="anchored" data-anchor-id="testing-simbad-previews">Testing SIMBAD Previews</h2>
+<p>Crab Nebula and M 1 refer to the same object. Open either preview to see the other name. The <code>Multi-source</code> row shows how an unresolved label appears.</p>
+<div class="tabulator-container-wrap" data-headers="[&quot;Source&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Crab Nebula&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;M   1&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;GRB 140206A&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;LHAASO J2032+4102&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Multi-source&quot;,&quot;id&quot;:4}]" data-columns="[{&quot;index&quot;:0,&quot;simbad&quot;:true,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="15" data-sortable="true"></div>
 
 
 
@@ -1484,7 +1490,7 @@ Herb:1977ek
 })();
 </script>
 <script src="https://unpkg.com/tabulator-tables@5.5.2/dist/js/tabulator.min.js"></script>
-<script type="application/json" id="dynamic-table-source-links">{"Crab Nebula":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201","GRB 140206A":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Fermi%20bn140206304","LHAASO J2032+4102":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=LHAASO%20J2032%2B4102"}</script>
+<script type="application/json" id="dynamic-table-simbad-objects">{"18288848":{"coordinate_bibcode":"2022ApJ...925...85H","dec_deg":41.03333333333333,"main_id":"LHAASO J2032+4102","names":["LHAASO J2032+4102"],"object_type":"Gamma-ray Source","oid":18288848,"otype":"gam","ra_deg":307.99999999999994,"redshift":null,"redshift_bibcode":null,"url":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=LHAASO%20J2032%2B4102"},"795871":{"coordinate_bibcode":"2022A&A...661A..38P","dec_deg":22.0174,"main_id":"M   1","names":["Crab Nebula","M   1"],"object_type":"SuperNova Remnant","oid":795871,"otype":"SNR","ra_deg":83.6324,"redshift":null,"redshift_bibcode":null,"url":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201"},"8447519":{"coordinate_bibcode":"2014GCNR..466....1L","dec_deg":66.76186111111112,"main_id":"Fermi bn140206304","names":["GRB 140206A"],"object_type":"Gamma-ray Burst","oid":8447519,"otype":"gB","ra_deg":145.32041666666666,"redshift":2.739,"redshift_bibcode":"2014MNRAS.444.2776G","url":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Fermi%20bn140206304"}}</script>
 <script>
 (() => {
   if (window.__quartoDynamicTablesInit) return;
@@ -1589,11 +1595,35 @@ Herb:1977ek
     }
   };
 
+  // Builds an object preview from the catalog record and names used in this table.
+  function sourcePreview(object, otherNames) {
+    const content = document.createElement("div");
+    const link = document.createElement("a");
+    link.href = object.url;
+    link.textContent = object.main_id;
+    content.appendChild(link);
+
+    const fields = [
+      ["Also in this table", otherNames.join(", ")],
+      ["Object type", object.object_type || object.otype],
+      ["RA (ICRS)", Number.isFinite(object.ra_deg) ? `${object.ra_deg}°` : null],
+      ["Dec (ICRS)", Number.isFinite(object.dec_deg) ? `${object.dec_deg}°` : null],
+      ["Redshift", object.redshift]
+    ];
+    for (const [label, value] of fields) {
+      if (value === null || value === undefined || value === "") continue;
+      const line = document.createElement("div");
+      line.textContent = `${label}: ${value}`;
+      content.appendChild(line);
+    }
+    return content;
+  }
+
   // Controller managing Tabulator lifecycle and table-specific rendering.
   class TabulatorTableController {
-    constructor(container, sourceLinks) {
+    constructor(container, objectsByName) {
       this.container = container;
-      this.sourceLinks = sourceLinks;
+      this.objectsByName = objectsByName;
       this.headers = JSON.parse(container.dataset.headers || "[]");
       this.rows = JSON.parse(container.dataset.rows || "[]");
       this.perPage = parseInt(container.dataset.perpage || "15", 10);
@@ -1657,6 +1687,78 @@ Herb:1977ek
       this.table?.getRows("visible").forEach(row => row.normalizeHeight());
     }
 
+    // Installs source previews for dynamically rendered cells using Quarto's Tippy.
+    bindSourcePreviews() {
+      const namesByObject = new Map();
+      for (const { field, simbad } of this.columnConfigs) {
+        if (!simbad) continue;
+        for (const row of this.rows) {
+          const object = this.objectsByName.get(row[field]);
+          if (!object) continue;
+          if (!namesByObject.has(object)) namesByObject.set(object, new Set());
+          namesByObject.get(object).add(row[field]);
+        }
+      }
+      if (!namesByObject.size || !window.tippy?.delegate) return false;
+
+      window.tippy.delegate(this.container, {
+        target: ".dynamic-table-source-preview",
+        trigger: "mouseenter click",
+        interactive: true,
+        appendTo: () => document.body,
+        theme: "quarto",
+        arrow: false,
+        placement: "bottom-start",
+        role: "dialog",
+        content: button => {
+          const name = button.textContent;
+          const object = this.objectsByName.get(name);
+          if (!object) return "";
+          const otherNames = [...namesByObject.get(object)].filter(alias => alias !== name);
+          return sourcePreview(object, otherNames);
+        },
+        onCreate(instance) {
+          if (!instance.reference.matches(".dynamic-table-source-preview")) return;
+          instance.popper.querySelector("[role=dialog]")?.setAttribute("aria-label", "SIMBAD source details");
+          const dismiss = event => {
+            if (event.key !== "Escape" || !instance.state.isVisible) return;
+            event.stopPropagation();
+            instance.hide();
+            instance.reference.focus();
+          };
+          instance.reference.addEventListener("keydown", dismiss);
+          instance.popper.addEventListener("keydown", dismiss);
+        },
+        onShow: instance => { this.activeSourcePreview = instance; },
+        onHide: instance => {
+          if (this.activeSourcePreview === instance) this.activeSourcePreview = null;
+        }
+      });
+      return true;
+    }
+
+    // Keeps table preview clicks in place while preserving visible bibliography links.
+    bindPreviewClicks(hiddenCitations, sourcePreviews) {
+      if (!hiddenCitations && !sourcePreviews) return;
+      this.container.addEventListener("click", event => {
+        if (hiddenCitations) {
+          const citation = event.target.closest('a[role="doc-biblioref"]');
+          if (citation) {
+            event.preventDefault();
+            citation._tippy?.show();
+            return;
+          }
+        }
+        const button = event.target.closest(".dynamic-table-source-preview");
+        if (button && event.detail === 0) {
+          requestAnimationFrame(() => {
+            const preview = button._tippy;
+            if (preview?.state.isVisible) preview.popper.querySelector("a").focus();
+          });
+        }
+      });
+    }
+
     // Initializes math cache, Tabulator instance, and search filter
     async init() {
       const latexStrings = this.collectInitialLatexStrings();
@@ -1666,14 +1768,8 @@ Herb:1977ek
       const references = this.container.nextElementSibling;
       const source = references?.querySelector(":scope > .dynamic-table-citations");
       const citations = new Map(Array.from(source?.children ?? [], node => [node.dataset.citationCell, node]));
-      if (source && references.hidden) {
-        this.container.addEventListener("click", event => {
-          const citation = event.target.closest('a[role="doc-biblioref"]');
-          if (!citation) return;
-          event.preventDefault();
-          citation._tippy?.show();
-        });
-      }
+      const sourcePreviews = this.bindSourcePreviews();
+      this.bindPreviewClicks(Boolean(source && references.hidden), sourcePreviews);
       source?.remove();
 
       let searchInput = null;
@@ -1709,12 +1805,20 @@ Herb:1977ek
         } else if (colCfg.simbad) {
           colDef.formatter = cell => {
             const name = cell.getValue() ?? "";
-            const href = this.sourceLinks.get(name);
-            if (!href) return document.createTextNode(name);
-            const link = document.createElement("a");
-            link.href = href;
-            link.textContent = name;
-            return link;
+            const object = this.objectsByName.get(name);
+            if (!object) return document.createTextNode(name);
+            if (!sourcePreviews) {
+              const link = document.createElement("a");
+              link.href = object.url;
+              link.textContent = name;
+              return link;
+            }
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "btn btn-link p-0 border-0 align-baseline dynamic-table-source-preview";
+            button.setAttribute("aria-haspopup", "dialog");
+            button.textContent = name;
+            return button;
           };
         } else if (colCfg.isLatex) {
           colDef.formatter = cell => MathRenderer.get(this.formatValue(colCfg, cell.getValue()));
@@ -1740,6 +1844,7 @@ Herb:1977ek
         movableColumns: false
       });
 
+      if (sourcePreviews) this.table.on("renderStarted", () => this.activeSourcePreview?.hide());
       this.table.on("renderComplete", () => this.syncUI());
 
       if (searchInput) {
@@ -1771,9 +1876,14 @@ Herb:1977ek
   }
 
   function initDynamicTables() {
-    const sources = document.getElementById("dynamic-table-source-links");
-    const sourceLinks = new Map(Object.entries(sources ? JSON.parse(sources.textContent) : {}));
-    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el, sourceLinks));
+    const sources = document.getElementById("dynamic-table-simbad-objects");
+    const objectsByName = new Map();
+    if (sources) {
+      for (const object of Object.values(JSON.parse(sources.textContent))) {
+        for (const name of object.names) objectsByName.set(name, object);
+      }
+    }
+    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el, objectsByName));
   }
 
   if (document.readyState === "loading") {
