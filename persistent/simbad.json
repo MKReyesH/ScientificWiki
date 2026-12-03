@@ -1,0 +1,48 @@
+{
+  "18288848": {
+    "main_id": "LHAASO J2032+4102",
+    "names": [
+      "LHAASO J2032+4102"
+    ],
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=LHAASO%20J2032%2B4102",
+    "otype": "gam",
+    "object_type": "Gamma-ray Source",
+    "ra_deg": 307.99999999999994,
+    "dec_deg": 41.03333333333333,
+    "redshift": null,
+    "distance": null,
+    "distance_unit": null,
+    "update_date": "2026-07-31"
+  },
+  "795871": {
+    "main_id": "M   1",
+    "names": [
+      "Crab Nebula",
+      "M   1"
+    ],
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201",
+    "otype": "SNR",
+    "object_type": "SuperNova Remnant",
+    "ra_deg": 83.6324,
+    "dec_deg": 22.0174,
+    "redshift": null,
+    "distance": 2,
+    "distance_unit": "kpc",
+    "update_date": "2026-10-05"
+  },
+  "8447519": {
+    "main_id": "Fermi bn140206304",
+    "names": [
+      "GRB 140206A"
+    ],
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Fermi%20bn140206304",
+    "otype": "gB",
+    "object_type": "Gamma-ray Burst",
+    "ra_deg": 145.32041666666666,
+    "dec_deg": 66.76186111111112,
+    "redshift": 2.739,
+    "distance": null,
+    "distance_unit": null,
+    "update_date": "2026-09-11"
+  }
+}
