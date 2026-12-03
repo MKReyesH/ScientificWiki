@@ -1596,18 +1596,23 @@ Herb:1977ek
   };
 
   // Builds an object preview from the catalog record and names used in this table.
-  function sourcePreview(object, otherNames) {
+  function sourcePreview(object, tableNames) {
     const content = document.createElement("div");
+    const names = document.createElement("div");
     const link = document.createElement("a");
     link.href = object.url;
     link.textContent = object.main_id;
-    content.appendChild(link);
+    names.append("Names: ", link);
+    for (const name of tableNames) {
+      if (name !== object.main_id) names.append(", ", name);
+    }
+    content.appendChild(names);
 
+    const degrees = value => Number.isFinite(value) ? `${Number(value.toFixed(4))}°` : null;
     const fields = [
-      ["Also in this table", otherNames.join(", ")],
       ["Object type", object.object_type || object.otype],
-      ["RA (ICRS)", Number.isFinite(object.ra_deg) ? `${object.ra_deg}°` : null],
-      ["Dec (ICRS)", Number.isFinite(object.dec_deg) ? `${object.dec_deg}°` : null],
+      ["RA (ICRS)", degrees(object.ra_deg)],
+      ["Dec (ICRS)", degrees(object.dec_deg)],
       ["Redshift", object.redshift]
     ];
     for (const [label, value] of fields) {
@@ -1711,11 +1716,8 @@ Herb:1977ek
         placement: "bottom-start",
         role: "dialog",
         content: button => {
-          const name = button.textContent;
-          const object = this.objectsByName.get(name);
-          if (!object) return "";
-          const otherNames = [...namesByObject.get(object)].filter(alias => alias !== name);
-          return sourcePreview(object, otherNames);
+          const object = this.objectsByName.get(button.textContent);
+          return object ? sourcePreview(object, namesByObject.get(object)) : "";
         },
         onCreate(instance) {
           if (!instance.reference.matches(".dynamic-table-source-preview")) return;
