@@ -757,11 +757,12 @@ window.Quarto = {
 </section>
 <section id="scientific-units-latex-math-numbers-and-inspire-hep-citations" class="level2">
 <h2 class="anchored" data-anchor-id="scientific-units-latex-math-numbers-and-inspire-hep-citations">Scientific Units, LaTeX Math Numbers, and INSPIRE-HEP Citations</h2>
-<p>Three specialized column tags support physical unit scaling, LaTeX scientific notation, and automated bibliography management:</p>
+<p>Use these column options for units, scientific notation, and catalog links:</p>
 <ul>
 <li><code>units(Unit1: factor1, Unit2: factor2, ...)</code>: Implies <code>number</code> and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.</li>
 <li><code>latexnum</code>: Implies both <code>number</code> and <code>latex</code>. It displays numeric cells as inline math using the same magnitude thresholds as <code>number</code>. For example, <code>1.057e-4</code> displays as <span class="math inline">\(1.06 \times 10^{-4}\)</span>. The formatting updates when the user switches units.</li>
 <li><code>inspire</code> implies <code>string</code> and takes bare INSPIRE-HEP citation keys such as <code>ReyesHung:2023udr</code>. Separate multiple keys with commas or semicolons. If you use commas, quote the entire CSV field. Hover over a resolved key for Quarto’s citation preview. Click it to jump to its entry in the table’s reference list. With <code>show-biblio: hidden</code>, clicking opens the preview. Each table’s references use the document’s citation style. Citations in the main text <span class="citation" data-cites="ReyesHung:2023udr">[<a href="#ref-ReyesHung:2023udr" role="doc-biblioref">1</a>]</span> use the page bibliography.</li>
+<li><code>simbad</code> implies <code>string</code> and takes one astronomical object name or catalog identifier per cell. For example, use <code>col 0: header="Source", simbad</code> for a first column containing names such as <code>Crab Nebula</code> or <code>GRB 221009A</code>. When SIMBAD finds an unambiguous match, the name in the table links to the object record. Unresolved names stay as plain text.</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">~~~ {.dynamic-table}</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="in">src: data/Examples/example-table.csv</span></span>
@@ -842,6 +843,7 @@ Herb:1977ek
 </div>
 </div>
 </details>
+<p>On GitHub Pages, the publish workflow saves the files listed in <code>include/persistent-files.txt</code> under <code>persistent/</code> on the published branch. Each deployment reuses previously resolved SIMBAD objects and INSPIRE references, and checks whether cached preprints now have journal details. Keep adding names and citation keys to your CSV as usual.</p>
 
 
 
@@ -976,7 +978,7 @@ Herb:1977ek
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/MKReyesH\.github\.io\/ScientificWiki\/");
+        var filterRegex = new RegExp('/' + window.location.host + '/');
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -1584,8 +1586,9 @@ Herb:1977ek
 
   // Controller managing Tabulator lifecycle and table-specific rendering.
   class TabulatorTableController {
-    constructor(container) {
+    constructor(container, sourceLinks) {
       this.container = container;
+      this.sourceLinks = sourceLinks;
       this.headers = JSON.parse(container.dataset.headers || "[]");
       this.rows = JSON.parse(container.dataset.rows || "[]");
       this.perPage = parseInt(container.dataset.perpage || "15", 10);
@@ -1698,6 +1701,16 @@ Herb:1977ek
         if (colCfg.inspire) {
           colDef.formatter = cell => citations.get(`${cell.getRow().getIndex()}-${colCfg.field}`)
             ?? document.createTextNode(cell.getValue() ?? "");
+        } else if (colCfg.simbad) {
+          colDef.formatter = cell => {
+            const name = cell.getValue() ?? "";
+            const href = this.sourceLinks.get(name);
+            if (!href) return document.createTextNode(name);
+            const link = document.createElement("a");
+            link.href = href;
+            link.textContent = name;
+            return link;
+          };
         } else if (colCfg.isLatex) {
           colDef.formatter = cell => MathRenderer.get(this.formatValue(colCfg, cell.getValue()));
         } else if (colCfg.type === "number") {
@@ -1753,7 +1766,9 @@ Herb:1977ek
   }
 
   function initDynamicTables() {
-    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el));
+    const sources = document.getElementById("dynamic-table-source-links");
+    const sourceLinks = new Map(Object.entries(sources ? JSON.parse(sources.textContent) : {}));
+    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el, sourceLinks));
   }
 
   if (document.readyState === "loading") {
