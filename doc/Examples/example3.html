@@ -843,7 +843,11 @@ Herb:1977ek
 </div>
 </div>
 </details>
-<p>On GitHub Pages, the publish workflow saves the files listed in <code>include/persistent-files.txt</code> under <code>persistent/</code> on the published branch. Each deployment reuses previously resolved SIMBAD objects and INSPIRE references, and checks whether cached preprints now have journal details. Keep adding names and citation keys to your CSV as usual.</p>
+</section>
+<section id="testing-simbad-links" class="level2">
+<h2 class="anchored" data-anchor-id="testing-simbad-links">Testing SIMBAD Links</h2>
+<p>The source names below link to SIMBAD when a match is found. The <code>Multi-source</code> row shows how an unresolved label appears.</p>
+<div class="tabulator-container-wrap" data-headers="[&quot;Source&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Crab Nebula&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;GRB 140206A&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;LHAASO J2032+4102&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Multi-source&quot;,&quot;id&quot;:3}]" data-columns="[{&quot;index&quot;:0,&quot;simbad&quot;:true,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="15" data-sortable="true"></div>
 
 
 
@@ -1480,6 +1484,7 @@ Herb:1977ek
 })();
 </script>
 <script src="https://unpkg.com/tabulator-tables@5.5.2/dist/js/tabulator.min.js"></script>
+<script type="application/json" id="dynamic-table-source-links">{"Crab Nebula":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201","GRB 140206A":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Fermi%20bn140206304","LHAASO J2032+4102":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=LHAASO%20J2032%2B4102"}</script>
 <script>
 (() => {
   if (window.__quartoDynamicTablesInit) return;
