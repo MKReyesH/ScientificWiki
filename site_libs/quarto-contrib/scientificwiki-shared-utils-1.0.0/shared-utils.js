@@ -1,3 +1,13 @@
+// Reads Bootstrap's active palette for renderers that need color values.
+window.readThemeColors = () => {
+  const style = getComputedStyle(document.body);
+  return {
+    textColor: style.getPropertyValue("--bs-body-color").trim() || "#212529",
+    borderColor: style.getPropertyValue("--bs-border-color").trim() || "#dee2e6",
+    bgColor: style.getPropertyValue("--bs-body-bg").trim() || "#ffffff"
+  };
+};
+
 // Renders and caches math for tables, plots, and diagrams.
 window.MathRenderer = window.MathRenderer || {
   cache: new Map(),

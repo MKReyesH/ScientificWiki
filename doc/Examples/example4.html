@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../../site_libs/bootstrap/bootstrap-fa075996d0b1a5a6a31264810f41157e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-e0dbc3dfba4df6ba3a9008187d3c8002.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-dark-437da5e0a04c5d306a874c7fdb2d9750.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <link href="../../site_libs/bootstrap/bootstrap-fa075996d0b1a5a6a31264810f41157e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/scientificwiki-shared-utils-1.0.0/shared-utils.js"></script>
 <script id="quarto-search-options" type="application/json">{
@@ -2247,11 +2247,8 @@ window.Quarto = {
 
     // Reads foreground, border, background, and grid colors from CSS custom properties
     getPalette() {
-      const s = getComputedStyle(document.body);
-      const textColor = s.getPropertyValue("--bs-body-color").trim() || "#212529";
-      const borderColor = s.getPropertyValue("--bs-border-color").trim() || "#dee2e6";
-      const bgColor = s.getPropertyValue("--bs-body-bg").trim() || "#ffffff";
-      return { textColor, borderColor, bgColor, gridColor: `color-mix(in srgb, ${borderColor} 55%, transparent)` };
+      const colors = window.readThemeColors();
+      return { ...colors, gridColor: colorToRgba(colors.borderColor, 0.55) };
     },
 
     // Builds a themed Plotly axis configuration object
