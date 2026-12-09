@@ -83,9 +83,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fa075996d0b1a5a6a31264810f41157e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-437da5e0a04c5d306a874c7fdb2d9750.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-fa075996d0b1a5a6a31264810f41157e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-e60448dd2670c0cd409c6118d28f5375.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-39ccb53bddbdaba1d77dd06de9e15ab3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-e60448dd2670c0cd409c6118d28f5375.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -504,6 +504,12 @@ window.Quarto = {
  <span class="menu-text">How to make dynamic diagrams</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./doc/Examples/example6.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How to look up references and sources</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -585,7 +591,7 @@ window.Quarto = {
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="fu">bibliography</span><span class="kw">:</span><span class="at"> bib/references.bib</span></span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">csl</span><span class="kw">:</span><span class="at"> bib/jcap.csl</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>You can manage references by adding <code>.bib</code> files to the <code>bib/</code> folder. You can also change the citation style by updating the <code>csl</code> file path. Quarto supports many Zotero styles, which can be found at the <a href="https://www.zotero.org/styles">Zotero Style Repository</a>.</p>
-<p>Set <code>inspire-fetching: true</code> in <code>_quarto.yml</code> to look up missing citation keys in INSPIRE-HEP. It works for citations in the text and for dynamic table columns marked <code>citekey</code>. Local entries take precedence. Deployments save fetched references in <code>persistent/inspire.bib</code> on <code>gh-pages</code>, so they can be reused on the next build. Set <code>inspire-fetching: false</code> to use local bibliographies only.</p>
+<p>The <code>inspire-fetching</code> and <code>simbad-fetching</code> settings in <code>_quarto.yml</code> control lookup of missing references and astronomical source details. Both work in the text and in dynamic tables. See the <a href="./doc/Examples/example6.html">automatic lookup guide</a> for the syntax and settings.</p>
 <p><img src="./img/Examples/files_bib.png" width="400"></p>
 </section>
 <section id="add-content" class="level2">

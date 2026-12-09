@@ -102,9 +102,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-fa075996d0b1a5a6a31264810f41157e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-437da5e0a04c5d306a874c7fdb2d9750.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-fa075996d0b1a5a6a31264810f41157e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-e60448dd2670c0cd409c6118d28f5375.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-39ccb53bddbdaba1d77dd06de9e15ab3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-e60448dd2670c0cd409c6118d28f5375.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/scientificwiki-shared-utils-1.0.0/shared-utils.js"></script>
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
@@ -318,7 +318,7 @@ div.csl-indent {
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
-.tabulator-cell > [data-citation-cell] {
+.tabulator-cell > [data-table-cell]:has(.citation) {
   white-space: normal;
 }
 
@@ -357,46 +357,6 @@ div.csl-indent {
   padding: 0.2rem 1.6rem 0.2rem 0.4rem !important;
   line-height: 1.2 !important;
   cursor: pointer !important;
-}
-
-.tabulator .dynamic-table-source-preview {
-  font: inherit;
-  text-align: inherit;
-  white-space: inherit;
-}
-
-.tippy-content:has(> .dynamic-table-source-card) {
-  padding: 0;
-}
-
-.dynamic-table-source-card {
-  overflow: hidden;
-  border-radius: inherit;
-  overflow-wrap: anywhere;
-}
-
-.dynamic-table-source-card figure {
-  margin: 0;
-}
-
-.dynamic-table-source-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.dynamic-table-source-card figcaption {
-  padding: 0.25rem 0.75rem 0;
-  font-size: 0.75em;
-}
-
-.dynamic-table-source-details {
-  padding: 0.5rem 0.75rem;
-}
-
-.dynamic-table-source-names {
-  max-height: 4.5em;
-  overflow-y: auto;
 }
 
 </style>
@@ -694,6 +654,12 @@ window.Quarto = {
  <span class="menu-text">How to make dynamic diagrams</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../doc/Examples/example6.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How to look up references and sources</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -787,7 +753,7 @@ window.Quarto = {
 <li><code>units(Unit1: factor1, Unit2: factor2, ...)</code>: Implies <code>number</code> and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.</li>
 <li><code>latexnum</code>: Implies both <code>number</code> and <code>latex</code>. It displays numeric cells as inline math using the same magnitude thresholds as <code>number</code>. For example, <code>1.057e-4</code> displays as <span class="math inline">\(1.06 \times 10^{-4}\)</span>. The formatting updates when the user switches units.</li>
 <li><code>citekey</code> takes bare bibliography keys such as <code>ReyesHung:2023udr</code>. Separate multiple keys with semicolons or commas. If you use commas, quote the entire CSV field. The table displays the keys as links. Hover over a key for Quarto’s citation preview or click it to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as <span class="citation" data-cites="ReyesHung:2023udr">[<a href="#ref-ReyesHung:2023udr" role="doc-biblioref">1</a>]</span>.</li>
-<li><code>simbad</code> implies <code>string</code> and takes one astronomical object name or catalog identifier per cell. For example, use <code>col 0: header="Source", simbad</code> for a first column containing names such as <code>Crab Nebula</code> or <code>GRB 221009A</code>. When SIMBAD finds an unambiguous match, hover over the name or click it to see the object details. The canonical name in the preview links to SIMBAD. Names that refer to the same object appear in each other’s previews when they occur in the same table. Unresolved names stay as plain text.</li>
+<li><code>simbad</code> takes one astronomical object name or catalog identifier per cell, such as <code>Crab Nebula</code> or <code>GRB 221009A</code>. When SIMBAD fetching is enabled, the column uses the same lookup and previews as <a href="../../doc/Examples/example6.html#simbad-sources">source names in the text</a>.</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">~~~ {.dynamic-table}</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="in">src: data/Examples/example-table.csv</span></span>
@@ -799,26 +765,26 @@ window.Quarto = {
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="in">col 3: header="Discovery", citekey, unsortable</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="in">~~~</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="tabulator-container-wrap" data-headers="[&quot;Sector&quot;,&quot;Particle&quot;,&quot;Mass [GeV]&quot;,&quot;Discovery&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\mu^-$&quot;,&quot;col_2&quot;:&quot;0.1057&quot;,&quot;col_3&quot;:&quot;Neddermeyer:1937md&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\tau^-$&quot;,&quot;col_2&quot;:&quot;1.777&quot;,&quot;col_3&quot;:&quot;Perl:1975bf&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$b$&quot;,&quot;col_2&quot;:&quot;4.18&quot;,&quot;col_3&quot;:&quot;Herb:1977ek&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$t$&quot;,&quot;col_2&quot;:&quot;172.7&quot;,&quot;col_3&quot;:&quot;CDF:1995wbb&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$W^\\pm$&quot;,&quot;col_2&quot;:&quot;80.38&quot;,&quot;col_3&quot;:&quot;UA1:1983crd&quot;,&quot;id&quot;:4},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$Z^0$&quot;,&quot;col_2&quot;:&quot;91.19&quot;,&quot;col_3&quot;:&quot;UA1:1983mne&quot;,&quot;id&quot;:5},{&quot;col_0&quot;:&quot;Scalar Boson&quot;,&quot;col_1&quot;:&quot;$H^0$&quot;,&quot;col_2&quot;:&quot;125.25&quot;,&quot;col_3&quot;:&quot;ATLAS:2012yve, CMS:2012qbp&quot;,&quot;id&quot;:6}]" data-columns="[{&quot;dropdown&quot;:true,&quot;header&quot;:&quot;Sector&quot;,&quot;index&quot;:0,&quot;type&quot;:&quot;string&quot;},{&quot;header&quot;:&quot;Particle&quot;,&quot;index&quot;:1,&quot;latex&quot;:true,&quot;type&quot;:&quot;string&quot;},{&quot;header&quot;:&quot;$m$&quot;,&quot;index&quot;:2,&quot;latex&quot;:true,&quot;latexnum&quot;:true,&quot;map&quot;:{&quot;GeV&quot;:1,&quot;MeV&quot;:1000,&quot;TeV&quot;:1.0e-3},&quot;type&quot;:&quot;number&quot;,&quot;units&quot;:[&quot;GeV&quot;,&quot;MeV&quot;,&quot;TeV&quot;]},{&quot;citekey&quot;:true,&quot;header&quot;:&quot;Discovery&quot;,&quot;index&quot;:3,&quot;sortable&quot;:false,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="4" data-sortable="true"></div>
-<div class="dynamic-table-citations" hidden="hidden">
-<div data-citation-cell="0-col_3">
+<div class="dynamic-table-rendered-cells" hidden="hidden">
+<div data-table-cell="0-col_3">
 <span class="citation" data-cites="Neddermeyer:1937md">[<a href="#ref-Neddermeyer:1937md" role="doc-biblioref">2</a>]</span>
 </div>
-<div data-citation-cell="1-col_3">
+<div data-table-cell="1-col_3">
 <span class="citation" data-cites="Perl:1975bf">[<a href="#ref-Perl:1975bf" role="doc-biblioref">3</a>]</span>
 </div>
-<div data-citation-cell="2-col_3">
+<div data-table-cell="2-col_3">
 <span class="citation" data-cites="Herb:1977ek">[<a href="#ref-Herb:1977ek" role="doc-biblioref"><strong>Herb:1977ek?</strong></a>]</span>
 </div>
-<div data-citation-cell="3-col_3">
+<div data-table-cell="3-col_3">
 <span class="citation" data-cites="CDF:1995wbb">[<a href="#ref-CDF:1995wbb" role="doc-biblioref">4</a>]</span>
 </div>
-<div data-citation-cell="4-col_3">
+<div data-table-cell="4-col_3">
 <span class="citation" data-cites="UA1:1983crd">[<a href="#ref-UA1:1983crd" role="doc-biblioref">5</a>]</span>
 </div>
-<div data-citation-cell="5-col_3">
+<div data-table-cell="5-col_3">
 <span class="citation" data-cites="UA1:1983mne">[<a href="#ref-UA1:1983mne" role="doc-biblioref">6</a>]</span>
 </div>
-<div data-citation-cell="6-col_3">
+<div data-table-cell="6-col_3">
 <span class="citation" data-cites="ATLAS:2012yve">[<a href="#ref-ATLAS:2012yve" role="doc-biblioref">7</a>]</span>, <span class="citation" data-cites="CMS:2012qbp">[<a href="#ref-CMS:2012qbp" role="doc-biblioref">8</a>]</span>
 </div>
 </div>
@@ -1583,61 +1549,10 @@ window.Quarto = {
     }
   };
 
-  // Builds an object preview from the catalog record and names used in this table.
-  function sourcePreview(object, tableNames) {
-    const card = document.createElement("div");
-    card.className = "dynamic-table-source-card";
-    if (object.thumbnail) {
-      const header = document.createElement("figure");
-      const image = document.createElement("img");
-      image.width = 480;
-      image.height = 240;
-      image.alt = `Optical sky field centered on ${object.main_id}`;
-      image.src = object.thumbnail;
-      const credit = document.createElement("figcaption");
-      credit.textContent = "DSS2 · STScI/NASA · CDS HiPS2FITS";
-      header.append(image, credit);
-      card.append(header);
-    }
-
-    const content = document.createElement("div");
-    content.className = "dynamic-table-source-details";
-    const names = document.createElement("div");
-    const link = document.createElement("a");
-    link.href = object.url;
-    link.textContent = object.main_id;
-    names.className = "dynamic-table-source-names";
-    names.append("Names: ", link);
-    for (const name of tableNames) {
-      if (name === object.main_id) continue;
-      names.append(", ", name);
-      names.tabIndex = 0;
-    }
-    content.appendChild(names);
-
-    const degrees = value => Number.isFinite(value) ? `${Number(value.toFixed(4))}°` : null;
-    const fields = [
-      ["Object type", object.object_type || object.otype],
-      ["RA (ICRS)", degrees(object.ra_deg)],
-      ["Dec (ICRS)", degrees(object.dec_deg)],
-      ["Redshift", object.redshift],
-      ["Distance", Number.isFinite(object.distance) ? `${object.distance} ${object.distance_unit}` : null]
-    ];
-    for (const [label, value] of fields) {
-      if (value === null || value === undefined || value === "") continue;
-      const line = document.createElement("div");
-      line.textContent = `${label}: ${value}`;
-      content.appendChild(line);
-    }
-    card.append(content);
-    return card;
-  }
-
   // Controller managing Tabulator lifecycle and table-specific rendering.
   class TabulatorTableController {
-    constructor(container, objectsByName) {
+    constructor(container) {
       this.container = container;
-      this.objectsByName = objectsByName;
       this.headers = JSON.parse(container.dataset.headers || "[]");
       this.rows = JSON.parse(container.dataset.rows || "[]");
       this.perPage = parseInt(container.dataset.perpage || "15", 10);
@@ -1701,67 +1616,6 @@ window.Quarto = {
       this.table?.getRows("visible").forEach(row => row.normalizeHeight());
     }
 
-    // Installs source previews for dynamically rendered cells using Quarto's Tippy.
-    bindSourcePreviews() {
-      const namesByObject = new Map();
-      for (const { field, simbad } of this.columnConfigs) {
-        if (!simbad) continue;
-        for (const row of this.rows) {
-          const object = this.objectsByName.get(row[field]);
-          if (!object) continue;
-          if (!namesByObject.has(object)) namesByObject.set(object, new Set());
-          namesByObject.get(object).add(row[field]);
-        }
-      }
-      if (!namesByObject.size || !window.tippy?.delegate) return false;
-
-      window.tippy.delegate(this.container, {
-        target: ".dynamic-table-source-preview",
-        trigger: "mouseenter click",
-        interactive: true,
-        appendTo: () => document.body,
-        theme: "quarto",
-        arrow: false,
-        placement: "bottom-start",
-        maxWidth: "min(320px, calc(100vw - 24px))",
-        role: "dialog",
-        content: button => {
-          const object = this.objectsByName.get(button.textContent);
-          return object ? sourcePreview(object, namesByObject.get(object)) : "";
-        },
-        onCreate(instance) {
-          if (!instance.reference.matches(".dynamic-table-source-preview")) return;
-          instance.popper.querySelector("[role=dialog]")?.setAttribute("aria-label", "SIMBAD source details");
-          const dismiss = event => {
-            if (event.key !== "Escape" || !instance.state.isVisible) return;
-            event.stopPropagation();
-            instance.hide();
-            instance.reference.focus();
-          };
-          instance.reference.addEventListener("keydown", dismiss);
-          instance.popper.addEventListener("keydown", dismiss);
-        },
-        onShow: instance => { this.activeSourcePreview = instance; },
-        onHide: instance => {
-          if (this.activeSourcePreview === instance) this.activeSourcePreview = null;
-        }
-      });
-      return true;
-    }
-
-    // Moves keyboard focus into a SIMBAD preview opened from its button.
-    bindSourcePreviewClicks() {
-      this.container.addEventListener("click", event => {
-        const button = event.target.closest(".dynamic-table-source-preview");
-        if (button && event.detail === 0) {
-          requestAnimationFrame(() => {
-            const preview = button._tippy;
-            if (preview?.state.isVisible) preview.popper.querySelector("a").focus();
-          });
-        }
-      });
-    }
-
     // Initializes math cache, Tabulator instance, and search filter
     async init() {
       const latexStrings = this.collectInitialLatexStrings();
@@ -1769,8 +1623,8 @@ window.Quarto = {
         await MathRenderer.prepare(latexStrings);
       }
       const source = this.container.nextElementSibling;
-      const citations = new Map();
-      if (source?.classList.contains("dynamic-table-citations")) {
+      const renderedCells = new Map();
+      if (source?.classList.contains("dynamic-table-rendered-cells")) {
         for (const node of source.children) {
           for (const citation of node.querySelectorAll(".citation[data-cites]")) {
             const link = citation.querySelector('a[role="doc-biblioref"]');
@@ -1779,12 +1633,10 @@ window.Quarto = {
               citation.replaceChildren(link);
             }
           }
-          citations.set(node.dataset.citationCell, node);
+          renderedCells.set(node.dataset.tableCell, node);
         }
         source.remove();
       }
-      const sourcePreviews = this.bindSourcePreviews();
-      if (sourcePreviews) this.bindSourcePreviewClicks();
 
       let searchInput = null;
       if (this.searchable) {
@@ -1813,27 +1665,9 @@ window.Quarto = {
           colDef.titleFormatter = () => MathRenderer.get(colCfg.name);
         }
 
-        if (colCfg.citekey) {
-          colDef.formatter = cell => citations.get(`${cell.getRow().getIndex()}-${colCfg.field}`)
+        if (colCfg.citekey || colCfg.simbad) {
+          colDef.formatter = cell => renderedCells.get(`${cell.getRow().getIndex()}-${colCfg.field}`)
             ?? document.createTextNode(cell.getValue() ?? "");
-        } else if (colCfg.simbad) {
-          colDef.formatter = cell => {
-            const name = cell.getValue() ?? "";
-            const object = this.objectsByName.get(name);
-            if (!object) return document.createTextNode(name);
-            if (!sourcePreviews) {
-              const link = document.createElement("a");
-              link.href = object.url;
-              link.textContent = name;
-              return link;
-            }
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "btn btn-link p-0 border-0 align-baseline dynamic-table-source-preview";
-            button.setAttribute("aria-haspopup", "dialog");
-            button.textContent = name;
-            return button;
-          };
         } else if (colCfg.isLatex) {
           colDef.formatter = cell => MathRenderer.get(this.formatValue(colCfg, cell.getValue()));
         } else if (colCfg.type === "number") {
@@ -1858,7 +1692,6 @@ window.Quarto = {
         movableColumns: false
       });
 
-      if (sourcePreviews) this.table.on("renderStarted", () => this.activeSourcePreview?.hide());
       this.table.on("renderComplete", () => this.syncUI());
 
       if (searchInput) {
@@ -1890,14 +1723,7 @@ window.Quarto = {
   }
 
   function initDynamicTables() {
-    const sources = document.getElementById("dynamic-table-simbad-objects");
-    const objectsByName = new Map();
-    if (sources) {
-      for (const object of Object.values(JSON.parse(sources.textContent))) {
-        for (const name of object.names) objectsByName.set(name, object);
-      }
-    }
-    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el, objectsByName));
+    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el));
   }
 
   if (document.readyState === "loading") {
