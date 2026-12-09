@@ -267,18 +267,9 @@
       return true;
     }
 
-    // Keeps table preview clicks in place while preserving visible bibliography links.
-    bindPreviewClicks(hiddenCitations, sourcePreviews) {
-      if (!hiddenCitations && !sourcePreviews) return;
+    // Moves keyboard focus into a SIMBAD preview opened from its button.
+    bindSourcePreviewClicks() {
       this.container.addEventListener("click", event => {
-        if (hiddenCitations) {
-          const citation = event.target.closest('a[role="doc-biblioref"]');
-          if (citation) {
-            event.preventDefault();
-            citation._tippy?.show();
-            return;
-          }
-        }
         const button = event.target.closest(".dynamic-table-source-preview");
         if (button && event.detail === 0) {
           requestAnimationFrame(() => {
@@ -295,12 +286,23 @@
       if (latexStrings.length > 0) {
         await MathRenderer.prepare(latexStrings);
       }
-      const references = this.container.nextElementSibling;
-      const source = references?.querySelector(":scope > .dynamic-table-citations");
-      const citations = new Map(Array.from(source?.children ?? [], node => [node.dataset.citationCell, node]));
+      const source = this.container.nextElementSibling;
+      const citations = new Map();
+      if (source?.classList.contains("dynamic-table-citations")) {
+        for (const node of source.children) {
+          for (const citation of node.querySelectorAll(".citation[data-cites]")) {
+            const link = citation.querySelector('a[role="doc-biblioref"]');
+            if (link) {
+              link.textContent = citation.dataset.cites;
+              citation.replaceChildren(link);
+            }
+          }
+          citations.set(node.dataset.citationCell, node);
+        }
+        source.remove();
+      }
       const sourcePreviews = this.bindSourcePreviews();
-      this.bindPreviewClicks(Boolean(source && references.hidden), sourcePreviews);
-      source?.remove();
+      if (sourcePreviews) this.bindSourcePreviewClicks();
 
       let searchInput = null;
       if (this.searchable) {
@@ -329,7 +331,7 @@
           colDef.titleFormatter = () => MathRenderer.get(colCfg.name);
         }
 
-        if (colCfg.inspire) {
+        if (colCfg.citekey) {
           colDef.formatter = cell => citations.get(`${cell.getRow().getIndex()}-${colCfg.field}`)
             ?? document.createTextNode(cell.getValue() ?? "");
         } else if (colCfg.simbad) {

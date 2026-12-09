@@ -30,7 +30,6 @@ Global options are specified as `key: value` pairs at the top of the block:
 - `searchable`: Shows or hides the full-row search bar above the table (`true` or `false`, default `true`).
 - `sortable`: Enables or disables sorting across all columns (`true` or `false`, default `true`).
 - `per-page`: Sets the initial number of rows per page (default `15`, with a selector for `10`, `15`, `25`, and `50` rows). The pagination footer hides automatically whenever the active row count fits within one page.
-- `show-biblio` controls the Table references list for tables with an `inspire` column. Use `hidden` to keep only the citation previews (the default), `collapsed` to show a heading that readers can open, or `expanded` to open the list on page load.
 
 ## Column Options
 
@@ -64,13 +63,13 @@ col 2: header="Mass [GeV]", number
 col 3: header="Discovery", unsortable
 ~~~
 
-## Scientific Units, LaTeX Math Numbers, and INSPIRE-HEP Citations
+## Scientific Units, LaTeX Math Numbers, and Citations
 
 Use these column options for units, scientific notation, and catalog links:
 
 - `units(Unit1: factor1, Unit2: factor2, ...)`: Implies `number` and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.
 - `latexnum`: Implies both `number` and `latex`. It displays numeric cells as inline math using the same magnitude thresholds as `number`. For example, `1.057e-4` displays as $1.06 \times 10^{-4}$. The formatting updates when the user switches units.
-- `inspire` implies `string` and takes bare INSPIRE-HEP citation keys such as `ReyesHung:2023udr`. Separate multiple keys with commas or semicolons. If you use commas, quote the entire CSV field. Hover over a resolved key for Quarto’s citation preview. Click it to jump to its entry in the table’s reference list. With `show-biblio: hidden`, clicking opens the preview. Each table’s references use the document’s citation style. Citations in the main text [@ReyesHung:2023udr] use the page bibliography.
+- `citekey` takes bare bibliography keys such as `ReyesHung:2023udr`. Separate multiple keys with semicolons or commas. If you use commas, quote the entire CSV field. The table displays the keys as links. Hover over a key for Quarto’s citation preview or click it to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as [@ReyesHung:2023udr].
 - `simbad` implies `string` and takes one astronomical object name or catalog identifier per cell. For example, use `col 0: header="Source", simbad` for a first column containing names such as `Crab Nebula` or `GRB 221009A`. When SIMBAD finds an unambiguous match, hover over the name or click it to see the object details. The canonical name in the preview links to SIMBAD. Names that refer to the same object appear in each other’s previews when they occur in the same table. Unresolved names stay as plain text.
 
 ```markdown
@@ -78,11 +77,10 @@ Use these column options for units, scientific notation, and catalog links:
 src: data/Examples/example-table.csv
 searchable: true
 per-page: 4
-show-biblio: expanded
 col 0: header="Sector", dropdown
 col 1: header="Particle", latex
 col 2: header=$m$, latexnum, units(GeV: 1, MeV: 1e3, TeV: 1e-3)
-col 3: header="Discovery", inspire, unsortable
+col 3: header="Discovery", citekey, unsortable
 ~~~
 ```
 
@@ -90,9 +88,8 @@ col 3: header="Discovery", inspire, unsortable
 src: data/Examples/example-table.csv
 searchable: true
 per-page: 4
-show-biblio: expanded
 col 0: header="Sector", dropdown
 col 1: header="Particle", latex
 col 2: header=$m$, latexnum, units(GeV: 1, MeV: 1e3, TeV: 1e-3)
-col 3: header="Discovery", inspire, unsortable
+col 3: header="Discovery", citekey, unsortable
 ~~~

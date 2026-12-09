@@ -21,15 +21,9 @@ local DEFAULTS = {
     searchable = true,
     sortable   = true,
     per_page   = 15,
-    auto_type  = true,
-    show_biblio = "hidden"
+    auto_type  = true
 }
 
-local PERSISTENT_DIR = os.getenv("PERSISTENT_DIR")
-if PERSISTENT_DIR == "" then PERSISTENT_DIR = nil end
-
-local CATALOG_BATCH_SIZE = 50
-local INSPIRE_API = "https://inspirehep.net/api/literature"
 local SIMBAD_URL = "https://simbad.cfa.harvard.edu/simbad"
 local SKY_CUTOUT_API = "https://alasky.cds.unistra.fr/hips-image-services/hips2fits"
 local SKY_CUTOUT_QUERY = "?hips=CDS%2FP%2FDSS2%2Fcolor&width=480&height=240&projection=TAN&fov=0.25&format=jpg"
@@ -39,161 +33,32 @@ local SIMBAD_FIELD_ORDER = {
     "ra_deg", "dec_deg", "redshift", "distance", "distance_unit", "update_date"
 }
 
-local BIBLIO_ATTRIBUTES = { expanded = " open", collapsed = "", hidden = " hidden" }
-
 local has_dynamic_table = false
 local has_table_math = false
-local inspire_keys = {}
-local inspire_keys_seen = {}
-local table_bibliographies = {}
 local simbad_names = {}
 
--- Percent-encodes URL query strings
-local function url_encode(str)
-    return (str:gsub("([^%w%-_%.~])", function(c)
-        return string.format("%%%02X", string.byte(c))
-    end))
-end
-
--- Splits bare INSPIRE keys separated by commas or semicolons.
-local function split_citation_keys(raw)
-    local keys = {}
-    for token in (raw or ""):gmatch("[^,;]+") do
+-- Converts a CSV citation cell into native Pandoc citations.
+local function citation_cell(raw, id)
+    local inlines = pandoc.Inlines{}
+    for token in raw:gmatch("[^,;]+") do
         local key = U.trim(token)
-        if key ~= "" then table.insert(keys, key) end
-    end
-    return keys
-end
-
--- Records unique INSPIRE citation keys in initial CSV row order
-local function register_inspire_key(key)
-    if not inspire_keys_seen[key] then
-        inspire_keys_seen[key] = true
-        table.insert(inspire_keys, key)
-    end
-end
-
--- Indexes BibTeX entries by citation key using balanced-brace matching
-local function index_bibtex_entries(raw_bib, entries_by_key)
-    local pos, len = 1, #raw_bib
-    while pos <= len do
-        local start_idx, end_idx = raw_bib:find("@[%w_%-]+%s*%b{}", pos)
-        if not start_idx then break end
-
-        local entry_text = U.trim(raw_bib:sub(start_idx, end_idx))
-        local entry_key = entry_text:match("^@[%w_%-]+%s*{%s*([^,%s]+)%s*,")
-        if entry_key then
-            entries_by_key[entry_key] = entry_text
-        end
-        pos = end_idx + 1
-    end
-end
-
--- Reads a file from the workflow's build directory.
-local function read_build_file(name)
-    if not PERSISTENT_DIR then return end
-    local path = pandoc.path.join({ PERSISTENT_DIR, name })
-    local file, err, code = io.open(path, "rb")
-    if not file then
-        if code == 2 then return end
-        error(err, 0)
-    end
-    local handle <close> = file
-    return assert(handle:read("*a"))
-end
-
--- Replaces a saved catalog after the complete file has been written.
-local function write_build_file(name, content)
-    local path = pandoc.path.join({ PERSISTENT_DIR, name })
-    local temp_path = path .. ".tmp"
-    local file = assert(io.open(temp_path, "wb"))
-    assert(file:write(content))
-    assert(file:close())
-    assert(os.rename(temp_path, path))
-end
-
--- Fetches each missing or refreshable key at most once in the current build.
-local function update_catalog(keys, records, checked, fetch_batch, needs_refresh)
-    local pending = {}
-    for _, key in ipairs(keys) do
-        if not checked[key] and (not records[key] or (needs_refresh and needs_refresh(records[key]))) then
-            pending[#pending + 1] = key
-            checked[key] = true
+        if key:match("^[^%s@%[%]]+$") and key ~= "*" then
+            if #inlines > 0 then inlines:extend({pandoc.Str(","), pandoc.Space()}) end
+            inlines:insert(pandoc.Cite({pandoc.Str("[@" .. key .. "]")}, {
+                pandoc.Citation(key, "NormalCitation")
+            }))
         end
     end
-
-    local updated = {}
-    for first = 1, #pending, CATALOG_BATCH_SIZE do
-        local last = math.min(first + CATALOG_BATCH_SIZE - 1, #pending)
-        local batch = { table.unpack(pending, first, last) }
-        local found = fetch_batch(batch)
-        if found then
-            for _, key in ipairs(batch) do
-                if found[key] and found[key] ~= records[key] then
-                    records[key] = found[key]
-                    updated[#updated + 1] = key
-                end
-            end
-        else
-            io.stderr:write(string.format("[%s] Warning: Catalog lookup failed for %s.\n", TAG, table.concat(batch, ", ")))
-        end
-    end
-    return updated, #pending > 0
-end
-
--- Identifies cached preprints that may have acquired journal details.
-local function is_preprint(entry)
-    local references = pandoc.read(entry, "bibtex").meta.references
-    local ref = references and references[1]
-    if not ref then return false end
-
-    local venue = ref["container-title"] and pandoc.utils.stringify(ref["container-title"]):lower() or ""
-    if venue:match("^arxiv") then return true end
-    if venue ~= "" then return false end
-
-    local kind = ref.type and pandoc.utils.stringify(ref.type)
-    local url = ref.URL and pandoc.utils.stringify(ref.URL):lower() or ""
-    return kind == "article-journal" or url:match("^https?://arxiv%.org/") ~= nil
-        or entry:lower():match('archiveprefix%s*=%s*[{"]?%s*arxiv') ~= nil
-end
-
--- Retrieves a batch in BibTeX so the existing citation renderer can use it directly.
-local function fetch_inspire_batch(keys)
-    local terms = {}
-    for _, key in ipairs(keys) do
-        terms[#terms + 1] = 'texkey:"' .. key .. '"'
-    end
-    local url = INSPIRE_API .. "?q=" .. url_encode(table.concat(terms, " OR "))
-        .. "&size=" .. tostring(#keys) .. "&format=bibtex"
-    local ok, _, body = pcall(pandoc.mediabag.fetch, url)
-    if not ok or not body or not body:match("@%w+%s*{") then return end
-
-    local records = {}
-    index_bibtex_entries(body, records)
-    return records
-end
-
-local function load_inspire_entries(keys, checked)
-    local records = {}
-    local saved = read_build_file("inspire.bib")
-    if saved then index_bibtex_entries(saved, records) end
-
-    local updated, attempted = update_catalog(keys, records, checked, fetch_inspire_batch, is_preprint)
-    if PERSISTENT_DIR and #updated > 0 then
-        local keys_in_order, entries = {}, {}
-        for key in pairs(records) do keys_in_order[#keys_in_order + 1] = key end
-        table.sort(keys_in_order)
-        for _, key in ipairs(keys_in_order) do entries[#entries + 1] = records[key] end
-        write_build_file("inspire.bib", table.concat(entries, "\n\n") .. "\n")
-    end
-    return records, attempted
+    if #inlines == 0 then return end
+    return pandoc.Div({pandoc.Plain(inlines)}, pandoc.Attr("", {}, {["data-citation-cell"] = id}))
 end
 
 -- Saves a survey cutout when a SIMBAD object first enters the cache.
 local function save_simbad_thumbnail(oid, object)
-    if not PERSISTENT_DIR or type(object.ra_deg) ~= "number" or type(object.dec_deg) ~= "number" then return end
     local name = THUMBNAIL_DIR .. "/" .. oid .. ".jpg"
-    if pandoc.path.exists(pandoc.path.join({ PERSISTENT_DIR, name }), "file") then return end
+    local path = U.persistent_path(name)
+    if not path or type(object.ra_deg) ~= "number" or type(object.dec_deg) ~= "number"
+        or pandoc.path.exists(path, "file") then return end
 
     local query = SKY_CUTOUT_QUERY .. string.format("&ra=%.10f&dec=%.10f", object.ra_deg, object.dec_deg)
     local ok, _, jpeg = pcall(pandoc.mediabag.fetch, SKY_CUTOUT_API .. query)
@@ -202,8 +67,8 @@ local function save_simbad_thumbnail(oid, object)
         return
     end
 
-    pandoc.system.make_directory(pandoc.path.join({ PERSISTENT_DIR, THUMBNAIL_DIR }), true)
-    write_build_file(name, jpeg)
+    pandoc.system.make_directory(pandoc.path.directory(path), true)
+    U.write_build_file(name, jpeg)
 end
 
 -- Queries exact catalog identifiers and their NAME aliases in a single TAP batch.
@@ -227,7 +92,7 @@ local function fetch_simbad_batch(names, objects)
                      LEFT JOIN otypedef AS t ON b.otype = t.otype
                      LEFT JOIN mesDistance AS d ON b.oid = d.oidref AND d.dist IS NOT NULL AND d.unit <> ''
                      WHERE i.id IN (]] .. table.concat(identifiers, ", ") .. ") ORDER BY distance_position"
-    local url = SIMBAD_URL .. "/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=" .. url_encode(query)
+    local url = SIMBAD_URL .. "/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=" .. U.url_encode(query)
     local ok, _, body = pcall(pandoc.mediabag.fetch, url)
     if not ok or not body then return end
     local decoded, result = pcall(pandoc.json.decode, body)
@@ -242,7 +107,7 @@ local function fetch_simbad_batch(names, objects)
                 fetched[key] = {
                     main_id = main_id,
                     names = {},
-                    url = SIMBAD_URL .. "/sim-id?Ident=" .. url_encode(main_id),
+                    url = SIMBAD_URL .. "/sim-id?Ident=" .. U.url_encode(main_id),
                     otype = row[4],
                     object_type = row[8],
                     ra_deg = row[5],
@@ -283,7 +148,8 @@ local function group_simbad_objects(names, by_name, objects)
                 object = {}
                 for key, value in pairs(objects[oid]) do object[key] = value end
                 local thumbnail = THUMBNAIL_DIR .. "/" .. oid .. ".jpg"
-                if PERSISTENT_DIR and pandoc.path.exists(pandoc.path.join({ PERSISTENT_DIR, thumbnail }), "file") then
+                local path = U.persistent_path(thumbnail)
+                if path and pandoc.path.exists(path, "file") then
                     object.thumbnail = pandoc.path.join({ quarto.project.offset, "persistent", thumbnail }):gsub("\\", "/")
                 end
                 object.names = {}
@@ -303,11 +169,11 @@ local function write_simbad_objects(objects)
         )) | from_entries
     ]]
     local args = {"--argjson", "fields", pandoc.json.encode(SIMBAD_FIELD_ORDER), sort_fields}
-    write_build_file("simbad.json", pandoc.pipe("jq", args, pandoc.json.encode(objects)))
+    U.write_build_file("simbad.json", pandoc.pipe("jq", args, pandoc.json.encode(objects)))
 end
 
 local function load_simbad_objects(names, checked)
-    local saved = read_build_file("simbad.json")
+    local saved = U.read_build_file("simbad.json")
     local objects = saved and pandoc.json.decode(saved) or {}
     local by_name = {}
     for oid, object in pairs(objects) do
@@ -318,87 +184,14 @@ local function load_simbad_objects(names, checked)
         for _, name in ipairs(object.names) do by_name[name] = oid end
     end
 
-    local updated, attempted = update_catalog(names, by_name, checked, function(batch)
+    local updated, attempted = U.update_catalog(names, by_name, checked, function(batch)
         return fetch_simbad_batch(batch, objects)
-    end)
+    end, TAG)
     for _, name in ipairs(updated) do
         table.insert(objects[by_name[name]].names, name)
     end
-    if PERSISTENT_DIR and #updated > 0 then write_simbad_objects(objects) end
+    if U.persistent_path("simbad.json") and #updated > 0 then write_simbad_objects(objects) end
     return group_simbad_objects(names, by_name, objects), attempted
-end
-
-local function render_citations(table_data, entries, meta, index)
-    local records, keys_by_id = {}, {}
-    local prefix = "dynamic-table-" .. index .. "-"
-    for _, key in ipairs(table_data.keys) do
-        if entries[key] then
-            table.insert(records, entries[key])
-            keys_by_id[prefix .. key] = key
-        end
-    end
-    if #records == 0 then return {} end
-
-    local references = pandoc.read(table.concat(records, "\n\n"), "bibtex").meta.references
-    for _, reference in ipairs(references) do
-        reference.id = prefix .. pandoc.utils.stringify(reference.id)
-    end
-
-    local cells = pandoc.Blocks{}
-    for _, cell in ipairs(table_data.cells) do
-        local inlines = pandoc.Inlines{}
-        for i, key in ipairs(cell.keys) do
-            if i > 1 then inlines:extend({pandoc.Str(","), pandoc.Space()}) end
-            local label = pandoc.Str(key)
-            local id = prefix .. key
-            inlines:insert(keys_by_id[id] and pandoc.Cite({label}, {pandoc.Citation(id, "NormalCitation")}) or label)
-        end
-        cells:insert(pandoc.Div({pandoc.Plain(inlines)}, pandoc.Attr("", {}, {
-            ["data-citation-cell"] = cell.id
-        })))
-    end
-
-    local table_doc = pandoc.utils.citeproc(pandoc.Pandoc(cells, {
-        references = references,
-        ["link-citations"] = true,
-        csl = meta.csl,
-        lang = meta.lang,
-        ["link-bibliography"] = meta["link-bibliography"]
-    }))
-
-    local bibliography, bibliography_index = table_doc.blocks:find_if(function(block)
-        return block.t == "Div" and block.identifier == "refs"
-    end)
-    if not bibliography then return {} end
-    table_doc.blocks:remove(bibliography_index)
-    bibliography.identifier = ""
-
-    -- Preserve citeproc's links and citation metadata while displaying only the key.
-    table_doc = table_doc:walk({Cite = function(cite)
-        local id = cite.citations[1].id
-        local label = pandoc.Str(keys_by_id[id])
-        local target
-        cite:walk({Link = function(link)
-            if link.target == "#ref-" .. id then target = link end
-        end})
-        if not target then return label end
-        target.content = {label}
-        target.attributes["data-tippy-popperoptions"] = '{"strategy":"fixed"}'
-        cite.content = {target}
-        return cite
-    end})
-
-    -- Quarto scans these links at page load. Tabulator moves the same nodes into cells.
-    -- The raw HTML keeps this table's citations out of the main document's citeproc pass.
-    return pandoc.RawBlock("html", table.concat({
-        '<details class="dynamic-table-refs quarto-appendix-contents"' .. BIBLIO_ATTRIBUTES[table_data.show_biblio] .. '>',
-        '<summary class="fw-semibold py-2">Table references</summary>',
-        pandoc.write(pandoc.Pandoc({bibliography}), "html"),
-        '<div class="dynamic-table-citations" hidden>',
-        pandoc.write(pandoc.Pandoc(table_doc.blocks), "html"),
-        '</div>',
-        '</details>'
-    }, "\n"))
 end
 
 -- Reports a malformed CSV record at its source line
@@ -563,8 +356,8 @@ local function parse_column_rule(line)
             rule.latexnum = true
             rule.latex = true
             rule.type = "number"
-        elseif tag == "inspire" or tag == "simbad" then
-            rule[tag] = true
+        elseif tag == "citekey" or tag == "inspire" or tag == "simbad" then
+            rule[tag == "inspire" and "citekey" or tag] = true
             rule.type = "string"
         end
     end
@@ -577,8 +370,7 @@ local function default_table_options()
     return {
         searchable  = DEFAULTS.searchable,
         per_page    = DEFAULTS.per_page,
-        sortable    = DEFAULTS.sortable,
-        show_biblio = DEFAULTS.show_biblio
+        sortable    = DEFAULTS.sortable
     }
 end
 
@@ -591,15 +383,10 @@ local function apply_table_option(opts, key, val)
     elseif key == "searchable" then opts.searchable = val ~= "false"
     elseif key == "per-page" then opts.per_page = tonumber(val:match("^[+-]?%d+"))
     elseif key == "sortable" then opts.sortable = val ~= "false"
-    elseif key == "show-biblio" then
-        if not BIBLIO_ATTRIBUTES[val] then
-            error(string.format("[%s] show-biblio must be 'expanded', 'collapsed', or 'hidden'", TAG), 0)
-        end
-        opts.show_biblio = val
     end
 end
 
--- Builds the HTML mount container and optional bibliography placeholder for a CSV table
+-- Builds the HTML mount container and optional citation bank for a CSV table
 local function render_table(opts, columns_meta)
     local file <close> = U.open_data_file(opts.src, SCRIPT_DIR)
     if not file then
@@ -628,7 +415,7 @@ local function render_table(opts, columns_meta)
     for _, m in ipairs(columns_meta or {}) do meta_by_index[m.index] = m end
 
     -- Resolve column types and collect catalog identifiers
-    local inspire_fields = {}
+    local citation_fields = {}
     local final_columns_meta = {}
     for j = 1, #headers do
         local idx = j - 1
@@ -641,8 +428,8 @@ local function render_table(opts, columns_meta)
         has_table_math = has_table_math or col_rule.latex == true
 
         local field = "col_" .. tostring(idx)
-        if col_rule.inspire then
-            table.insert(inspire_fields, field)
+        if col_rule.citekey then
+            table.insert(citation_fields, field)
         elseif col_rule.simbad then
             for _, row in ipairs(rows) do
                 local name = row[field]
@@ -664,29 +451,19 @@ local function render_table(opts, columns_meta)
     )
 
     local table_block = pandoc.RawBlock("html", html)
-    if #inspire_fields == 0 then return table_block end
+    if #citation_fields == 0 then return table_block end
 
-    local keys, seen, cells = {}, {}, {}
+    local cells = pandoc.Blocks{}
     for row_index, row in ipairs(rows) do
-        for _, field in ipairs(inspire_fields) do
-            local cell_keys = split_citation_keys(row[field])
-            if #cell_keys > 0 then
-                table.insert(cells, {id = (row_index - 1) .. "-" .. field, keys = cell_keys})
-            end
-            for _, key in ipairs(cell_keys) do
-                if not seen[key] and key:match("^[^%s@%[%]]+$") then
-                    seen[key] = true
-                    table.insert(keys, key)
-                    register_inspire_key(key)
-                end
-            end
+        for _, field in ipairs(citation_fields) do
+            local cell = citation_cell(row[field], (row_index - 1) .. "-" .. field)
+            if cell then cells:insert(cell) end
         end
     end
-    if #keys == 0 then return table_block end
+    if #cells == 0 then return table_block end
 
-    table.insert(table_bibliographies, {keys = keys, cells = cells, show_biblio = opts.show_biblio})
-    local marker = pandoc.Div({}, pandoc.Attr("", {}, {["dynamic-table-bibliography"] = tostring(#table_bibliographies)}))
-    return {table_block, marker}
+    local citations = pandoc.Div(cells, pandoc.Attr("", {"dynamic-table-citations"}, {hidden = "hidden"}))
+    return {table_block, citations}
 end
 
 -- Pandoc filter hook for shorthand '!dynamic-table: path.csv' paragraphs
@@ -723,40 +500,18 @@ function CodeBlock(el)
     return (opts.src and opts.src ~= "") and render_table(opts, columns_meta) or nil
 end
 
--- Renders each table bibliography independently, then injects the shared client assets.
+-- Resolves SIMBAD sources and injects the shared client assets.
 function Pandoc(doc)
     if not has_dynamic_table then return doc end
 
-    local has_sources = next(simbad_names) ~= nil
-    local saved_checked = (#inspire_keys > 0 or has_sources) and read_build_file("checked.json")
-    local checked = saved_checked and pandoc.json.decode(saved_checked) or {inspire = {}, simbad = {}}
-    local inspire_attempted, simbad_attempted
-    if #table_bibliographies > 0 then
-        local entries
-        entries, inspire_attempted = load_inspire_entries(inspire_keys, checked.inspire)
-        local meta = doc.meta
-        -- Request Pandoc's citation styles for bibliographies emitted as raw HTML.
-        if next(entries) and meta["csl-css"] == nil then meta["csl-css"] = true end
-        doc = doc:walk({
-            Div = function(div)
-                local index = tonumber(div.attributes["dynamic-table-bibliography"])
-                if index and table_bibliographies[index] then
-                    return render_citations(table_bibliographies[index], entries, meta, index)
-                end
-            end
-        })
-        table_bibliographies = {}
-        inspire_keys = {}
-        inspire_keys_seen = {}
-    end
-
     local body_prefix = '<script src="https://unpkg.com/tabulator-tables@5.5.2/dist/js/tabulator.min.js"></script>'
-    if has_sources then
+    if next(simbad_names) then
         local names = {}
         for name in pairs(simbad_names) do names[#names + 1] = name end
         table.sort(names)
-        local objects
-        objects, simbad_attempted = load_simbad_objects(names, checked.simbad)
+        local objects = U.with_catalog_checks("simbad", function(checked)
+            return load_simbad_objects(names, checked)
+        end)
         if next(objects) then
             local json = pandoc.json.encode(objects):gsub("<", "\\u003c")
             body_prefix = body_prefix .. '\n<script type="application/json" id="dynamic-table-simbad-objects">'
@@ -764,10 +519,6 @@ function Pandoc(doc)
         end
         simbad_names = {}
     end
-    if PERSISTENT_DIR and (inspire_attempted or simbad_attempted) then
-        write_build_file("checked.json", pandoc.json.encode(checked))
-    end
-
     if has_table_math then U.ensure_quarto_math(doc) end
     U.inject_widget(doc, "dynamic-tables", SCRIPT_DIR, {
         shared = true,

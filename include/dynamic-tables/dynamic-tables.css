@@ -125,20 +125,6 @@
   cursor: pointer !important;
 }
 
-.dynamic-table-refs {
-  margin-top: 1.5rem;
-}
-
-.dynamic-table-refs > .csl-bib-body {
-  font-size: 0.9em;
-  opacity: 0.9;
-  overflow-wrap: break-word;
-}
-
-.tabulator:has([data-citation-cell]) {
-  transform: none;
-}
-
 .tabulator .dynamic-table-source-preview {
   font: inherit;
   text-align: inherit;

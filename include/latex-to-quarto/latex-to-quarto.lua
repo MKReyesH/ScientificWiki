@@ -2,143 +2,83 @@
 -- LaTeX to Quarto Pandoc Lua Filter
 -- =============================================================================
 
--- Inline rules
-local inline_rules = {
-
-    -- Bold: \textbf{text}
-    { pattern = "\\textbf{([^}]+)}", replace = function(t) return "**" .. t .. "**" end },
-
-    -- Italic: \textit{text}
-    { pattern = "\\textit{([^}]+)}", replace = function(t) return "*" .. t .. "*" end },
-
-    -- Colored text: \textcolor{color}{text}
-    { pattern = "\\textcolor{([^}]+)}{([^}]+)}", replace = function(c, t) return "[" .. t .. ']{style="color: ' .. c .. ';"}' end },
-    
-    -- Hyperlinks: \href{url}{text}
-    { pattern = "\\href{([^}]+)}{([^}]+)}", replace = function(u, t) return "[" .. t .. "](" .. u .. ")" end },
-    
-    -- Citations: \cite{key1,key2} -> [@key1; @key2]
-    { pattern = "\\cite{([^}]+)}", replace = function(cites)
-        local refs = {}
-        for ref in string.gmatch(cites, "[^,%s]+") do
-            table.insert(refs, "@" .. ref)
-        end
-        return "[" .. table.concat(refs, "; ") .. "]"
-    end },
-    
-    -- Generic references: \ref{fig:foo} -> [-@fig-foo]
-    { pattern = "\\ref{([^}]+)}", replace = function(ref)
-        ref = string.gsub(ref, ":", "-")
-        return "[-@" .. ref .. "]"
-    end },
-    
-    -- Equation references: \eqref{eq:foo} -> ([-@eq-foo])
-    { pattern = "\\eqref{([^}]+)}", replace = function(ref)
-        ref = string.gsub(ref, ":", "-")
-        if not string.match(ref, "^eq%-") then ref = "eq-" .. ref end
-        return "([-@" .. ref .. "])"
-    end }
-
+local MATH_ENVIRONMENTS = {
+    equation = false,
+    split    = "split",
+    align    = "aligned",
+    gather   = "gathered"
 }
 
--- Math environment rules
-local environment_rules = {
-    equation = false, -- No inner environment needed.
-    split = "split",
-    align = "aligned",
-    gather = "gathered"
-}
+local function reference_id(label, prefix)
+    local id = label:gsub(":", "-")
+    if prefix and not id:match("^" .. prefix .. "%-") then
+        return prefix .. "-" .. id
+    end
+    return id
+end
 
--- Header hierarchy
-local section_rules = {
-    { cmd = "subsubsection", level = 3 },
-    { cmd = "subsection",    level = 2 },
-    { cmd = "section",       level = 1 }
-}
+-- Maps LaTeX references to Quarto cross-references.
+local function convert_reference(el)
+    local command, label = el.text:match("^\\(%a+){([^}]+)}$")
+    if command ~= "ref" and command ~= "eqref" then return end
 
-local function transform_math(content, inner)
-    local q_label
+    local equation = command == "eqref"
+    local id = reference_id(label, equation and "eq" or nil)
+    local cite = pandoc.Cite({pandoc.Str("[-@" .. id .. "]")}, {
+        pandoc.Citation(id, "SuppressAuthor")
+    })
+    if equation then return {pandoc.Str("("), cite, pandoc.Str(")")} end
+    return cite
+end
+
+-- Converts a supported environment to display math with a Quarto equation label.
+local function convert_equation(text)
+    local environment, content = text:match("^%s*\\begin{(%a+%*?)}(.*)\\end{%1}%s*$")
+    if not environment then return end
+    local inner = MATH_ENVIRONMENTS[environment:gsub("%*$", "")]
+    if inner == nil then return end
+
+    local id
     content = content:gsub("\\label{([^}]+)}", function(label)
-        if not q_label then
-            q_label = label:gsub(":", "-")
-            if not q_label:match("^eq%-") then
-                q_label = "eq-" .. q_label
-            end
-        end
+        id = id or reference_id(label, "eq")
         return ""
-    end)
+    end):match("^%s*(.-)%s*$")
+    if inner then content = "\\begin{" .. inner .. "}\n" .. content .. "\n\\end{" .. inner .. "}" end
 
-    content = content:match("^%s*(.-)%s*$")
-    if inner then
-        content = "\\begin{" .. inner .. "}\n" .. content .. "\n\\end{" .. inner .. "}"
-    end
-
-    local md = "\n$$\n" .. content .. "\n$$"
-    if q_label then
-        md = md .. " {#" .. q_label .. "}"
-    end
-    return md .. "\n"
+    local inlines = pandoc.Inlines({pandoc.Math("DisplayMath", content)})
+    if id then inlines:extend({pandoc.Space(), pandoc.Str("{#" .. id .. "}")}) end
+    return inlines
 end
 
-local function transform_prose(text)
-    for _, sec in ipairs(section_rules) do
-        local pattern = "\\" .. sec.cmd .. "{([^}]+)}"
-        text = string.gsub(text, pattern, function(title)
-            return "\n" .. string.rep("#", sec.level) .. " " .. title .. "\n"
-        end)
-    end
-
-    for _, rule in ipairs(inline_rules) do
-        text = string.gsub(text, rule.pattern, rule.replace)
-    end
-
-    return text
+local function is_latex(el)
+    return el.format == "tex" or el.format == "latex"
 end
 
-local function transform_tex(text)
-    local parts = {}
-    local prose_start = 1
-    local search_start = 1
-
-    -- Consume each complete math environment before looking for the next one.
-    while true do
-        local math_start, opening_end, env = text:find("\\begin{(%a+)%*?}", search_start)
-        if not math_start then
-            break
+-- Parses only LaTeX fragments identified by the Markdown reader.
+local function read_latex(text)
+    return pandoc.read(text, "latex+raw_tex", nil, {}):walk({
+        Math = function(el)
+            if el.mathtype == "DisplayMath" then return convert_equation(el.text) end
+        end,
+        RawInline = function(el)
+            if is_latex(el) then return convert_reference(el) or convert_equation(el.text) end
+        end,
+        RawBlock = function(el)
+            if not is_latex(el) then return end
+            local math = convert_equation(el.text)
+            if math then return pandoc.Para(math) end
         end
-
-        search_start = opening_end + 1
-        local inner = environment_rules[env]
-        if inner ~= nil then
-            local closing_start, math_end = text:find("\\end{" .. env .. "%*?}", search_start)
-            if closing_start then
-                parts[#parts + 1] = transform_prose(text:sub(prose_start, math_start - 1))
-                parts[#parts + 1] = transform_math(text:sub(search_start, closing_start - 1), inner)
-                prose_start = math_end + 1
-                search_start = prose_start
-            end
-        end
-    end
-
-    parts[#parts + 1] = transform_prose(text:sub(prose_start))
-    return table.concat(parts)
+    })
 end
 
--- Native Pandoc AST element entry points
 function RawBlock(el)
-    if el.format == "tex" or el.format == "latex" then
-        local md = transform_tex(el.text)
-        return pandoc.read(md, "markdown").blocks
-    end
+    if is_latex(el) then return read_latex(el.text).blocks end
 end
 
 function RawInline(el)
-    if el.format == "tex" or el.format == "latex" then
-        local md = transform_tex(el.text)
-        local doc = pandoc.read(md, "markdown")
-        if doc.blocks[1] and doc.blocks[1].content then
-            return doc.blocks[1].content
-        end
-        return {}
+    if not is_latex(el) then return end
+    local blocks = read_latex(el.text).blocks
+    if #blocks == 1 and (blocks[1].t == "Para" or blocks[1].t == "Plain") then
+        return blocks[1].content
     end
 end

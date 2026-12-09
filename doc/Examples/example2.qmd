@@ -2,10 +2,10 @@
 title: 'How to use LaTeX syntax'
 ---
 
-In the scientific community, it is very common to have texts, equations, and full documents already written in LaTeX. This implies that one needs to translate such content to the Quarto Markdown syntax explained in the [previous guide](/doc/Examples/example1.qmd). However, this template allows for the use of some simple LaTeX syntax (in combination with native syntax), which is converted on the fly to the correct Quarto Markdown format. Start the page with the same [YAML header](/doc/Examples/example1.qmd#sec-page-metadata) you would use for any other Quarto page. This document serves as both a guide and a test file for the translation rules. It is written using the supported LaTeX commands to explain exactly how the transformation works.
+In the scientific community, it is very common to have texts, equations, and full documents already written in LaTeX. This implies that one needs to translate such content to the Quarto Markdown syntax explained in the [previous guide](/doc/Examples/example1.qmd). However, this template allows for the use of some simple LaTeX syntax (in combination with native syntax), which Pandoc reads during rendering so Quarto can format it with the rest of the page. Start the page with the same [YAML header](/doc/Examples/example1.qmd#sec-page-metadata) you would use for any other Quarto page. This document serves as both a guide and a test file for the translation rules. It is written using the supported LaTeX commands to explain exactly how the transformation works.
 
 :::{.callout-warning}
-The compatibility is implemented as a simple text replacer and not a full LaTeX compiler. This means that any LaTeX environment or command that is not explicitly demonstrated on this page is not supported and will not be automatically replaced. For those unsupported elements, native Quarto Markdown syntax must be used.
+The page is still a Quarto Markdown document. Pandoc reads the LaTeX fragments it recognizes. For commands that depend on a LaTeX package or preamble, use the corresponding Quarto Markdown syntax.
 :::
 
 \section{Sections and Subsections}
@@ -16,7 +16,7 @@ When structuring a document using standard LaTeX sectioning, the script will tra
 
 \subsubsection{This is a sub-subsection}
 
-Because the script converts this directly into native Markdown, the system automatically generates a reference identifier for it based on the heading's name (lowercase, using hyphens instead of spaces). This allows you to easily link back to the translated section using standard Markdown linking, such as typing `[this section](#sections-and-subsections)` to navigate back to [this section](#sections-and-subsections).
+Pandoc creates a heading and automatically generates a reference identifier for it based on the heading's name (lowercase, using hyphens instead of spaces). This allows you to easily link back to the translated section using standard Markdown linking, such as typing `[this section](#sections-and-subsections)` to navigate back to [this section](#sections-and-subsections).
 
 \section{Mathematical Equations}
 
@@ -58,16 +58,21 @@ However, to ensure compatibility with Quarto's cross-referencing engine, these e
 
 \section{Text Formatting}
 
-Standard LaTeX text formatting commands are fully supported. If text is wrapped in the `\textit{italic}` command, it will be rendered as \textit{italic}. Likewise, using the `\textbf{bold}` command ensures the text is rendered as \textbf{bold}. Behind the scenes, the script simply replaces these LaTeX tags with the single (`*`) and double (`**`) asterisks used in Markdown. Similarly, one can use the `\textcolor{red}{colored text}` command to produce \textcolor{red}{colored text}.
+Use `\textit{italic}` for \textit{italic}, `\textbf{bold}` for \textbf{bold}, and `\textcolor{red}{colored text}` for \textcolor{red}{colored text}. You can nest the commands, as in `\textbf{bold with \textit{italics}}`, which produces \textbf{bold with \textit{italics}}.
 
 \section{Links and Citations}
 
-Hyperlinks created with the standard `href` command are easily converted. When the script sees a command like `\href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}`, it rearranges the URL and the text into the correct Markdown format, rendering a clickable link (e.g. \href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}).
+Use `\href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}` to create a link to the \href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}. You can format the link text with commands such as `\emph`.
 
-For bibliography management, the standard citation commands continue to function perfectly. A command like `\cite{ReyesHung:2023udr}` is directly converted, producing a formatted citation like `[@ReyesHung:2023udr]` in the text (e.g. \cite{ReyesHung:2023udr}). If multiple papers are cited inside the exact same command, such as `\cite{ReyesHung:2023udr, AnotherCitation}`, the script will properly separate them and display a combined citation.
+Use `\cite{ReyesHung:2023udr}` to cite a work from the page bibliography, as in \cite{ReyesHung:2023udr}. Separate multiple keys with commas inside the braces. To add a citation prefix and a locator, use optional arguments such as `\cite[see][p.~3]{ReyesHung:2023udr}`.
 
-\section{Lists, Figures, Tables, Footnotes and Everything Else}
+\section{Lists and Footnotes}
 
-Inserting footnotes, lists, figures, and tables in LaTeX usually requires the use of much more complicated syntax than doing it directly in Markdown. Translating these elements using a simple script is incredibly fragile due to decoupled structures, nested elements, and the possible mixing of different environments.
+Pandoc also reads simple LaTeX lists. For example, an `itemize` block with two `\item` commands produces a bulleted list.
 
-Therefore, these elements (and in general, any other LaTeX syntax not explicitly mentioned on this page) are not supported for automatic translation. If the script encounters them, they will likely be broken or removed from the final webpage. If any of these elements are needed for your document, please use the much easier, native Quarto Markdown syntax, as shown in the [Quarto Markdown Guide](/doc/Examples/example1.qmd).
+\begin{itemize}
+\item First item.
+\item Second item.
+\end{itemize}
+
+You can write a footnote with `\footnote{Footnote text.}`.\footnote{This footnote was written in LaTeX.} For figures and tables you want to cross-reference in Quarto, use the native syntax in the [Quarto Markdown Guide](/doc/Examples/example1.qmd).

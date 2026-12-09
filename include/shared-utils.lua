@@ -4,6 +4,11 @@
 
 local U = {}
 
+local PERSISTENT_DIR = os.getenv("PERSISTENT_DIR")
+if PERSISTENT_DIR == "" then PERSISTENT_DIR = nil end
+
+local CATALOG_BATCH_SIZE = 50
+
 U._file_cache = {}
 U._math_enabled = setmetatable({}, { __mode = "k" })
 
@@ -175,6 +180,81 @@ function U.inject_widget(doc, name, script_dir, opts)
         end
         U.inject_after_body(doc, table.concat(body_parts, "\n"))
     end
+end
+
+-- Percent-encodes URL query strings
+function U.url_encode(str)
+    return (str:gsub("([^%w%-_%.~])", function(c)
+        return string.format("%%%02X", string.byte(c))
+    end))
+end
+
+function U.persistent_path(name)
+    return PERSISTENT_DIR and pandoc.path.join({PERSISTENT_DIR, name})
+end
+
+-- Reads a file from the workflow's build directory.
+function U.read_build_file(name)
+    local path = U.persistent_path(name)
+    if not path then return end
+    local file, err, code = io.open(path, "rb")
+    if not file then
+        if code == 2 then return end
+        error(err, 0)
+    end
+    local handle <close> = file
+    return assert(handle:read("*a"))
+end
+
+-- Replaces a saved catalog after the complete file has been written.
+function U.write_build_file(name, content)
+    local path = U.persistent_path(name)
+    local temp_path = path .. ".tmp"
+    local file = assert(io.open(temp_path, "wb"))
+    assert(file:write(content))
+    assert(file:close())
+    assert(os.rename(temp_path, path))
+end
+
+-- Fetches each missing or refreshable key at most once in the current build.
+function U.update_catalog(keys, records, checked, fetch_batch, tag, needs_refresh)
+    local pending = {}
+    for _, key in ipairs(keys) do
+        if not checked[key] and (not records[key] or (needs_refresh and needs_refresh(records[key]))) then
+            pending[#pending + 1] = key
+            checked[key] = true
+        end
+    end
+
+    local updated = {}
+    for first = 1, #pending, CATALOG_BATCH_SIZE do
+        local last = math.min(first + CATALOG_BATCH_SIZE - 1, #pending)
+        local batch = { table.unpack(pending, first, last) }
+        local found = fetch_batch(batch)
+        if found then
+            for _, key in ipairs(batch) do
+                if found[key] and found[key] ~= records[key] then
+                    records[key] = found[key]
+                    updated[#updated + 1] = key
+                end
+            end
+        else
+            io.stderr:write(string.format("[%s] Warning: Catalog lookup failed for %s.\n", tag, table.concat(batch, ", ")))
+        end
+    end
+    return updated, #pending > 0
+end
+
+-- Shares lookup checks across documents during a deployment.
+function U.with_catalog_checks(catalog, update)
+    local saved = U.read_build_file("checked.json")
+    local checked = saved and pandoc.json.decode(saved) or {}
+    checked[catalog] = checked[catalog] or {}
+    local result, attempted = update(checked[catalog])
+    if PERSISTENT_DIR and attempted then
+        U.write_build_file("checked.json", pandoc.json.encode(checked))
+    end
+    return result
 end
 
 return U
