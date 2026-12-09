@@ -21,6 +21,17 @@ window.MathRenderer = window.MathRenderer || {
       .replace(/(^|[^\\])\$([^$\n]+?)\$/g, "$1\\($2\\)");
   },
 
+  hasMath(str) {
+    return /\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/.test(this.normalize(str));
+  },
+
+  renderText(element, str) {
+    const html = this.cache.get(this.normalize(str));
+    if (html === undefined) element.textContent = str;
+    else element.innerHTML = html;
+    return element;
+  },
+
   waitForEngine() {
     if (this.readyPromise) return this.readyPromise;
     const hasMathScript = Boolean(
@@ -63,10 +74,7 @@ window.MathRenderer = window.MathRenderer || {
     if (uncached.length === 0) return;
 
     const engine = await this.waitForEngine();
-    if (engine === "none") {
-      uncached.forEach((s) => this.cache.set(s, s));
-      return;
-    }
+    if (engine === "none") return;
 
     const sandbox = document.createElement("div");
     sandbox.style.cssText = "position:absolute;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none;";

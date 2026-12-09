@@ -706,11 +706,11 @@ window.Quarto = {
 <p>Standard Markdown tables, as shown in the <a href="../../doc/Examples/example1.html">Quarto Markdown Guide</a>, work well for small static datasets. For larger scientific tables requiring live search, sorting, unit conversions, LaTeX math, or literature references, this template provides a custom <code>dynamic-tables</code> filter that renders interactive Tabulator tables directly from <code>.csv</code> files.</p>
 <section id="quick-one-line-insertion" class="level1">
 <h1>Quick One-Line Insertion</h1>
-<p>Start the CSV with a header row. Give every row the same number of fields as the header, leaving a field empty when its value is missing. Enclose a field in straight double quotes if it contains a comma, a line break, or a double quote. Write a literal double quote inside a quoted field as <code>""</code>. Spaces around fields are allowed, as in <code>a, "b,c", d</code>.</p>
+<p>Start the CSV with a header row. Give every row the same number of fields as the header, leaving a field empty when its value is missing. Enclose a field in straight double quotes if it contains a comma, a line break, or a double quote. Write a literal double quote inside a quoted field as <code>""</code>. Spaces around fields are allowed, as in <code>a, "b,c", d</code>. Write inline math directly in a cell or header using <code>$...$</code> or <code>\(...\)</code>. For display math, use <code>$$...$$</code> or <code>\[...\]</code>.</p>
 <p>To render a CSV file with default interactive settings, write a standalone paragraph starting with <code>!dynamic-table:</code> followed by the file path:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>!dynamic-table: data/Examples/example-table.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This enables search, clickable column sorting, pagination (15 rows per page, hidden automatically when all rows fit on a single page):</p>
-<div class="tabulator-container-wrap" data-headers="[&quot;Sector&quot;,&quot;Particle&quot;,&quot;Mass [GeV]&quot;,&quot;Discovery&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\mu^-$&quot;,&quot;col_2&quot;:&quot;0.1057&quot;,&quot;col_3&quot;:&quot;Neddermeyer:1937md&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\tau^-$&quot;,&quot;col_2&quot;:&quot;1.777&quot;,&quot;col_3&quot;:&quot;Perl:1975bf&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$b$&quot;,&quot;col_2&quot;:&quot;4.18&quot;,&quot;col_3&quot;:&quot;Herb:1977ek&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$t$&quot;,&quot;col_2&quot;:&quot;172.7&quot;,&quot;col_3&quot;:&quot;CDF:1995wbb&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$W^\\pm$&quot;,&quot;col_2&quot;:&quot;80.38&quot;,&quot;col_3&quot;:&quot;UA1:1983crd&quot;,&quot;id&quot;:4},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$Z^0$&quot;,&quot;col_2&quot;:&quot;91.19&quot;,&quot;col_3&quot;:&quot;UA1:1983mne&quot;,&quot;id&quot;:5},{&quot;col_0&quot;:&quot;Scalar Boson&quot;,&quot;col_1&quot;:&quot;$H^0$&quot;,&quot;col_2&quot;:&quot;125.25&quot;,&quot;col_3&quot;:&quot;ATLAS:2012yve, CMS:2012qbp&quot;,&quot;id&quot;:6}]" data-columns="[{&quot;index&quot;:0,&quot;type&quot;:&quot;string&quot;},{&quot;index&quot;:1,&quot;type&quot;:&quot;string&quot;},{&quot;index&quot;:2,&quot;type&quot;:&quot;number&quot;},{&quot;index&quot;:3,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="15" data-sortable="true"></div>
+<div class="tabulator-container-wrap" data-headers="[&quot;Sector&quot;,&quot;Particle&quot;,&quot;Mass [GeV]&quot;,&quot;Discovery&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\mu^-$&quot;,&quot;col_2&quot;:&quot;0.1057&quot;,&quot;col_3&quot;:&quot;Neddermeyer:1937md&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\tau^-$&quot;,&quot;col_2&quot;:&quot;1.777&quot;,&quot;col_3&quot;:&quot;Perl:1975bf&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$b$&quot;,&quot;col_2&quot;:&quot;4.18&quot;,&quot;col_3&quot;:&quot;Herb:1977ek&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$t$&quot;,&quot;col_2&quot;:&quot;172.7&quot;,&quot;col_3&quot;:&quot;CDF:1995wbb&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$W^\\pm$&quot;,&quot;col_2&quot;:&quot;80.38&quot;,&quot;col_3&quot;:&quot;UA1:1983crd&quot;,&quot;id&quot;:4},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$Z^0$&quot;,&quot;col_2&quot;:&quot;91.19&quot;,&quot;col_3&quot;:&quot;UA1:1983mne&quot;,&quot;id&quot;:5},{&quot;col_0&quot;:&quot;Scalar Boson&quot;,&quot;col_1&quot;:&quot;$H^0$&quot;,&quot;col_2&quot;:&quot;125.25&quot;,&quot;col_3&quot;:&quot;ATLAS:2012yve, CMS:2012qbp&quot;,&quot;id&quot;:6}]" data-columns="[{&quot;field&quot;:&quot;col_0&quot;,&quot;index&quot;:0,&quot;math&quot;:false,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_1&quot;,&quot;index&quot;:1,&quot;math&quot;:true,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_2&quot;,&quot;index&quot;:2,&quot;math&quot;:false,&quot;type&quot;:&quot;number&quot;},{&quot;field&quot;:&quot;col_3&quot;,&quot;index&quot;:3,&quot;math&quot;:false,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="15" data-sortable="true"></div>
 </section>
 <section id="fenced-block-configuration" class="level1">
 <h1>Fenced Block Configuration</h1>
@@ -729,10 +729,10 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="column-options">Column Options</h2>
 <p>Individual columns are configured with <code>col N:</code>, using a 0-based index (<code>col 0:</code> is the first column, <code>col 1:</code> is the second, and so on). Multiple properties for the same column are separated by commas:</p>
 <ul>
-<li><code>header=...</code>: Replaces the CSV header title. Enclose the title in quotes (<code>"..."</code> or <code>'...'</code>) if it contains commas; inline math expressions (such as <code>header=$m$</code>) are also supported when <code>latex</code> or <code>latexnum</code> is active (see below).</li>
+<li><code>header=...</code>: Replaces the CSV header title. Quote a title that contains commas. Math also works here, as in <code>header=$m$</code>.</li>
+<li><code>prepend="..."</code> and <code>append="..."</code>: Add text before or after each nonempty cell. Keep any spaces you want inside the quotes. For example, <code>append=" GeV"</code> adds a unit to the display while the column still sorts by the number in the CSV.</li>
 <li><code>number</code> / <code>string</code>: Enforces numeric or alphabetical sorting instead of auto-detection (empty cells always sort to the bottom). Numeric columns automatically format extreme magnitudes (<span class="math inline">\(\vert{}x\vert{} &lt; 10^{-3}\)</span> or <span class="math inline">\(\vert{}x\vert{} \ge 10^4\)</span>) in exponential notation.</li>
 <li><code>sortable</code> / <code>unsortable</code>: Overrides the global <code>sortable</code> setting for that column.</li>
-<li><code>latex</code>: Renders any LaTeX math syntax (<code>$ ... $</code>, <code>$$ ... $$</code>, <code>\( ... \)</code>, or <code>\[ ... \]</code>) in both the column header and cell text via MathJax or KaTeX.</li>
 <li><code>dropdown</code> adds a filter menu to the column header. By default, it builds the menu from the distinct values in the column and matches each choice against the whole cell. To name your own choices, write <code>dropdown(Label: value, Other label: first | second)</code>. Separate choices with commas and alternative matches with <code>|</code>. With named choices, the filter checks each comma-separated value in a cell and includes the row if any value matches the selected choice.</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="in">~~~ {.dynamic-table}</span></span>
@@ -740,31 +740,29 @@ window.Quarto = {
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="in">searchable: true</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="in">per-page: 4</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="in">col 0: header="Sector", dropdown</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="in">col 1: header="Particle", latex</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="in">col 2: header="Mass [GeV]", number</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="in">col 3: header="Discovery", unsortable</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="in">~~~</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="tabulator-container-wrap" data-headers="[&quot;Sector&quot;,&quot;Particle&quot;,&quot;Mass [GeV]&quot;,&quot;Discovery&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\mu^-$&quot;,&quot;col_2&quot;:&quot;0.1057&quot;,&quot;col_3&quot;:&quot;Neddermeyer:1937md&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\tau^-$&quot;,&quot;col_2&quot;:&quot;1.777&quot;,&quot;col_3&quot;:&quot;Perl:1975bf&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$b$&quot;,&quot;col_2&quot;:&quot;4.18&quot;,&quot;col_3&quot;:&quot;Herb:1977ek&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$t$&quot;,&quot;col_2&quot;:&quot;172.7&quot;,&quot;col_3&quot;:&quot;CDF:1995wbb&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$W^\\pm$&quot;,&quot;col_2&quot;:&quot;80.38&quot;,&quot;col_3&quot;:&quot;UA1:1983crd&quot;,&quot;id&quot;:4},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$Z^0$&quot;,&quot;col_2&quot;:&quot;91.19&quot;,&quot;col_3&quot;:&quot;UA1:1983mne&quot;,&quot;id&quot;:5},{&quot;col_0&quot;:&quot;Scalar Boson&quot;,&quot;col_1&quot;:&quot;$H^0$&quot;,&quot;col_2&quot;:&quot;125.25&quot;,&quot;col_3&quot;:&quot;ATLAS:2012yve, CMS:2012qbp&quot;,&quot;id&quot;:6}]" data-columns="[{&quot;dropdown&quot;:true,&quot;header&quot;:&quot;Sector&quot;,&quot;index&quot;:0,&quot;type&quot;:&quot;string&quot;},{&quot;header&quot;:&quot;Particle&quot;,&quot;index&quot;:1,&quot;latex&quot;:true,&quot;type&quot;:&quot;string&quot;},{&quot;header&quot;:&quot;Mass [GeV]&quot;,&quot;index&quot;:2,&quot;type&quot;:&quot;number&quot;},{&quot;header&quot;:&quot;Discovery&quot;,&quot;index&quot;:3,&quot;sortable&quot;:false,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="4" data-sortable="true"></div>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="in">col 2: header="Mass [GeV]", number</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="in">col 3: header="Discovery", unsortable</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="in">~~~</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="tabulator-container-wrap" data-headers="[&quot;Sector&quot;,&quot;Particle&quot;,&quot;Mass [GeV]&quot;,&quot;Discovery&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\mu^-$&quot;,&quot;col_2&quot;:&quot;0.1057&quot;,&quot;col_3&quot;:&quot;Neddermeyer:1937md&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\tau^-$&quot;,&quot;col_2&quot;:&quot;1.777&quot;,&quot;col_3&quot;:&quot;Perl:1975bf&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$b$&quot;,&quot;col_2&quot;:&quot;4.18&quot;,&quot;col_3&quot;:&quot;Herb:1977ek&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$t$&quot;,&quot;col_2&quot;:&quot;172.7&quot;,&quot;col_3&quot;:&quot;CDF:1995wbb&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$W^\\pm$&quot;,&quot;col_2&quot;:&quot;80.38&quot;,&quot;col_3&quot;:&quot;UA1:1983crd&quot;,&quot;id&quot;:4},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$Z^0$&quot;,&quot;col_2&quot;:&quot;91.19&quot;,&quot;col_3&quot;:&quot;UA1:1983mne&quot;,&quot;id&quot;:5},{&quot;col_0&quot;:&quot;Scalar Boson&quot;,&quot;col_1&quot;:&quot;$H^0$&quot;,&quot;col_2&quot;:&quot;125.25&quot;,&quot;col_3&quot;:&quot;ATLAS:2012yve, CMS:2012qbp&quot;,&quot;id&quot;:6}]" data-columns="[{&quot;dropdown&quot;:true,&quot;field&quot;:&quot;col_0&quot;,&quot;header&quot;:&quot;Sector&quot;,&quot;index&quot;:0,&quot;math&quot;:false,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_1&quot;,&quot;index&quot;:1,&quot;math&quot;:true,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_2&quot;,&quot;header&quot;:&quot;Mass [GeV]&quot;,&quot;index&quot;:2,&quot;math&quot;:false,&quot;type&quot;:&quot;number&quot;},{&quot;field&quot;:&quot;col_3&quot;,&quot;header&quot;:&quot;Discovery&quot;,&quot;index&quot;:3,&quot;math&quot;:false,&quot;sortable&quot;:false,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="4" data-sortable="true"></div>
 </section>
 <section id="scientific-units-latex-math-numbers-and-citations" class="level2">
 <h2 class="anchored" data-anchor-id="scientific-units-latex-math-numbers-and-citations">Scientific Units, LaTeX Math Numbers, and Citations</h2>
 <p>Use these column options for units, scientific notation, and catalog links:</p>
 <ul>
 <li><code>units(Unit1: factor1, Unit2: factor2, ...)</code>: Implies <code>number</code> and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.</li>
-<li><code>latexnum</code>: Implies both <code>number</code> and <code>latex</code>. It displays numeric cells as inline math using the same magnitude thresholds as <code>number</code>. For example, <code>1.057e-4</code> displays as <span class="math inline">\(1.06 \times 10^{-4}\)</span>. The formatting updates when the user switches units.</li>
+<li><code>latexnum</code>: Treats the column as numeric and displays its values as inline math using the same magnitude thresholds as <code>number</code>. For example, <code>1.057e-4</code> displays as <span class="math inline">\(1.06 \times 10^{-4}\)</span>. The formatting updates when the user switches units.</li>
 <li><code>citekey</code> takes bare bibliography keys such as <code>ReyesHung:2023udr</code>. Separate multiple keys with semicolons or commas. If you use commas, quote the entire CSV field. The table displays the keys as links. Hover over a key for Quarto’s citation preview or click it to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as <span class="citation" data-cites="ReyesHung:2023udr">[<a href="#ref-ReyesHung:2023udr" role="doc-biblioref">1</a>]</span>. If <a href="../../doc/Examples/example6.html#inspire-references">INSPIRE fetching</a> is enabled, missing INSPIRE keys are looked up automatically.</li>
-<li><code>simbad</code> takes one astronomical object name or catalog identifier per cell, such as <code>Crab Nebula</code> or <code>GRB 221009A</code>. The column uses the same source catalog and previews as <a href="../../doc/Examples/example6.html#simbad-sources">source names in the text</a>.</li>
+<li><code>simbad</code> takes one astronomical object name or catalog identifier per cell, such as <code>Crab Nebula</code> or <code>GRB 221009A</code>. If the CSV contains only burst numbers, such as <code>221009A</code>, write <code>col 0: simbad, prepend="GRB "</code> to look them up as names such as <code>GRB 221009A</code>. The column uses the same source catalog and previews as <a href="../../doc/Examples/example6.html#simbad-sources">source names in the text</a>.</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">~~~ {.dynamic-table}</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="in">src: data/Examples/example-table.csv</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="in">searchable: true</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="in">per-page: 4</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="in">col 0: header="Sector", dropdown</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="in">col 1: header="Particle", latex</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="in">col 2: header=$m$, latexnum, units(GeV: 1, MeV: 1e3, TeV: 1e-3)</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="in">col 3: header="Discovery", citekey, unsortable</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="in">~~~</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="tabulator-container-wrap" data-headers="[&quot;Sector&quot;,&quot;Particle&quot;,&quot;Mass [GeV]&quot;,&quot;Discovery&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\mu^-$&quot;,&quot;col_2&quot;:&quot;0.1057&quot;,&quot;col_3&quot;:&quot;Neddermeyer:1937md&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\tau^-$&quot;,&quot;col_2&quot;:&quot;1.777&quot;,&quot;col_3&quot;:&quot;Perl:1975bf&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$b$&quot;,&quot;col_2&quot;:&quot;4.18&quot;,&quot;col_3&quot;:&quot;Herb:1977ek&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$t$&quot;,&quot;col_2&quot;:&quot;172.7&quot;,&quot;col_3&quot;:&quot;CDF:1995wbb&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$W^\\pm$&quot;,&quot;col_2&quot;:&quot;80.38&quot;,&quot;col_3&quot;:&quot;UA1:1983crd&quot;,&quot;id&quot;:4},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$Z^0$&quot;,&quot;col_2&quot;:&quot;91.19&quot;,&quot;col_3&quot;:&quot;UA1:1983mne&quot;,&quot;id&quot;:5},{&quot;col_0&quot;:&quot;Scalar Boson&quot;,&quot;col_1&quot;:&quot;$H^0$&quot;,&quot;col_2&quot;:&quot;125.25&quot;,&quot;col_3&quot;:&quot;ATLAS:2012yve, CMS:2012qbp&quot;,&quot;id&quot;:6}]" data-columns="[{&quot;dropdown&quot;:true,&quot;header&quot;:&quot;Sector&quot;,&quot;index&quot;:0,&quot;type&quot;:&quot;string&quot;},{&quot;header&quot;:&quot;Particle&quot;,&quot;index&quot;:1,&quot;latex&quot;:true,&quot;type&quot;:&quot;string&quot;},{&quot;header&quot;:&quot;$m$&quot;,&quot;index&quot;:2,&quot;latex&quot;:true,&quot;latexnum&quot;:true,&quot;map&quot;:{&quot;GeV&quot;:1,&quot;MeV&quot;:1000,&quot;TeV&quot;:1.0e-3},&quot;type&quot;:&quot;number&quot;,&quot;units&quot;:[&quot;GeV&quot;,&quot;MeV&quot;,&quot;TeV&quot;]},{&quot;citekey&quot;:true,&quot;header&quot;:&quot;Discovery&quot;,&quot;index&quot;:3,&quot;sortable&quot;:false,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="4" data-sortable="true"></div>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="in">col 2: header=$m$, latexnum, units(GeV: 1, MeV: 1e3, TeV: 1e-3)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="in">col 3: header="Discovery", citekey, unsortable</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="in">~~~</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="tabulator-container-wrap" data-headers="[&quot;Sector&quot;,&quot;Particle&quot;,&quot;Mass [GeV]&quot;,&quot;Discovery&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\mu^-$&quot;,&quot;col_2&quot;:&quot;0.1057&quot;,&quot;col_3&quot;:&quot;Neddermeyer:1937md&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;Lepton&quot;,&quot;col_1&quot;:&quot;$\\tau^-$&quot;,&quot;col_2&quot;:&quot;1.777&quot;,&quot;col_3&quot;:&quot;Perl:1975bf&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$b$&quot;,&quot;col_2&quot;:&quot;4.18&quot;,&quot;col_3&quot;:&quot;Herb:1977ek&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Quark&quot;,&quot;col_1&quot;:&quot;$t$&quot;,&quot;col_2&quot;:&quot;172.7&quot;,&quot;col_3&quot;:&quot;CDF:1995wbb&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$W^\\pm$&quot;,&quot;col_2&quot;:&quot;80.38&quot;,&quot;col_3&quot;:&quot;UA1:1983crd&quot;,&quot;id&quot;:4},{&quot;col_0&quot;:&quot;Gauge Boson&quot;,&quot;col_1&quot;:&quot;$Z^0$&quot;,&quot;col_2&quot;:&quot;91.19&quot;,&quot;col_3&quot;:&quot;UA1:1983mne&quot;,&quot;id&quot;:5},{&quot;col_0&quot;:&quot;Scalar Boson&quot;,&quot;col_1&quot;:&quot;$H^0$&quot;,&quot;col_2&quot;:&quot;125.25&quot;,&quot;col_3&quot;:&quot;ATLAS:2012yve, CMS:2012qbp&quot;,&quot;id&quot;:6}]" data-columns="[{&quot;dropdown&quot;:true,&quot;field&quot;:&quot;col_0&quot;,&quot;header&quot;:&quot;Sector&quot;,&quot;index&quot;:0,&quot;math&quot;:false,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_1&quot;,&quot;index&quot;:1,&quot;math&quot;:true,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_2&quot;,&quot;header&quot;:&quot;$m$&quot;,&quot;index&quot;:2,&quot;latexnum&quot;:true,&quot;map&quot;:{&quot;GeV&quot;:1,&quot;MeV&quot;:1000,&quot;TeV&quot;:1.0e-3},&quot;math&quot;:true,&quot;type&quot;:&quot;number&quot;,&quot;units&quot;:[&quot;GeV&quot;,&quot;MeV&quot;,&quot;TeV&quot;]},{&quot;citekey&quot;:true,&quot;field&quot;:&quot;col_3&quot;,&quot;header&quot;:&quot;Discovery&quot;,&quot;index&quot;:3,&quot;math&quot;:false,&quot;sortable&quot;:false,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="4" data-sortable="true"></div>
 <div class="dynamic-table-rendered-cells" hidden="hidden">
 <div data-table-cell="0-col_3">
 <span class="citation" data-cites="Neddermeyer:1937md">[<a href="#ref-Neddermeyer:1937md" role="doc-biblioref">2</a>]</span>
@@ -1450,29 +1448,32 @@ window.Quarto = {
   if (window.__quartoDynamicTablesInit) return;
   window.__quartoDynamicTablesInit = true;
 
-  // Scales a numeric value and formats extreme magnitudes in exponential notation
-  function formatScaledNumber(val, factor = 1) {
-    if (val === null || val === undefined || val === "") return "";
-    const num = Number(val);
-    if (isNaN(num)) return String(val);
+  // Formats a number in the selected unit and optionally wraps it in math delimiters.
+  function formatNumber(value, factor, latex) {
+    const number = Number(value) * factor;
+    if (!Number.isFinite(number)) return value;
 
-    const converted = num * factor;
-    const abs = Math.abs(converted);
-    return (abs > 0 && (abs < 1e-3 || abs >= 1e4))
-      ? converted.toExponential(2)
-      : Number(converted.toFixed(4)).toString();
+    const abs = Math.abs(number);
+    if (abs > 0 && (abs < 1e-3 || abs >= 1e4)) {
+      const scientific = number.toExponential(2);
+      if (!latex) return scientific;
+      const [mantissa, exponent] = scientific.split("e");
+      return `$${mantissa} \\times 10^{${Number(exponent)}}$`;
+    }
+    const decimal = String(Number(number.toFixed(4)));
+    return latex ? `$${decimal}$` : decimal;
   }
 
-  // Formats a scaled number as an inline LaTeX math string
-  function toLatexNumberString(val, factor = 1) {
-    if (val === null || val === undefined || val === "") return "";
-    if (isNaN(Number(val))) return String(val);
-    const formatted = formatScaledNumber(val, factor);
-    if (formatted.includes("e")) {
-      const [mantissa, exponent] = formatted.split("e");
-      return `$${mantissa} \\times 10^{${parseInt(exponent, 10)}}$`;
-    }
-    return `$${formatted}$`;
+  function formatCellValue(column, value, factor = column.factor) {
+    if (value === null || value === undefined || value === "") return "";
+    const text = column.type === "number" ? formatNumber(value, factor, column.latexnum) : value;
+    return (column.prepend ?? "") + text + (column.append ?? "");
+  }
+
+  function renderTitle(value) {
+    const label = document.createElement("span");
+    MathRenderer.renderText(label, value);
+    return label;
   }
 
   // Builds a unified Bootstrap-styled select control for header filters and unit switchers
@@ -1513,34 +1514,27 @@ window.Quarto = {
     },
 
     units: (colDef, colCfg, ctx) => {
-      if (!colCfg.units || !colCfg.map) return;
-
       colDef.titleFormatter = () => {
         const wrap = document.createElement("div");
         wrap.className = "tabulator-title-wrap";
 
-        const label = document.createElement("span");
+        const label = renderTitle(colCfg.name);
         label.className = "fw-bold";
-        if (colCfg.isLatex) {
-          label.innerHTML = MathRenderer.get(colCfg.name);
-        } else {
-          label.textContent = colCfg.name;
-        }
         wrap.appendChild(label);
 
         const select = createSelectMenu(
           colCfg.units,
-          async (val) => {
-            const factor = colCfg.map[val];
-            if (factor === undefined) return;
-            ctx.unitFactors[colCfg.index] = factor;
-
-            if (colCfg.isLatex) {
-              await MathRenderer.prepare(ctx.rows.map(r => ctx.formatValue(colCfg, r[colCfg.field])));
+          async (unit) => {
+            const factor = colCfg.map[unit];
+            if (colCfg.math) {
+              await MathRenderer.prepare(ctx.columnMath(colCfg, factor));
             }
+            if (select.value !== unit) return;
+            colCfg.unit = unit;
+            colCfg.factor = factor;
             ctx.table.redraw(true);
           },
-          colCfg.units[0]
+          colCfg.unit
         );
 
         wrap.appendChild(select);
@@ -1553,23 +1547,19 @@ window.Quarto = {
   class TabulatorTableController {
     constructor(container) {
       this.container = container;
-      this.headers = JSON.parse(container.dataset.headers || "[]");
-      this.rows = JSON.parse(container.dataset.rows || "[]");
-      this.perPage = parseInt(container.dataset.perpage || "15", 10);
+      const headers = JSON.parse(container.dataset.headers);
+      this.rows = JSON.parse(container.dataset.rows);
+      this.perPage = parseInt(container.dataset.perpage, 10);
       this.searchable = container.dataset.searchable !== "false";
       this.sortable = container.dataset.sortable !== "false";
 
-      const rawConfig = JSON.parse(container.dataset.columns || "[]");
-      this.unitFactors = {};
-      this.columnConfigs = this.headers.map((h, idx) => {
-        const cfg = rawConfig.find(c => c.index === idx) || {};
-        this.unitFactors[idx] = (cfg.units && cfg.map) ? (cfg.map[cfg.units[0]] ?? 1) : 1;
+      this.columnConfigs = JSON.parse(container.dataset.columns).map(config => {
+        const unit = config.units?.[0];
         return {
-          ...cfg,
-          index: idx,
-          name: cfg.header || h,
-          field: "col_" + idx,
-          isLatex: Boolean(cfg.latex || cfg.latexnum)
+          ...config,
+          name: config.header ?? headers[config.index],
+          unit,
+          factor: unit ? config.map[unit] : 1
         };
       });
 
@@ -1577,26 +1567,12 @@ window.Quarto = {
       this.init();
     }
 
-    // Computes a cell's pre-LaTeX display string based on column type and active unit factor
-    formatValue(colCfg, rawVal) {
-      if (colCfg.type === "number") {
-        const factor = this.unitFactors[colCfg.index];
-        return colCfg.latexnum
-          ? toLatexNumberString(rawVal, factor)
-          : formatScaledNumber(rawVal, factor);
-      }
-      return rawVal ?? "";
-    }
-
-    // Collects all initial LaTeX strings across headers and cells for batch rendering
-    collectInitialLatexStrings() {
-      const strings = [];
-      this.columnConfigs.forEach(cfg => {
-        if (!cfg.isLatex) return;
-        strings.push(cfg.name);
-        this.rows.forEach(r => strings.push(this.formatValue(cfg, r[cfg.field])));
-      });
-      return strings;
+    // Collects the math strings for one column.
+    columnMath(column, factor = column.factor) {
+      if (column.citekey || column.simbad) return [];
+      return this.rows
+        .map(row => formatCellValue(column, row[column.field], factor))
+        .filter(value => MathRenderer.hasMath(value));
     }
 
     // Hides the pagination footer when all active rows fit within the current page size
@@ -1618,10 +1594,13 @@ window.Quarto = {
 
     // Initializes math cache, Tabulator instance, and search filter
     async init() {
-      const latexStrings = this.collectInitialLatexStrings();
-      if (latexStrings.length > 0) {
-        await MathRenderer.prepare(latexStrings);
-      }
+      const math = this.columnConfigs.filter(column => column.math).flatMap(column => {
+        const values = this.columnMath(column);
+        if (MathRenderer.hasMath(column.name)) values.push(column.name);
+        return values;
+      });
+      if (math.length > 0) await MathRenderer.prepare(math);
+
       const source = this.container.nextElementSibling;
       const renderedCells = new Map();
       if (source?.classList.contains("dynamic-table-rendered-cells")) {
@@ -1661,18 +1640,14 @@ window.Quarto = {
           headerHozAlign: "left"
         };
 
-        if (colCfg.isLatex && !colCfg.units) {
-          colDef.titleFormatter = () => MathRenderer.get(colCfg.name);
-        }
-
-        if (colCfg.citekey || colCfg.simbad) {
-          colDef.formatter = cell => renderedCells.get(`${cell.getRow().getIndex()}-${colCfg.field}`)
-            ?? document.createTextNode(cell.getValue() ?? "");
-        } else if (colCfg.isLatex) {
-          colDef.formatter = cell => MathRenderer.get(this.formatValue(colCfg, cell.getValue()));
-        } else if (colCfg.type === "number") {
-          colDef.formatter = cell => this.formatValue(colCfg, cell.getValue());
-        }
+        colDef.titleFormatter = () => renderTitle(colCfg.name);
+        colDef.formatter = cell => {
+          const rendered = renderedCells.get(`${cell.getRow().getIndex()}-${colCfg.field}`);
+          if (rendered) return rendered;
+          const value = formatCellValue(colCfg, cell.getValue());
+          if (!colCfg.math || !MathRenderer.hasMath(value)) return document.createTextNode(value);
+          return MathRenderer.renderText(document.createElement("span"), value);
+        };
 
         if (colCfg.dropdown) ColumnFeatures.dropdown(colDef, colCfg, this);
         if (colCfg.units) ColumnFeatures.units(colDef, colCfg, this);
