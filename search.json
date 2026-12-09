@@ -261,7 +261,7 @@
     "href": "doc/Examples/example2.html",
     "title": "How to use LaTeX syntax",
     "section": "",
-    "text": "Scientific articles and notes are often written in LaTeX. In this template, text from a LaTeX document can be used alongside Markdown in the same .qmd file. Start with the YAML header described in the previous guide, then paste the contents of the LaTeX document body below it.\nPandoc reads the LaTeX it recognizes, and Quarto renders it together with the Markdown on the page. The examples below show some common uses, including how LaTeX labels become Quarto cross-references. If a fragment depends on packages or definitions from the original preamble, use the corresponding Quarto Markdown syntax. Pandoc’s guide to LaTeX in Markdown explains how it identifies LaTeX fragments.",
+    "text": "Scientific articles and notes are often written in LaTeX. In this template, text from a LaTeX document can be used alongside Markdown in the same .qmd file. Start with the YAML header described in the previous guide, then paste the contents of the LaTeX document body below it.\nPandoc reads the LaTeX it recognizes, and Quarto renders it together with the Markdown on the page. The examples below show some common uses, including how LaTeX labels become Quarto cross-references.",
     "crumbs": [
       "Examples",
       "How to use LaTeX syntax"
@@ -271,8 +271,8 @@
     "objectID": "doc/Examples/example2.html#this-is-a-subsection",
     "href": "doc/Examples/example2.html#this-is-a-subsection",
     "title": "How to use LaTeX syntax",
-    "section": "1.1 This is a subsection",
-    "text": "1.1 This is a subsection\n\n1.1.1 This is a sub-subsection\nA heading can be linked by its identifier. For example, [this section](#sections-and-subsections) links to this section. To refer to a section by number, place a \\label{...} after its heading and set number-sections: true in the YAML header. The heading for Section 6 is written as follows.\n\\section{Figures and Tables}\n\\label{labeled-content}",
+    "section": "This is a subsection",
+    "text": "This is a subsection\n\nThis is a sub-subsection\nA heading can be linked by its identifier. For example, [this section](#sections-and-subsections) links to this section. To give a heading a specific identifier, place a \\label{...} after it. The heading below can be linked with [Figures and Tables](#sec-labeled-content), which takes you to Figures and Tables.\n\\section{Figures and Tables}\n\\label{labeled-content}",
     "crumbs": [
       "Examples",
       "How to use LaTeX syntax"
