@@ -46,7 +46,7 @@ csl: bib/jcap.csl
 
 You can manage references by adding `.bib` files to the `bib/` folder. You can also change the citation style by updating the `csl` file path. Quarto supports many Zotero styles, which can be found at the [Zotero Style Repository](https://www.zotero.org/styles).
 
-Set `inspire-fetching: true` in `_quarto.yml` to look up missing citation keys in INSPIRE-HEP. It works for citations in the text and for dynamic table columns marked `citekey`. Local entries take precedence. Deployments save fetched references in `persistent/inspire.bib` on `gh-pages`, so they can be reused on the next build. Set `inspire-fetching: false` to use local bibliographies only.
+The `inspire-fetching` and `simbad-fetching` settings in `_quarto.yml` control lookup of missing references and astronomical source details. Both work in the text and in dynamic tables. See the [automatic lookup guide](/doc/Examples/example6.qmd) for the syntax and settings.
 
 <img src="/img/Examples/files_bib.png" width="400">
 

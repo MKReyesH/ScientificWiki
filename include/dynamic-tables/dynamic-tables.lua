@@ -24,21 +24,11 @@ local DEFAULTS = {
     auto_type  = true
 }
 
-local SIMBAD_URL = "https://simbad.cfa.harvard.edu/simbad"
-local SKY_CUTOUT_API = "https://alasky.cds.unistra.fr/hips-image-services/hips2fits"
-local SKY_CUTOUT_QUERY = "?hips=CDS%2FP%2FDSS2%2Fcolor&width=480&height=240&projection=TAN&fov=0.25&format=jpg"
-local THUMBNAIL_DIR = "thumbnails"
-local SIMBAD_FIELD_ORDER = {
-    "main_id", "names", "url", "otype", "object_type",
-    "ra_deg", "dec_deg", "redshift", "distance", "distance_unit", "update_date"
-}
-
 local has_dynamic_table = false
 local has_table_math = false
-local simbad_names = {}
 
 -- Converts a CSV citation cell into native Pandoc citations.
-local function citation_cell(raw, id)
+local function citation_inlines(raw)
     local inlines = pandoc.Inlines{}
     for token in raw:gmatch("[^,;]+") do
         local key = U.trim(token)
@@ -50,148 +40,13 @@ local function citation_cell(raw, id)
         end
     end
     if #inlines == 0 then return end
-    return pandoc.Div({pandoc.Plain(inlines)}, pandoc.Attr("", {}, {["data-citation-cell"] = id}))
+    return inlines
 end
 
--- Saves a survey cutout when a SIMBAD object first enters the cache.
-local function save_simbad_thumbnail(oid, object)
-    local name = THUMBNAIL_DIR .. "/" .. oid .. ".jpg"
-    local path = U.persistent_path(name)
-    if not path or type(object.ra_deg) ~= "number" or type(object.dec_deg) ~= "number"
-        or pandoc.path.exists(path, "file") then return end
-
-    local query = SKY_CUTOUT_QUERY .. string.format("&ra=%.10f&dec=%.10f", object.ra_deg, object.dec_deg)
-    local ok, _, jpeg = pcall(pandoc.mediabag.fetch, SKY_CUTOUT_API .. query)
-    if not ok or not jpeg or jpeg:sub(1, 3) ~= string.char(255, 216, 255) then
-        io.stderr:write(string.format("[%s] Warning: Could not download the sky thumbnail for %s.\n", TAG, object.main_id))
-        return
-    end
-
-    pandoc.system.make_directory(pandoc.path.directory(path), true)
-    U.write_build_file(name, jpeg)
-end
-
--- Queries exact catalog identifiers and their NAME aliases in a single TAP batch.
-local function fetch_simbad_batch(names, objects)
-    local identifiers, labels = {}, {}
-    for _, name in ipairs(names) do
-        local aliases = { name }
-        if not name:match("^NAME ") then aliases[#aliases + 1] = "NAME " .. name end
-        for _, alias in ipairs(aliases) do
-            if not labels[alias] then
-                labels[alias] = {}
-                identifiers[#identifiers + 1] = "'" .. alias:gsub("'", "''") .. "'"
-            end
-            table.insert(labels[alias], name)
-        end
-    end
-
-    local query = [[SELECT i.id, b.oid, b.main_id, b.otype, b.ra, b.dec, b.rvz_redshift,
-                            t.description, b.update_date, d.dist, d.unit, d.mespos AS distance_position
-                     FROM ident AS i JOIN basic AS b ON i.oidref = b.oid
-                     LEFT JOIN otypedef AS t ON b.otype = t.otype
-                     LEFT JOIN mesDistance AS d ON b.oid = d.oidref AND d.dist IS NOT NULL AND d.unit <> ''
-                     WHERE i.id IN (]] .. table.concat(identifiers, ", ") .. ") ORDER BY distance_position"
-    local url = SIMBAD_URL .. "/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=" .. U.url_encode(query)
-    local ok, _, body = pcall(pandoc.mediabag.fetch, url)
-    if not ok or not body then return end
-    local decoded, result = pcall(pandoc.json.decode, body)
-    if not decoded or type(result) ~= "table" or type(result.data) ~= "table" then return end
-
-    local matches, ambiguous, fetched = {}, {}, {}
-    for _, row in ipairs(result.data) do
-        local oid, main_id = math.tointeger(row[2]), row[3]
-        if labels[row[1]] and oid and type(main_id) == "string" and main_id:find("%S") then
-            local key = tostring(oid)
-            if not objects[key] and not fetched[key] then
-                fetched[key] = {
-                    main_id = main_id,
-                    names = {},
-                    url = SIMBAD_URL .. "/sim-id?Ident=" .. U.url_encode(main_id),
-                    otype = row[4],
-                    object_type = row[8],
-                    ra_deg = row[5],
-                    dec_deg = row[6],
-                    redshift = row[7],
-                    distance = row[10],
-                    distance_unit = type(row[11]) == "string" and U.trim(row[11]) or row[11],
-                    update_date = row[9]
-                }
-            end
-            for _, name in ipairs(labels[row[1]]) do
-                if matches[name] and matches[name] ~= key then ambiguous[name] = true end
-                matches[name] = key
-            end
-        end
-    end
-    for name, oid in pairs(matches) do
-        if ambiguous[name] then
-            matches[name] = nil
-        else
-            if not objects[oid] then
-                objects[oid] = fetched[oid]
-                save_simbad_thumbnail(oid, objects[oid])
-            end
-        end
-    end
-    return matches
-end
-
--- Groups the names used on this page under their SIMBAD objects.
-local function group_simbad_objects(names, by_name, objects)
-    local page_objects = {}
-    for _, name in ipairs(names) do
-        local oid = by_name[name]
-        if oid then
-            local object = page_objects[oid]
-            if not object then
-                object = {}
-                for key, value in pairs(objects[oid]) do object[key] = value end
-                local thumbnail = THUMBNAIL_DIR .. "/" .. oid .. ".jpg"
-                local path = U.persistent_path(thumbnail)
-                if path and pandoc.path.exists(path, "file") then
-                    object.thumbnail = pandoc.path.join({ quarto.project.offset, "persistent", thumbnail }):gsub("\\", "/")
-                end
-                object.names = {}
-                page_objects[oid] = object
-            end
-            table.insert(object.names, name)
-        end
-    end
-    return page_objects
-end
-
--- Writes each record's fields in the same order.
-local function write_simbad_objects(objects)
-    local sort_fields = [[
-        to_entries | sort_by(.key) | map(.value |= (
-            to_entries | sort_by(.key as $key | ($fields | index($key) // length), .key) | from_entries
-        )) | from_entries
-    ]]
-    local args = {"--argjson", "fields", pandoc.json.encode(SIMBAD_FIELD_ORDER), sort_fields}
-    U.write_build_file("simbad.json", pandoc.pipe("jq", args, pandoc.json.encode(objects)))
-end
-
-local function load_simbad_objects(names, checked)
-    local saved = U.read_build_file("simbad.json")
-    local objects = saved and pandoc.json.decode(saved) or {}
-    local by_name = {}
-    for oid, object in pairs(objects) do
-        if type(object.names) ~= "table" then
-            error("[" .. TAG .. "] The SIMBAD cache uses the old format. "
-                .. "Delete persistent/simbad.json from gh-pages and deploy again.", 0)
-        end
-        for _, name in ipairs(object.names) do by_name[name] = oid end
-    end
-
-    local updated, attempted = U.update_catalog(names, by_name, checked, function(batch)
-        return fetch_simbad_batch(batch, objects)
-    end, TAG)
-    for _, name in ipairs(updated) do
-        table.insert(objects[by_name[name]].names, name)
-    end
-    if U.persistent_path("simbad.json") and #updated > 0 then write_simbad_objects(objects) end
-    return group_simbad_objects(names, by_name, objects), attempted
+-- Marks the source name with the same span authors use in prose.
+local function simbad_inlines(raw)
+    if not raw:find("%S") then return end
+    return {pandoc.Span({pandoc.Str(raw)}, pandoc.Attr("", {"simbad"}))}
 end
 
 -- Reports a malformed CSV record at its source line
@@ -386,7 +241,7 @@ local function apply_table_option(opts, key, val)
     end
 end
 
--- Builds the HTML mount container and optional citation bank for a CSV table
+-- Builds the table container and any cells that need document rendering.
 local function render_table(opts, columns_meta)
     local file <close> = U.open_data_file(opts.src, SCRIPT_DIR)
     if not file then
@@ -414,8 +269,8 @@ local function render_table(opts, columns_meta)
     local meta_by_index = {}
     for _, m in ipairs(columns_meta or {}) do meta_by_index[m.index] = m end
 
-    -- Resolve column types and collect catalog identifiers
-    local citation_fields = {}
+    -- Resolve column types and identify cells that use document filters.
+    local inline_fields = {}
     local final_columns_meta = {}
     for j = 1, #headers do
         local idx = j - 1
@@ -429,12 +284,9 @@ local function render_table(opts, columns_meta)
 
         local field = "col_" .. tostring(idx)
         if col_rule.citekey then
-            table.insert(citation_fields, field)
+            inline_fields[#inline_fields + 1] = {field = field, render = citation_inlines}
         elseif col_rule.simbad then
-            for _, row in ipairs(rows) do
-                local name = row[field]
-                if name:find("%S") then simbad_names[name] = true end
-            end
+            inline_fields[#inline_fields + 1] = {field = field, render = simbad_inlines}
         end
 
         table.insert(final_columns_meta, col_rule)
@@ -451,19 +303,23 @@ local function render_table(opts, columns_meta)
     )
 
     local table_block = pandoc.RawBlock("html", html)
-    if #citation_fields == 0 then return table_block end
+    if #inline_fields == 0 then return table_block end
 
     local cells = pandoc.Blocks{}
     for row_index, row in ipairs(rows) do
-        for _, field in ipairs(citation_fields) do
-            local cell = citation_cell(row[field], (row_index - 1) .. "-" .. field)
-            if cell then cells:insert(cell) end
+        for _, column in ipairs(inline_fields) do
+            local inlines = column.render(row[column.field])
+            if inlines then
+                local id = (row_index - 1) .. "-" .. column.field
+                local attr = pandoc.Attr("", {}, {["data-table-cell"] = id})
+                cells:insert(pandoc.Div({pandoc.Plain(inlines)}, attr))
+            end
         end
     end
     if #cells == 0 then return table_block end
 
-    local citations = pandoc.Div(cells, pandoc.Attr("", {"dynamic-table-citations"}, {hidden = "hidden"}))
-    return {table_block, citations}
+    local rendered_cells = pandoc.Div(cells, pandoc.Attr("", {"dynamic-table-rendered-cells"}, {hidden = "hidden"}))
+    return {table_block, rendered_cells}
 end
 
 -- Pandoc filter hook for shorthand '!dynamic-table: path.csv' paragraphs
@@ -500,30 +356,15 @@ function CodeBlock(el)
     return (opts.src and opts.src ~= "") and render_table(opts, columns_meta) or nil
 end
 
--- Resolves SIMBAD sources and injects the shared client assets.
+-- Registers the table's client assets.
 function Pandoc(doc)
     if not has_dynamic_table then return doc end
 
-    local body_prefix = '<script src="https://unpkg.com/tabulator-tables@5.5.2/dist/js/tabulator.min.js"></script>'
-    if next(simbad_names) then
-        local names = {}
-        for name in pairs(simbad_names) do names[#names + 1] = name end
-        table.sort(names)
-        local objects = U.with_catalog_checks("simbad", function(checked)
-            return load_simbad_objects(names, checked)
-        end)
-        if next(objects) then
-            local json = pandoc.json.encode(objects):gsub("<", "\\u003c")
-            body_prefix = body_prefix .. '\n<script type="application/json" id="dynamic-table-simbad-objects">'
-                .. json .. '</script>'
-        end
-        simbad_names = {}
-    end
     if has_table_math then U.ensure_quarto_math(doc) end
     U.inject_widget(doc, "dynamic-tables", SCRIPT_DIR, {
         shared = true,
         head = '<link rel="stylesheet" href="https://unpkg.com/tabulator-tables@5.5.2/dist/css/tabulator.min.css">',
-        body_prefix = body_prefix
+        body_prefix = '<script src="https://unpkg.com/tabulator-tables@5.5.2/dist/js/tabulator.min.js"></script>'
     })
     has_dynamic_table = false
     has_table_math = false

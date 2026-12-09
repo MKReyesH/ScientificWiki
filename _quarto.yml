@@ -32,6 +32,7 @@ website:
   #        - href: doc/Examples/example3.qmd
   #        - href: doc/Examples/example4.qmd
   #        - href: doc/Examples/example5.qmd
+  #        - href: doc/Examples/example6.qmd
   #  right:
   #    - text: "About"
   #      href: about.qmd
@@ -51,14 +52,22 @@ format:
 
 bibliography: bib/references.bib
 csl: bib/jcap.csl
-inspire-fetching: true
 
-filters: # To remove the feature comment its line
+inspire-fetching: true
+simbad-fetching: true
+
+filters:
   - at: pre-ast
     path: include/latex-to-quarto/latex-to-quarto.lua
-  - include/theme-toggle/theme-toggle.lua
-  - include/dynamic-tables/dynamic-tables.lua
-  - include/dynamic-plots/dynamic-plots.lua
-  - include/dynamic-diagrams/dynamic-diagrams.lua
+  - at: pre-quarto
+    path: include/theme-toggle/theme-toggle.lua
+  - at: pre-quarto
+    path: include/dynamic-tables/dynamic-tables.lua
+  - at: pre-quarto
+    path: include/dynamic-plots/dynamic-plots.lua
+  - at: pre-quarto
+    path: include/dynamic-diagrams/dynamic-diagrams.lua
   - at: post-quarto
     path: include/inspire-fetching/inspire-fetching.lua
+  - at: post-quarto
+    path: include/simbad-fetching/simbad-fetching.lua

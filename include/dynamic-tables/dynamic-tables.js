@@ -101,61 +101,10 @@
     }
   };
 
-  // Builds an object preview from the catalog record and names used in this table.
-  function sourcePreview(object, tableNames) {
-    const card = document.createElement("div");
-    card.className = "dynamic-table-source-card";
-    if (object.thumbnail) {
-      const header = document.createElement("figure");
-      const image = document.createElement("img");
-      image.width = 480;
-      image.height = 240;
-      image.alt = `Optical sky field centered on ${object.main_id}`;
-      image.src = object.thumbnail;
-      const credit = document.createElement("figcaption");
-      credit.textContent = "DSS2 · STScI/NASA · CDS HiPS2FITS";
-      header.append(image, credit);
-      card.append(header);
-    }
-
-    const content = document.createElement("div");
-    content.className = "dynamic-table-source-details";
-    const names = document.createElement("div");
-    const link = document.createElement("a");
-    link.href = object.url;
-    link.textContent = object.main_id;
-    names.className = "dynamic-table-source-names";
-    names.append("Names: ", link);
-    for (const name of tableNames) {
-      if (name === object.main_id) continue;
-      names.append(", ", name);
-      names.tabIndex = 0;
-    }
-    content.appendChild(names);
-
-    const degrees = value => Number.isFinite(value) ? `${Number(value.toFixed(4))}°` : null;
-    const fields = [
-      ["Object type", object.object_type || object.otype],
-      ["RA (ICRS)", degrees(object.ra_deg)],
-      ["Dec (ICRS)", degrees(object.dec_deg)],
-      ["Redshift", object.redshift],
-      ["Distance", Number.isFinite(object.distance) ? `${object.distance} ${object.distance_unit}` : null]
-    ];
-    for (const [label, value] of fields) {
-      if (value === null || value === undefined || value === "") continue;
-      const line = document.createElement("div");
-      line.textContent = `${label}: ${value}`;
-      content.appendChild(line);
-    }
-    card.append(content);
-    return card;
-  }
-
   // Controller managing Tabulator lifecycle and table-specific rendering.
   class TabulatorTableController {
-    constructor(container, objectsByName) {
+    constructor(container) {
       this.container = container;
-      this.objectsByName = objectsByName;
       this.headers = JSON.parse(container.dataset.headers || "[]");
       this.rows = JSON.parse(container.dataset.rows || "[]");
       this.perPage = parseInt(container.dataset.perpage || "15", 10);
@@ -219,67 +168,6 @@
       this.table?.getRows("visible").forEach(row => row.normalizeHeight());
     }
 
-    // Installs source previews for dynamically rendered cells using Quarto's Tippy.
-    bindSourcePreviews() {
-      const namesByObject = new Map();
-      for (const { field, simbad } of this.columnConfigs) {
-        if (!simbad) continue;
-        for (const row of this.rows) {
-          const object = this.objectsByName.get(row[field]);
-          if (!object) continue;
-          if (!namesByObject.has(object)) namesByObject.set(object, new Set());
-          namesByObject.get(object).add(row[field]);
-        }
-      }
-      if (!namesByObject.size || !window.tippy?.delegate) return false;
-
-      window.tippy.delegate(this.container, {
-        target: ".dynamic-table-source-preview",
-        trigger: "mouseenter click",
-        interactive: true,
-        appendTo: () => document.body,
-        theme: "quarto",
-        arrow: false,
-        placement: "bottom-start",
-        maxWidth: "min(320px, calc(100vw - 24px))",
-        role: "dialog",
-        content: button => {
-          const object = this.objectsByName.get(button.textContent);
-          return object ? sourcePreview(object, namesByObject.get(object)) : "";
-        },
-        onCreate(instance) {
-          if (!instance.reference.matches(".dynamic-table-source-preview")) return;
-          instance.popper.querySelector("[role=dialog]")?.setAttribute("aria-label", "SIMBAD source details");
-          const dismiss = event => {
-            if (event.key !== "Escape" || !instance.state.isVisible) return;
-            event.stopPropagation();
-            instance.hide();
-            instance.reference.focus();
-          };
-          instance.reference.addEventListener("keydown", dismiss);
-          instance.popper.addEventListener("keydown", dismiss);
-        },
-        onShow: instance => { this.activeSourcePreview = instance; },
-        onHide: instance => {
-          if (this.activeSourcePreview === instance) this.activeSourcePreview = null;
-        }
-      });
-      return true;
-    }
-
-    // Moves keyboard focus into a SIMBAD preview opened from its button.
-    bindSourcePreviewClicks() {
-      this.container.addEventListener("click", event => {
-        const button = event.target.closest(".dynamic-table-source-preview");
-        if (button && event.detail === 0) {
-          requestAnimationFrame(() => {
-            const preview = button._tippy;
-            if (preview?.state.isVisible) preview.popper.querySelector("a").focus();
-          });
-        }
-      });
-    }
-
     // Initializes math cache, Tabulator instance, and search filter
     async init() {
       const latexStrings = this.collectInitialLatexStrings();
@@ -287,8 +175,8 @@
         await MathRenderer.prepare(latexStrings);
       }
       const source = this.container.nextElementSibling;
-      const citations = new Map();
-      if (source?.classList.contains("dynamic-table-citations")) {
+      const renderedCells = new Map();
+      if (source?.classList.contains("dynamic-table-rendered-cells")) {
         for (const node of source.children) {
           for (const citation of node.querySelectorAll(".citation[data-cites]")) {
             const link = citation.querySelector('a[role="doc-biblioref"]');
@@ -297,12 +185,10 @@
               citation.replaceChildren(link);
             }
           }
-          citations.set(node.dataset.citationCell, node);
+          renderedCells.set(node.dataset.tableCell, node);
         }
         source.remove();
       }
-      const sourcePreviews = this.bindSourcePreviews();
-      if (sourcePreviews) this.bindSourcePreviewClicks();
 
       let searchInput = null;
       if (this.searchable) {
@@ -331,27 +217,9 @@
           colDef.titleFormatter = () => MathRenderer.get(colCfg.name);
         }
 
-        if (colCfg.citekey) {
-          colDef.formatter = cell => citations.get(`${cell.getRow().getIndex()}-${colCfg.field}`)
+        if (colCfg.citekey || colCfg.simbad) {
+          colDef.formatter = cell => renderedCells.get(`${cell.getRow().getIndex()}-${colCfg.field}`)
             ?? document.createTextNode(cell.getValue() ?? "");
-        } else if (colCfg.simbad) {
-          colDef.formatter = cell => {
-            const name = cell.getValue() ?? "";
-            const object = this.objectsByName.get(name);
-            if (!object) return document.createTextNode(name);
-            if (!sourcePreviews) {
-              const link = document.createElement("a");
-              link.href = object.url;
-              link.textContent = name;
-              return link;
-            }
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "btn btn-link p-0 border-0 align-baseline dynamic-table-source-preview";
-            button.setAttribute("aria-haspopup", "dialog");
-            button.textContent = name;
-            return button;
-          };
         } else if (colCfg.isLatex) {
           colDef.formatter = cell => MathRenderer.get(this.formatValue(colCfg, cell.getValue()));
         } else if (colCfg.type === "number") {
@@ -376,7 +244,6 @@
         movableColumns: false
       });
 
-      if (sourcePreviews) this.table.on("renderStarted", () => this.activeSourcePreview?.hide());
       this.table.on("renderComplete", () => this.syncUI());
 
       if (searchInput) {
@@ -408,14 +275,7 @@
   }
 
   function initDynamicTables() {
-    const sources = document.getElementById("dynamic-table-simbad-objects");
-    const objectsByName = new Map();
-    if (sources) {
-      for (const object of Object.values(JSON.parse(sources.textContent))) {
-        for (const name of object.names) objectsByName.set(name, object);
-      }
-    }
-    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el, objectsByName));
+    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el));
   }
 
   if (document.readyState === "loading") {
