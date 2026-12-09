@@ -54,7 +54,8 @@ csl: bib/jcap.csl
 inspire-fetching: true
 
 filters: # To remove the feature comment its line
-  - include/latex-to-quarto/latex-to-quarto.lua
+  - at: pre-ast
+    path: include/latex-to-quarto/latex-to-quarto.lua
   - include/theme-toggle/theme-toggle.lua
   - include/dynamic-tables/dynamic-tables.lua
   - include/dynamic-plots/dynamic-plots.lua

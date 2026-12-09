@@ -1,26 +1,25 @@
 ---
 title: 'How to use LaTeX syntax'
+number-sections: true
 ---
 
-In the scientific community, it is very common to have texts, equations, and full documents already written in LaTeX. This implies that one needs to translate such content to the Quarto Markdown syntax explained in the [previous guide](/doc/Examples/example1.qmd). However, this template allows for the use of some simple LaTeX syntax (in combination with native syntax), which Pandoc reads during rendering so Quarto can format it with the rest of the page. Start the page with the same [YAML header](/doc/Examples/example1.qmd#sec-page-metadata) you would use for any other Quarto page. This document serves as both a guide and a test file for the translation rules. It is written using the supported LaTeX commands to explain exactly how the transformation works.
+You can mix LaTeX and Markdown in the same `.qmd` page. Start with the usual [YAML header](/doc/Examples/example1.qmd#sec-page-metadata). If you are copying from a `.tex` file, paste the content between `\begin{document}` and `\end{document}` directly into the page body. Use a fenced code block when you want to show the LaTeX source to readers.
 
-:::{.callout-warning}
-The page is still a Quarto Markdown document. Pandoc reads the LaTeX fragments it recognizes. For commands that depend on a LaTeX package or preamble, use the corresponding Quarto Markdown syntax.
-:::
+Pandoc reads the LaTeX fragments it recognizes, and Quarto renders them with the rest of the page. That includes nested formatting, lists, and other structures beyond the examples here. The filter also connects LaTeX labels and references to Quarto’s numbering and links. If a fragment depends on a package or definitions from the original preamble, use the equivalent [Quarto Markdown syntax](/doc/Examples/example1.qmd) for that part. [Pandoc’s guide to LaTeX in Markdown](https://www.pandoc.org/MANUAL.html#extension-raw_tex) explains how fragments are recognized.
 
 \section{Sections and Subsections}
 
-When structuring a document using standard LaTeX sectioning, the script will translate those commands into Markdown headers. For example, typing `\section{Sections and Subsections}` generates a main section header. Similarly, using the `\subsection{This is a subsection}` command produces a secondary heading, and `\subsubsection{This is a sub-subsection}` creates a tertiary heading.
-  
+Use `\section{...}`, `\subsection{...}`, and `\subsubsection{...}` to keep the heading levels from your LaTeX text.
+
 \subsection{This is a subsection}
 
 \subsubsection{This is a sub-subsection}
 
-Pandoc creates a heading and automatically generates a reference identifier for it based on the heading's name (lowercase, using hyphens instead of spaces). This allows you to easily link back to the translated section using standard Markdown linking, such as typing `[this section](#sections-and-subsections)` to navigate back to [this section](#sections-and-subsections).
+You can link to these headings the same way you link to Markdown headings. For example, `[this section](#sections-and-subsections)` links to [this section](#sections-and-subsections).
 
 \section{Mathematical Equations}
 
-The native Quarto Markdown syntax for inline and unnumbered formulas (using single and double `$` symbols) is the exact same as in LaTeX, so no translation is needed. For numbered equations produced by the `equation` environment, the script finds the block, extracts the math, and converts it into the native Quarto syntax. To ensure the script correctly translates the reference into Quarto's rigid cross-referencing system, the label must begin with either the standard LaTeX `eq:` or Quarto's `eq-` prefix:
+Use `$...$` for inline math and `$$...$$` for display math, as in the [Quarto Markdown guide](/doc/Examples/example1.qmd#mathematical-equations). If you are pasting an `equation` environment, keep its `\label{...}`. A plain label such as `secondorder` works, as does a conventional LaTeX label such as `eq:secondorder_latex`.
 
 ```latex
 \begin{equation}
@@ -29,36 +28,38 @@ The native Quarto Markdown syntax for inline and unnumbered formulas (using sing
 \end{equation}
 ```
 
-Once processed, the equation is displayed and numbered automatically:
+Quarto displays the equation with its number.
 
 \begin{equation}
   x=\frac{-b\pm \sqrt{b^2-4ac}}{2a} \,,
   \label{eq:secondorder_latex}
 \end{equation}
 
-Thanks to this automated translation, the equation can now be referenced anywhere using the standard LaTeX `\ref{eq:secondorder_latex}` to output just the number, or `\eqref{eq:secondorder_latex}` to automatically wrap the number in parentheses, like it has been done for Eq. \eqref{eq:secondorder_latex}.
+Use `\ref{eq:secondorder_latex}` for the number alone and `\eqref{eq:secondorder_latex}` for the number in parentheses, as in Eq. \eqref{eq:secondorder_latex}.
 
-Beyond the standard `equation` environment, the translation script also supports automatic translation of `align`, `gather`, and `split` environments. For example,
+You can also use `align` and `gather` as written. Place `split` inside an `equation` environment. Give the block one label if you want to reference it.
 
 ```latex
 \begin{align}
   A &= B + C \label{eq:systems_latex_1} \\
-  X &= Y - Z \label{eq:systems_latex_2}
+  X &= Y - Z
 \end{align}
 ```
 
-will automatically render as an aligned block:
+The result keeps the alignment and has one equation number.
 
 \begin{align}
   A &= B + C \label{eq:systems_latex_1} \\
-  X &= Y - Z \label{eq:systems_latex_2}
+  X &= Y - Z
 \end{align}
 
-However, to ensure compatibility with Quarto's cross-referencing engine, these environments are translated into Quarto's inner environments (`aligned`, `gathered`, and `split`) wrapped inside a single display math block with a single label (`$$...$$ {#eq-ref}`). This means that the whole block can only have a single shared label (the first one), which can then be used for referencing, such as in Eq. \eqref{eq:systems_latex_1}.
+Refer to the whole block with `\eqref{eq:systems_latex_1}`, as in Eq. \eqref{eq:systems_latex_1}. If the source has multiple labels, the first is used. Put rows in separate equation blocks when each needs its own reference.
 
 \section{Text Formatting}
 
-Use `\textit{italic}` for \textit{italic}, `\textbf{bold}` for \textbf{bold}, and `\textcolor{red}{colored text}` for \textcolor{red}{colored text}. You can nest the commands, as in `\textbf{bold with \textit{italics}}`, which produces \textbf{bold with \textit{italics}}.
+You can use LaTeX and Markdown in the same sentence. For example, `\textbf{The \textit{measured} value} appears in the [table](#tbl-observations).` renders as follows.
+
+\textbf{The \textit{measured} value} appears in the [table](#tbl-observations). Color commands such as `\textcolor{red}{colored text}` also work in prose, as in \textcolor{red}{colored text}.
 
 \section{Links and Citations}
 
@@ -68,11 +69,38 @@ Use `\cite{ReyesHung:2023udr}` to cite a work from the page bibliography, as in 
 
 \section{Lists and Footnotes}
 
-Pandoc also reads simple LaTeX lists. For example, an `itemize` block with two `\item` commands produces a bulleted list.
+Use `itemize` for a bulleted list. A list can contain another list or a footnote.
 
 \begin{itemize}
-\item First item.
-\item Second item.
+\item Record the measurement.
+\begin{itemize}
+\item Include the unit.
+\end{itemize}
+\item Keep a note about the source.\footnote{This footnote was written in LaTeX.}
 \end{itemize}
 
-You can write a footnote with `\footnote{Footnote text.}`.\footnote{This footnote was written in LaTeX.} For figures and tables you want to cross-reference in Quarto, use the native syntax in the [Quarto Markdown Guide](/doc/Examples/example1.qmd).
+Write the footnote text inside `\footnote{...}`.
+
+\section{Figures and Tables}\label{labeled-content}
+
+Put `\label{...}` after a figure or table caption. The label can be a plain name or use a prefix such as `fig:` or `tab:`. For example, Fig. \ref{frog} and Table \ref{tab:observations} use Quarto’s numbering. You can place the reference before the target, as in these examples.
+
+\begin{figure}
+\centering
+\includegraphics{../../img/Examples/frog.jpg}
+\caption{Frog.}
+\label{frog}
+\end{figure}
+
+\begin{table}
+\centering
+\caption{Example observations.}
+\label{tab:observations}
+\begin{tabular}{lc}
+Group & Count \\
+A & 2 \\
+B & 3 \\
+\end{tabular}
+\end{table}
+
+You can also label a heading with `\section{Figures and Tables}\label{labeled-content}` and refer to it with `\ref{labeled-content}`, as in Section \ref{labeled-content}. Set `number-sections: true` in the page’s YAML to use numbered section references.
