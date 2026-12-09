@@ -2,29 +2,32 @@
   if (window.__quartoDynamicTablesInit) return;
   window.__quartoDynamicTablesInit = true;
 
-  // Scales a numeric value and formats extreme magnitudes in exponential notation
-  function formatScaledNumber(val, factor = 1) {
-    if (val === null || val === undefined || val === "") return "";
-    const num = Number(val);
-    if (isNaN(num)) return String(val);
+  // Formats a number in the selected unit and optionally wraps it in math delimiters.
+  function formatNumber(value, factor, latex) {
+    const number = Number(value) * factor;
+    if (!Number.isFinite(number)) return value;
 
-    const converted = num * factor;
-    const abs = Math.abs(converted);
-    return (abs > 0 && (abs < 1e-3 || abs >= 1e4))
-      ? converted.toExponential(2)
-      : Number(converted.toFixed(4)).toString();
+    const abs = Math.abs(number);
+    if (abs > 0 && (abs < 1e-3 || abs >= 1e4)) {
+      const scientific = number.toExponential(2);
+      if (!latex) return scientific;
+      const [mantissa, exponent] = scientific.split("e");
+      return `$${mantissa} \\times 10^{${Number(exponent)}}$`;
+    }
+    const decimal = String(Number(number.toFixed(4)));
+    return latex ? `$${decimal}$` : decimal;
   }
 
-  // Formats a scaled number as an inline LaTeX math string
-  function toLatexNumberString(val, factor = 1) {
-    if (val === null || val === undefined || val === "") return "";
-    if (isNaN(Number(val))) return String(val);
-    const formatted = formatScaledNumber(val, factor);
-    if (formatted.includes("e")) {
-      const [mantissa, exponent] = formatted.split("e");
-      return `$${mantissa} \\times 10^{${parseInt(exponent, 10)}}$`;
-    }
-    return `$${formatted}$`;
+  function formatCellValue(column, value, factor = column.factor) {
+    if (value === null || value === undefined || value === "") return "";
+    const text = column.type === "number" ? formatNumber(value, factor, column.latexnum) : value;
+    return (column.prepend ?? "") + text + (column.append ?? "");
+  }
+
+  function renderTitle(value) {
+    const label = document.createElement("span");
+    MathRenderer.renderText(label, value);
+    return label;
   }
 
   // Builds a unified Bootstrap-styled select control for header filters and unit switchers
@@ -65,34 +68,27 @@
     },
 
     units: (colDef, colCfg, ctx) => {
-      if (!colCfg.units || !colCfg.map) return;
-
       colDef.titleFormatter = () => {
         const wrap = document.createElement("div");
         wrap.className = "tabulator-title-wrap";
 
-        const label = document.createElement("span");
+        const label = renderTitle(colCfg.name);
         label.className = "fw-bold";
-        if (colCfg.isLatex) {
-          label.innerHTML = MathRenderer.get(colCfg.name);
-        } else {
-          label.textContent = colCfg.name;
-        }
         wrap.appendChild(label);
 
         const select = createSelectMenu(
           colCfg.units,
-          async (val) => {
-            const factor = colCfg.map[val];
-            if (factor === undefined) return;
-            ctx.unitFactors[colCfg.index] = factor;
-
-            if (colCfg.isLatex) {
-              await MathRenderer.prepare(ctx.rows.map(r => ctx.formatValue(colCfg, r[colCfg.field])));
+          async (unit) => {
+            const factor = colCfg.map[unit];
+            if (colCfg.math) {
+              await MathRenderer.prepare(ctx.columnMath(colCfg, factor));
             }
+            if (select.value !== unit) return;
+            colCfg.unit = unit;
+            colCfg.factor = factor;
             ctx.table.redraw(true);
           },
-          colCfg.units[0]
+          colCfg.unit
         );
 
         wrap.appendChild(select);
@@ -105,23 +101,19 @@
   class TabulatorTableController {
     constructor(container) {
       this.container = container;
-      this.headers = JSON.parse(container.dataset.headers || "[]");
-      this.rows = JSON.parse(container.dataset.rows || "[]");
-      this.perPage = parseInt(container.dataset.perpage || "15", 10);
+      const headers = JSON.parse(container.dataset.headers);
+      this.rows = JSON.parse(container.dataset.rows);
+      this.perPage = parseInt(container.dataset.perpage, 10);
       this.searchable = container.dataset.searchable !== "false";
       this.sortable = container.dataset.sortable !== "false";
 
-      const rawConfig = JSON.parse(container.dataset.columns || "[]");
-      this.unitFactors = {};
-      this.columnConfigs = this.headers.map((h, idx) => {
-        const cfg = rawConfig.find(c => c.index === idx) || {};
-        this.unitFactors[idx] = (cfg.units && cfg.map) ? (cfg.map[cfg.units[0]] ?? 1) : 1;
+      this.columnConfigs = JSON.parse(container.dataset.columns).map(config => {
+        const unit = config.units?.[0];
         return {
-          ...cfg,
-          index: idx,
-          name: cfg.header || h,
-          field: "col_" + idx,
-          isLatex: Boolean(cfg.latex || cfg.latexnum)
+          ...config,
+          name: config.header ?? headers[config.index],
+          unit,
+          factor: unit ? config.map[unit] : 1
         };
       });
 
@@ -129,26 +121,12 @@
       this.init();
     }
 
-    // Computes a cell's pre-LaTeX display string based on column type and active unit factor
-    formatValue(colCfg, rawVal) {
-      if (colCfg.type === "number") {
-        const factor = this.unitFactors[colCfg.index];
-        return colCfg.latexnum
-          ? toLatexNumberString(rawVal, factor)
-          : formatScaledNumber(rawVal, factor);
-      }
-      return rawVal ?? "";
-    }
-
-    // Collects all initial LaTeX strings across headers and cells for batch rendering
-    collectInitialLatexStrings() {
-      const strings = [];
-      this.columnConfigs.forEach(cfg => {
-        if (!cfg.isLatex) return;
-        strings.push(cfg.name);
-        this.rows.forEach(r => strings.push(this.formatValue(cfg, r[cfg.field])));
-      });
-      return strings;
+    // Collects the math strings for one column.
+    columnMath(column, factor = column.factor) {
+      if (column.citekey || column.simbad) return [];
+      return this.rows
+        .map(row => formatCellValue(column, row[column.field], factor))
+        .filter(value => MathRenderer.hasMath(value));
     }
 
     // Hides the pagination footer when all active rows fit within the current page size
@@ -170,10 +148,13 @@
 
     // Initializes math cache, Tabulator instance, and search filter
     async init() {
-      const latexStrings = this.collectInitialLatexStrings();
-      if (latexStrings.length > 0) {
-        await MathRenderer.prepare(latexStrings);
-      }
+      const math = this.columnConfigs.filter(column => column.math).flatMap(column => {
+        const values = this.columnMath(column);
+        if (MathRenderer.hasMath(column.name)) values.push(column.name);
+        return values;
+      });
+      if (math.length > 0) await MathRenderer.prepare(math);
+
       const source = this.container.nextElementSibling;
       const renderedCells = new Map();
       if (source?.classList.contains("dynamic-table-rendered-cells")) {
@@ -213,18 +194,14 @@
           headerHozAlign: "left"
         };
 
-        if (colCfg.isLatex && !colCfg.units) {
-          colDef.titleFormatter = () => MathRenderer.get(colCfg.name);
-        }
-
-        if (colCfg.citekey || colCfg.simbad) {
-          colDef.formatter = cell => renderedCells.get(`${cell.getRow().getIndex()}-${colCfg.field}`)
-            ?? document.createTextNode(cell.getValue() ?? "");
-        } else if (colCfg.isLatex) {
-          colDef.formatter = cell => MathRenderer.get(this.formatValue(colCfg, cell.getValue()));
-        } else if (colCfg.type === "number") {
-          colDef.formatter = cell => this.formatValue(colCfg, cell.getValue());
-        }
+        colDef.titleFormatter = () => renderTitle(colCfg.name);
+        colDef.formatter = cell => {
+          const rendered = renderedCells.get(`${cell.getRow().getIndex()}-${colCfg.field}`);
+          if (rendered) return rendered;
+          const value = formatCellValue(colCfg, cell.getValue());
+          if (!colCfg.math || !MathRenderer.hasMath(value)) return document.createTextNode(value);
+          return MathRenderer.renderText(document.createElement("span"), value);
+        };
 
         if (colCfg.dropdown) ColumnFeatures.dropdown(colDef, colCfg, this);
         if (colCfg.units) ColumnFeatures.units(colDef, colCfg, this);

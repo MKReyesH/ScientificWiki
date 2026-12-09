@@ -1,1 +1,17 @@
-{}
+{
+  "795871": {
+    "main_id": "M   1",
+    "names": [
+      "Crab Nebula"
+    ],
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201",
+    "otype": "SNR",
+    "object_type": "SuperNova Remnant",
+    "ra_deg": 83.6324,
+    "dec_deg": 22.0174,
+    "redshift": null,
+    "distance": 2,
+    "distance_unit": "kpc",
+    "update_date": "2026-10-05"
+  }
+}

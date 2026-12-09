@@ -149,6 +149,29 @@ local function parse_dropdown_choices(body, line)
     return choices
 end
 
+-- Reads one column option, keeping quoted text and parenthesized arguments intact.
+local function next_column_option(body)
+    local key, value_start = body:match("^([%w_]+)%s*=%s*()")
+    local value, rest
+    if key then
+        local input = body:sub(value_start)
+        local quote = input:sub(1, 1)
+        if quote == '"' or quote == "'" then
+            local quoted, finish = input:match("^(%b" .. quote .. quote .. ")()")
+            if quoted then return key, quoted:sub(2, -2), input:sub(finish), true end
+            return key
+        end
+        value, rest = input:match("^([^,]*)(.*)$")
+        return key, U.trim(value), rest
+    end
+
+    key, value, rest = body:match("^([%w_]+)%s*(%b())(.*)$")
+    if key then return key, value:sub(2, -2), rest end
+
+    key, rest = body:match("^([^,]+)(.*)$")
+    return U.trim(key), nil, rest
+end
+
 -- Parses per-column directives (header, unit conversions, dropdown choices, and formatting tags)
 local function parse_column_rule(line)
     local col_idx = tonumber(line:match("^col%a*%s+(%d+)"))
@@ -156,67 +179,53 @@ local function parse_column_rule(line)
     local body = U.trim(line:match(":%s*(.*)$") or "")
     local rule = { index = col_idx }
 
-    -- A quoted header can contain commas. Remove its entire option before splitting tags.
-    local first, last, header = body:find('header%s*=%s*(%b"")%s*,?')
-    if not first then
-        first, last, header = body:find("header%s*=%s*(%b'')%s*,?")
-    end
-    if not first then
-        first, last, header = body:find("header%s*=%s*([^,]*),?")
-    end
-    if first then
-        local title = U.strip_quotes(U.trim(header))
-        if title ~= "" then rule.header = title end
-        body = body:sub(1, first - 1) .. body:sub(last + 1)
-    end
-
-    -- Extract unit conversion map
-    local units_str = body:match("units%((.-)%)")
-    if units_str then
-        local map, units = {}, {}
-        for pair in units_str:gmatch("[^,]+") do
-            local u, f = pair:match("^%s*(.-)%s*:%s*([%d%.eE%-%+]+)%s*$")
-            if u and f then map[u] = tonumber(f); table.insert(units, u) end
+    while body ~= "" do
+        local key, value, rest, quoted = next_column_option(body)
+        if not rest or (rest ~= "" and not rest:match("^%s*,")) then
+            error(string.format("[%s] Invalid column option in '%s'", TAG, line), 0)
         end
-        rule.units = units
-        rule.map = map
-        rule.type = "number"
-        body = body:gsub("units%((.-)%)", "")
-    end
-
-    local dropdown_start, dropdown_end, dropdown = body:find("%f[%w]dropdown%s*(%b())")
-    if dropdown then
-        rule.dropdown = parse_dropdown_choices(dropdown:sub(2, -2), line)
-        body = body:sub(1, dropdown_start - 1) .. body:sub(dropdown_end + 1)
-    end
-    if body:find("%f[%w]dropdown%s*%(") then
-        error(string.format("[%s] Invalid dropdown configuration in '%s'", TAG, line), 0)
-    end
-
-    for tag in body:gmatch("[^,]+") do
-        tag = U.trim(tag)
-        if tag == "unsortable" then
-            rule.sortable = false
-        elseif tag == "sortable" then
-            rule.sortable = true
-        elseif tag == "dropdown" then
-            rule.dropdown = rule.dropdown or true
-        elseif tag == "string" then
-            rule.type = "string"
-        elseif tag == "number" then
-            rule.type = "number"
-        elseif tag == "latex" then
-            rule.latex = true
-        elseif tag == "latexnum" then
+        body = U.trim((rest:gsub("^%s*,", "")))
+        if key == "header" then
+            if value and value ~= "" then rule.header = value end
+        elseif key == "prepend" or key == "append" then
+            if not quoted then
+                error(string.format("[%s] Expected quoted text for %s in '%s'", TAG, key, line), 0)
+            end
+            rule[key] = value
+        elseif key == "units" and value then
+            local map, units = {}, {}
+            for pair in value:gmatch("[^,]+") do
+                local unit, factor = pair:match("^%s*(.-)%s*:%s*([%d%.eE%-%+]+)%s*$")
+                factor = tonumber(factor)
+                if factor then
+                    map[unit] = factor
+                    table.insert(units, unit)
+                end
+            end
+            if #units > 0 then
+                rule.units = units
+                rule.map = map
+            end
+        elseif key == "dropdown" then
+            rule.dropdown = value and parse_dropdown_choices(value, line) or true
+        elseif key:match("^dropdown%s*%(") then
+            error(string.format("[%s] Invalid dropdown configuration in '%s'", TAG, line), 0)
+        elseif key == "unsortable" or key == "sortable" then
+            rule.sortable = key == "sortable"
+        elseif key == "string" or key == "number" then
+            rule.type = key
+        elseif key == "latexnum" then
             rule.latexnum = true
-            rule.latex = true
-            rule.type = "number"
-        elseif tag == "citekey" or tag == "inspire" or tag == "simbad" then
-            rule[tag == "inspire" and "citekey" or tag] = true
-            rule.type = "string"
+        elseif key == "citekey" or key == "inspire" or key == "simbad" then
+            rule[key == "inspire" and "citekey" or key] = true
         end
     end
 
+    if rule.citekey or rule.simbad then
+        rule.type = "string"
+    elseif rule.latexnum or rule.units then
+        rule.type = "number"
+    end
     return rule
 end
 
@@ -269,27 +278,36 @@ local function render_table(opts, columns_meta)
     local meta_by_index = {}
     for _, m in ipairs(columns_meta or {}) do meta_by_index[m.index] = m end
 
-    -- Resolve column types and identify cells that use document filters.
-    local inline_fields = {}
+    -- Resolve column types and prepare the cells handled by document filters.
     local final_columns_meta = {}
+    local inline_fields = {}
     for j = 1, #headers do
         local idx = j - 1
         local col_rule = meta_by_index[idx] or { index = idx }
+        local field = "col_" .. idx
+        col_rule.field = field
 
         if not col_rule.type and DEFAULTS.auto_type then
             col_rule.type = auto_detect_column_type(rows, j)
         end
 
-        has_table_math = has_table_math or col_rule.latex == true
-
-        local field = "col_" .. tostring(idx)
-        if col_rule.citekey then
-            inline_fields[#inline_fields + 1] = {field = field, render = citation_inlines}
-        elseif col_rule.simbad then
-            inline_fields[#inline_fields + 1] = {field = field, render = simbad_inlines}
+        local render = col_rule.citekey and citation_inlines or col_rule.simbad and simbad_inlines
+        if render then
+            inline_fields[#inline_fields + 1] = {field = field, render = render, options = col_rule}
         end
 
-        table.insert(final_columns_meta, col_rule)
+        col_rule.math = col_rule.latexnum or U.has_math(col_rule.header or headers[j])
+            or U.has_math((col_rule.prepend or "") .. (col_rule.append or ""))
+        if not col_rule.math and not render then
+            for _, row in ipairs(rows) do
+                if U.has_math(row[field]) then
+                    col_rule.math = true
+                    break
+                end
+            end
+        end
+        has_table_math = has_table_math or col_rule.math
+        final_columns_meta[j] = col_rule
     end
 
     local html = string.format(
@@ -308,7 +326,9 @@ local function render_table(opts, columns_meta)
     local cells = pandoc.Blocks{}
     for row_index, row in ipairs(rows) do
         for _, column in ipairs(inline_fields) do
-            local inlines = column.render(row[column.field])
+            local value = row[column.field]
+            local options = column.options
+            local inlines = value ~= "" and column.render((options.prepend or "") .. value .. (options.append or ""))
             if inlines then
                 local id = (row_index - 1) .. "-" .. column.field
                 local attr = pandoc.Attr("", {}, {["data-table-cell"] = id})

@@ -6,7 +6,7 @@ Standard Markdown tables, as shown in the [Quarto Markdown Guide](/doc/Examples/
 
 # Quick One-Line Insertion
 
-Start the CSV with a header row. Give every row the same number of fields as the header, leaving a field empty when its value is missing. Enclose a field in straight double quotes if it contains a comma, a line break, or a double quote. Write a literal double quote inside a quoted field as `""`. Spaces around fields are allowed, as in `a, "b,c", d`.
+Start the CSV with a header row. Give every row the same number of fields as the header, leaving a field empty when its value is missing. Enclose a field in straight double quotes if it contains a comma, a line break, or a double quote. Write a literal double quote inside a quoted field as `""`. Spaces around fields are allowed, as in `a, "b,c", d`. Write inline math directly in a cell or header using `$...$` or `\(...\)`. For display math, use `$$...$$` or `\[...\]`.
 
 To render a CSV file with default interactive settings, write a standalone paragraph starting with `!dynamic-table:` followed by the file path:
 
@@ -35,10 +35,10 @@ Global options are specified as `key: value` pairs at the top of the block:
 
 Individual columns are configured with `col N:`, using a 0-based index (`col 0:` is the first column, `col 1:` is the second, and so on). Multiple properties for the same column are separated by commas:
 
-- `header=...`: Replaces the CSV header title. Enclose the title in quotes (`"..."` or `'...'`) if it contains commas; inline math expressions (such as `header=$m$`) are also supported when `latex` or `latexnum` is active (see below).
+- `header=...`: Replaces the CSV header title. Quote a title that contains commas. Math also works here, as in `header=$m$`.
+- `prepend="..."` and `append="..."`: Add text before or after each nonempty cell. Keep any spaces you want inside the quotes. For example, `append=" GeV"` adds a unit to the display while the column still sorts by the number in the CSV.
 - `number` / `string`: Enforces numeric or alphabetical sorting instead of auto-detection (empty cells always sort to the bottom). Numeric columns automatically format extreme magnitudes ($\vert{}x\vert{} < 10^{-3}$ or $\vert{}x\vert{} \ge 10^4$) in exponential notation.
 - `sortable` / `unsortable`: Overrides the global `sortable` setting for that column.
-- `latex`: Renders any LaTeX math syntax (`$ ... $`, `$$ ... $$`, `\( ... \)`, or `\[ ... \]`) in both the column header and cell text via MathJax or KaTeX.
 - `dropdown` adds a filter menu to the column header. By default, it builds the menu from the distinct values in the column and matches each choice against the whole cell. To name your own choices, write `dropdown(Label: value, Other label: first | second)`. Separate choices with commas and alternative matches with `|`. With named choices, the filter checks each comma-separated value in a cell and includes the row if any value matches the selected choice.
 
 ```markdown
@@ -47,7 +47,6 @@ src: data/Examples/example-table.csv
 searchable: true
 per-page: 4
 col 0: header="Sector", dropdown
-col 1: header="Particle", latex
 col 2: header="Mass [GeV]", number
 col 3: header="Discovery", unsortable
 ~~~
@@ -58,7 +57,6 @@ src: data/Examples/example-table.csv
 searchable: true
 per-page: 4
 col 0: header="Sector", dropdown
-col 1: header="Particle", latex
 col 2: header="Mass [GeV]", number
 col 3: header="Discovery", unsortable
 ~~~
@@ -68,9 +66,9 @@ col 3: header="Discovery", unsortable
 Use these column options for units, scientific notation, and catalog links:
 
 - `units(Unit1: factor1, Unit2: factor2, ...)`: Implies `number` and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.
-- `latexnum`: Implies both `number` and `latex`. It displays numeric cells as inline math using the same magnitude thresholds as `number`. For example, `1.057e-4` displays as $1.06 \times 10^{-4}$. The formatting updates when the user switches units.
+- `latexnum`: Treats the column as numeric and displays its values as inline math using the same magnitude thresholds as `number`. For example, `1.057e-4` displays as $1.06 \times 10^{-4}$. The formatting updates when the user switches units.
 - `citekey` takes bare bibliography keys such as `ReyesHung:2023udr`. Separate multiple keys with semicolons or commas. If you use commas, quote the entire CSV field. The table displays the keys as links. Hover over a key for Quarto’s citation preview or click it to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as [@ReyesHung:2023udr]. If [INSPIRE fetching](/doc/Examples/example6.qmd#inspire-references) is enabled, missing INSPIRE keys are looked up automatically.
-- `simbad` takes one astronomical object name or catalog identifier per cell, such as `Crab Nebula` or `GRB 221009A`. The column uses the same source catalog and previews as [source names in the text](/doc/Examples/example6.qmd#simbad-sources).
+- `simbad` takes one astronomical object name or catalog identifier per cell, such as `Crab Nebula` or `GRB 221009A`. If the CSV contains only burst numbers, such as `221009A`, write `col 0: simbad, prepend="GRB "` to look them up as names such as `GRB 221009A`. The column uses the same source catalog and previews as [source names in the text](/doc/Examples/example6.qmd#simbad-sources).
 
 ```markdown
 ~~~ {.dynamic-table}
@@ -78,7 +76,6 @@ src: data/Examples/example-table.csv
 searchable: true
 per-page: 4
 col 0: header="Sector", dropdown
-col 1: header="Particle", latex
 col 2: header=$m$, latexnum, units(GeV: 1, MeV: 1e3, TeV: 1e-3)
 col 3: header="Discovery", citekey, unsortable
 ~~~
@@ -89,7 +86,6 @@ src: data/Examples/example-table.csv
 searchable: true
 per-page: 4
 col 0: header="Sector", dropdown
-col 1: header="Particle", latex
 col 2: header=$m$, latexnum, units(GeV: 1, MeV: 1e3, TeV: 1e-3)
 col 3: header="Discovery", citekey, unsortable
 ~~~
