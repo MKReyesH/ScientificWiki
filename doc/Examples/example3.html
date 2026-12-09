@@ -102,9 +102,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-e60448dd2670c0cd409c6118d28f5375.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-39ccb53bddbdaba1d77dd06de9e15ab3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-e60448dd2670c0cd409c6118d28f5375.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-6a232f8e6d03ddb48f7a86583cf57df2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-602dff67907962a772bc1774c290af0e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-6a232f8e6d03ddb48f7a86583cf57df2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/scientificwiki-shared-utils-1.0.0/shared-utils.js"></script>
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
@@ -752,8 +752,8 @@ window.Quarto = {
 <ul>
 <li><code>units(Unit1: factor1, Unit2: factor2, ...)</code>: Implies <code>number</code> and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.</li>
 <li><code>latexnum</code>: Implies both <code>number</code> and <code>latex</code>. It displays numeric cells as inline math using the same magnitude thresholds as <code>number</code>. For example, <code>1.057e-4</code> displays as <span class="math inline">\(1.06 \times 10^{-4}\)</span>. The formatting updates when the user switches units.</li>
-<li><code>citekey</code> takes bare bibliography keys such as <code>ReyesHung:2023udr</code>. Separate multiple keys with semicolons or commas. If you use commas, quote the entire CSV field. The table displays the keys as links. Hover over a key for Quarto’s citation preview or click it to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as <span class="citation" data-cites="ReyesHung:2023udr">[<a href="#ref-ReyesHung:2023udr" role="doc-biblioref">1</a>]</span>.</li>
-<li><code>simbad</code> takes one astronomical object name or catalog identifier per cell, such as <code>Crab Nebula</code> or <code>GRB 221009A</code>. When SIMBAD fetching is enabled, the column uses the same lookup and previews as <a href="../../doc/Examples/example6.html#simbad-sources">source names in the text</a>.</li>
+<li><code>citekey</code> takes bare bibliography keys such as <code>ReyesHung:2023udr</code>. Separate multiple keys with semicolons or commas. If you use commas, quote the entire CSV field. The table displays the keys as links. Hover over a key for Quarto’s citation preview or click it to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as <span class="citation" data-cites="ReyesHung:2023udr">[<a href="#ref-ReyesHung:2023udr" role="doc-biblioref">1</a>]</span>. If <a href="../../doc/Examples/example6.html#inspire-references">INSPIRE fetching</a> is enabled, missing INSPIRE keys are looked up automatically.</li>
+<li><code>simbad</code> takes one astronomical object name or catalog identifier per cell, such as <code>Crab Nebula</code> or <code>GRB 221009A</code>. The column uses the same source catalog and previews as <a href="../../doc/Examples/example6.html#simbad-sources">source names in the text</a>.</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">~~~ {.dynamic-table}</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="in">src: data/Examples/example-table.csv</span></span>
