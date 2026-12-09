@@ -3,23 +3,28 @@ title: 'How to use LaTeX syntax'
 number-sections: true
 ---
 
-You can mix LaTeX and Markdown in the same `.qmd` page. Start with the usual [YAML header](/doc/Examples/example1.qmd#sec-page-metadata). If you are copying from a `.tex` file, paste the content between `\begin{document}` and `\end{document}` directly into the page body. Use a fenced code block when you want to show the LaTeX source to readers.
+Scientific articles and notes are often written in LaTeX. In this template, text from a LaTeX document can be used alongside Markdown in the same `.qmd` file. Start with the [YAML header](/doc/Examples/example1.qmd#sec-page-metadata) described in the previous guide, then paste the contents of the LaTeX document body below it.
 
-Pandoc reads the LaTeX fragments it recognizes, and Quarto renders them with the rest of the page. That includes nested formatting, lists, and other structures beyond the examples here. The filter also connects LaTeX labels and references to Quarto’s numbering and links. If a fragment depends on a package or definitions from the original preamble, use the equivalent [Quarto Markdown syntax](/doc/Examples/example1.qmd) for that part. [Pandoc’s guide to LaTeX in Markdown](https://www.pandoc.org/MANUAL.html#extension-raw_tex) explains how fragments are recognized.
+Pandoc reads the LaTeX it recognizes, and Quarto renders it together with the Markdown on the page. The examples below show some common uses, including how LaTeX labels become Quarto cross-references. If a fragment depends on packages or definitions from the original preamble, use the corresponding [Quarto Markdown syntax](/doc/Examples/example1.qmd). [Pandoc’s guide to LaTeX in Markdown](https://www.pandoc.org/MANUAL.html#extension-raw_tex) explains how it identifies LaTeX fragments.
 
 \section{Sections and Subsections}
 
-Use `\section{...}`, `\subsection{...}`, and `\subsubsection{...}` to keep the heading levels from your LaTeX text.
+Section headings are written with `\section{...}`. A second level is created with `\subsection{...}`, and a third with `\subsubsection{...}`.
 
 \subsection{This is a subsection}
 
 \subsubsection{This is a sub-subsection}
 
-You can link to these headings the same way you link to Markdown headings. For example, `[this section](#sections-and-subsections)` links to [this section](#sections-and-subsections).
+A heading can be linked by its identifier. For example, `[this section](#sections-and-subsections)` links to [this section](#sections-and-subsections). To refer to a section by number, place a `\label{...}` after its heading and set `number-sections: true` in the YAML header. The heading for Section \ref{labeled-content} is written as follows.
+
+```latex
+\section{Figures and Tables}
+\label{labeled-content}
+```
 
 \section{Mathematical Equations}
 
-Use `$...$` for inline math and `$$...$$` for display math, as in the [Quarto Markdown guide](/doc/Examples/example1.qmd#mathematical-equations). If you are pasting an `equation` environment, keep its `\label{...}`. A plain label such as `secondorder` works, as does a conventional LaTeX label such as `eq:secondorder_latex`.
+Inline formulas can be enclosed in single `$` symbols, and display formulas in double `$$` symbols. A LaTeX `equation` environment can also be pasted directly into the page. As in LaTeX, a `\label{...}` gives the equation a name for use in references.
 
 ```latex
 \begin{equation}
@@ -28,16 +33,14 @@ Use `$...$` for inline math and `$$...$$` for display math, as in the [Quarto Ma
 \end{equation}
 ```
 
-Quarto displays the equation with its number.
-
 \begin{equation}
   x=\frac{-b\pm \sqrt{b^2-4ac}}{2a} \,,
   \label{eq:secondorder_latex}
 \end{equation}
 
-Use `\ref{eq:secondorder_latex}` for the number alone and `\eqref{eq:secondorder_latex}` for the number in parentheses, as in Eq. \eqref{eq:secondorder_latex}.
+The equation can be referenced with `\ref{eq:secondorder_latex}` to display its number, or with `\eqref{eq:secondorder_latex}` to display the number in parentheses, as in Eq. \eqref{eq:secondorder_latex}.
 
-You can also use `align` and `gather` as written. Place `split` inside an `equation` environment. Give the block one label if you want to reference it.
+For multi-line formulas, environments such as `align` and `gather` keep their usual layout. Quarto assigns one number to the whole block and uses the first label if there are several.
 
 ```latex
 \begin{align}
@@ -46,30 +49,42 @@ You can also use `align` and `gather` as written. Place `split` inside an `equat
 \end{align}
 ```
 
-The result keeps the alignment and has one equation number.
-
 \begin{align}
   A &= B + C \label{eq:systems_latex_1} \\
   X &= Y - Z
 \end{align}
 
-Refer to the whole block with `\eqref{eq:systems_latex_1}`, as in Eq. \eqref{eq:systems_latex_1}. If the source has multiple labels, the first is used. Put rows in separate equation blocks when each needs its own reference.
+Both lines are referenced together by `\eqref{eq:systems_latex_1}`, which renders as \eqref{eq:systems_latex_1}. Use separate equation blocks for rows that need their own numbers.
 
 \section{Text Formatting}
 
-You can use LaTeX and Markdown in the same sentence. For example, `\textbf{The \textit{measured} value} appears in the [table](#tbl-observations).` renders as follows.
+LaTeX formatting and Markdown links can appear in the same paragraph. The following sentence uses nested LaTeX formatting and a Markdown link to a table.
 
-\textbf{The \textit{measured} value} appears in the [table](#tbl-observations). Color commands such as `\textcolor{red}{colored text}` also work in prose, as in \textcolor{red}{colored text}.
+```markdown
+\textbf{The \textit{measured} value} appears in the [table](#tbl-observations).
+```
+
+\textbf{The \textit{measured} value} appears in the [table](#tbl-observations). Typing `\textcolor{red}{colored text}` produces \textcolor{red}{colored text}.
 
 \section{Links and Citations}
 
-Use `\href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}` to create a link to the \href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}. You can format the link text with commands such as `\emph`.
+A LaTeX hyperlink takes the URL in the first argument and the link text in the second. For example, `\href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}` links to the \href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}.
 
-Use `\cite{ReyesHung:2023udr}` to cite a work from the page bibliography, as in \cite{ReyesHung:2023udr}. Separate multiple keys with commas inside the braces. To add a citation prefix and a locator, use optional arguments such as `\cite[see][p.~3]{ReyesHung:2023udr}`.
+To cite a work from the page bibliography, write `\cite{ReyesHung:2023udr}`, which renders as \cite{ReyesHung:2023udr}. Separate multiple keys with commas inside the braces. The optional arguments in `\cite[see][p.~3]{ReyesHung:2023udr}` add text before the citation and a page number after it.
 
 \section{Lists and Footnotes}
 
-Use `itemize` for a bulleted list. A list can contain another list or a footnote.
+Bulleted lists can be written with `itemize` and `\item`. A list may contain another list, and a footnote can be written inline with `\footnote{...}`.
+
+```latex
+\begin{itemize}
+\item Record the measurement.
+\begin{itemize}
+\item Include the unit.
+\end{itemize}
+\item Keep a note about the source.\footnote{This footnote was written in LaTeX.}
+\end{itemize}
+```
 
 \begin{itemize}
 \item Record the measurement.
@@ -79,11 +94,19 @@ Use `itemize` for a bulleted list. A list can contain another list or a footnote
 \item Keep a note about the source.\footnote{This footnote was written in LaTeX.}
 \end{itemize}
 
-Write the footnote text inside `\footnote{...}`.
+\section{Figures and Tables}
+\label{labeled-content}
 
-\section{Figures and Tables}\label{labeled-content}
+A figure or table can be referenced by placing `\label{...}` after its caption. The label can be a plain name, such as `frog`, or include a prefix, such as `tab:observations`. The filter uses the type of the labeled object to create the Quarto reference. For example, `\ref{frog}` and `\ref{tab:observations}` link to Fig. \ref{frog} and Table \ref{tab:observations}.
 
-Put `\label{...}` after a figure or table caption. The label can be a plain name or use a prefix such as `fig:` or `tab:`. For example, Fig. \ref{frog} and Table \ref{tab:observations} use Quarto’s numbering. You can place the reference before the target, as in these examples.
+```latex
+\begin{figure}
+\centering
+\includegraphics{../../img/Examples/frog.jpg}
+\caption{Frog.}
+\label{frog}
+\end{figure}
+```
 
 \begin{figure}
 \centering
@@ -102,5 +125,3 @@ A & 2 \\
 B & 3 \\
 \end{tabular}
 \end{table}
-
-You can also label a heading with `\section{Figures and Tables}\label{labeled-content}` and refer to it with `\ref{labeled-content}`, as in Section \ref{labeled-content}. Set `number-sections: true` in the page’s YAML to use numbered section references.
