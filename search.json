@@ -261,7 +261,7 @@
     "href": "doc/Examples/example2.html",
     "title": "How to use LaTeX syntax",
     "section": "",
-    "text": "In the scientific community, it is very common to have texts, equations, and full documents already written in LaTeX. This implies that one needs to translate such content to the Quarto Markdown syntax explained in the previous guide. However, this template allows for the use of some simple LaTeX syntax (in combination with native syntax), which Pandoc reads during rendering so Quarto can format it with the rest of the page. Start the page with the same YAML header you would use for any other Quarto page. This document serves as both a guide and a test file for the translation rules. It is written using the supported LaTeX commands to explain exactly how the transformation works.",
+    "text": "You can mix LaTeX and Markdown in the same .qmd page. Start with the usual YAML header. If you are copying from a .tex file, paste the content between \\begin{document} and \\end{document} directly into the page body. Use a fenced code block when you want to show the LaTeX source to readers.\nPandoc reads the LaTeX fragments it recognizes, and Quarto renders them with the rest of the page. That includes nested formatting, lists, and other structures beyond the examples here. The filter also connects LaTeX labels and references to Quarto’s numbering and links. If a fragment depends on a package or definitions from the original preamble, use the equivalent Quarto Markdown syntax for that part. Pandoc’s guide to LaTeX in Markdown explains how fragments are recognized.",
     "crumbs": [
       "Examples",
       "How to use LaTeX syntax"
@@ -271,8 +271,8 @@
     "objectID": "doc/Examples/example2.html#this-is-a-subsection",
     "href": "doc/Examples/example2.html#this-is-a-subsection",
     "title": "How to use LaTeX syntax",
-    "section": "This is a subsection",
-    "text": "This is a subsection\n\nThis is a sub-subsection\nPandoc creates a heading and automatically generates a reference identifier for it based on the heading’s name (lowercase, using hyphens instead of spaces). This allows you to easily link back to the translated section using standard Markdown linking, such as typing [this section](#sections-and-subsections) to navigate back to this section.",
+    "section": "1.1 This is a subsection",
+    "text": "1.1 This is a subsection\n\n1.1.1 This is a sub-subsection\nYou can link to these headings the same way you link to Markdown headings. For example, [this section](#sections-and-subsections) links to this section.",
     "crumbs": [
       "Examples",
       "How to use LaTeX syntax"

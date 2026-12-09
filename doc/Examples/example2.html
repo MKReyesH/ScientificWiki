@@ -566,70 +566,105 @@ window.Quarto = {
 </header>
 
 
-<p>In the scientific community, it is very common to have texts, equations, and full documents already written in LaTeX. This implies that one needs to translate such content to the Quarto Markdown syntax explained in the <a href="../../doc/Examples/example1.html">previous guide</a>. However, this template allows for the use of some simple LaTeX syntax (in combination with native syntax), which Pandoc reads during rendering so Quarto can format it with the rest of the page. Start the page with the same <a href="../../doc/Examples/example1.html#sec-page-metadata">YAML header</a> you would use for any other Quarto page. This document serves as both a guide and a test file for the translation rules. It is written using the supported LaTeX commands to explain exactly how the transformation works.</p>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Warning
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The page is still a Quarto Markdown document. Pandoc reads the LaTeX fragments it recognizes. For commands that depend on a LaTeX package or preamble, use the corresponding Quarto Markdown syntax.</p>
-</div>
-</div>
-<section id="sections-and-subsections" class="level1">
-<h1>Sections and Subsections</h1>
-<p>When structuring a document using standard LaTeX sectioning, the script will translate those commands into Markdown headers. For example, typing <code>\section{Sections and Subsections}</code> generates a main section header. Similarly, using the <code>\subsection{This is a subsection}</code> command produces a secondary heading, and <code>\subsubsection{This is a sub-subsection}</code> creates a tertiary heading.</p>
-<section id="this-is-a-subsection" class="level2">
-<h2 class="anchored" data-anchor-id="this-is-a-subsection">This is a subsection</h2>
-<section id="this-is-a-sub-subsection" class="level3">
-<h3 class="anchored" data-anchor-id="this-is-a-sub-subsection">This is a sub-subsection</h3>
-<p>Pandoc creates a heading and automatically generates a reference identifier for it based on the heading’s name (lowercase, using hyphens instead of spaces). This allows you to easily link back to the translated section using standard Markdown linking, such as typing <code>[this section](#sections-and-subsections)</code> to navigate back to <a href="#sections-and-subsections">this section</a>.</p>
+<p>You can mix LaTeX and Markdown in the same <code>.qmd</code> page. Start with the usual <a href="../../doc/Examples/example1.html#sec-page-metadata">YAML header</a>. If you are copying from a <code>.tex</code> file, paste the content between <code>\begin{document}</code> and <code>\end{document}</code> directly into the page body. Use a fenced code block when you want to show the LaTeX source to readers.</p>
+<p>Pandoc reads the LaTeX fragments it recognizes, and Quarto renders them with the rest of the page. That includes nested formatting, lists, and other structures beyond the examples here. The filter also connects LaTeX labels and references to Quarto’s numbering and links. If a fragment depends on a package or definitions from the original preamble, use the equivalent <a href="../../doc/Examples/example1.html">Quarto Markdown syntax</a> for that part. <a href="https://www.pandoc.org/MANUAL.html#extension-raw_tex">Pandoc’s guide to LaTeX in Markdown</a> explains how fragments are recognized.</p>
+<section id="sections-and-subsections" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Sections and Subsections</h1>
+<p>Use <code>\section{...}</code>, <code>\subsection{...}</code>, and <code>\subsubsection{...}</code> to keep the heading levels from your LaTeX text.</p>
+<section id="this-is-a-subsection" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="this-is-a-subsection"><span class="header-section-number">1.1</span> This is a subsection</h2>
+<section id="this-is-a-sub-subsection" class="level3" data-number="1.1.1">
+<h3 data-number="1.1.1" class="anchored" data-anchor-id="this-is-a-sub-subsection"><span class="header-section-number">1.1.1</span> This is a sub-subsection</h3>
+<p>You can link to these headings the same way you link to Markdown headings. For example, <code>[this section](#sections-and-subsections)</code> links to <a href="#sections-and-subsections">this section</a>.</p>
 </section>
 </section>
 </section>
-<section id="mathematical-equations" class="level1">
-<h1>Mathematical Equations</h1>
-<p>The native Quarto Markdown syntax for inline and unnumbered formulas (using single and double <code>$</code> symbols) is the exact same as in LaTeX, so no translation is needed. For numbered equations produced by the <code>equation</code> environment, the script finds the block, extracts the math, and converts it into the native Quarto syntax. To ensure the script correctly translates the reference into Quarto’s rigid cross-referencing system, the label must begin with either the standard LaTeX <code>eq:</code> or Quarto’s <code>eq-</code> prefix:</p>
+<section id="mathematical-equations" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Mathematical Equations</h1>
+<p>Use <code>$...$</code> for inline math and <code>$$...$$</code> for display math, as in the <a href="../../doc/Examples/example1.html#mathematical-equations">Quarto Markdown guide</a>. If you are pasting an <code>equation</code> environment, keep its <code>\label{...}</code>. A plain label such as <code>secondorder</code> works, as does a conventional LaTeX label such as <code>eq:secondorder_latex</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode latex code-with-copy"><code class="sourceCode latex"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">\begin</span>{<span class="ex">equation</span>}</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ss">  x=</span><span class="sc">\frac</span><span class="ss">{-b</span><span class="sc">\pm</span><span class="ss"> </span><span class="sc">\sqrt</span><span class="ss">{b^2-4ac}}{2a} </span><span class="sc">\,</span><span class="ss">,</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ss">  </span><span class="sc">\label</span><span class="ss">{eq:secondorder_latex}</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">equation</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Once processed, the equation is displayed and numbered automatically:</p>
-<p><span id="eq-secondorder_latex"><span class="math display">\[x=\frac{-b\pm \sqrt{b^2-4ac}}{2a} \,, \tag{1}\]</span></span></p>
-<p>Thanks to this automated translation, the equation can now be referenced anywhere using the standard LaTeX <code>\ref{eq:secondorder_latex}</code> to output just the number, or <code>\eqref{eq:secondorder_latex}</code> to automatically wrap the number in parentheses, like it has been done for Eq. (<a href="#eq-secondorder_latex" class="quarto-xref">1</a>).</p>
-<p>Beyond the standard <code>equation</code> environment, the translation script also supports automatic translation of <code>align</code>, <code>gather</code>, and <code>split</code> environments. For example,</p>
+<p>Quarto displays the equation with its number.</p>
+<p><span id="eq-secondorder_latex"><span class="math display">\[\begin{equation}
+  x=\frac{-b\pm \sqrt{b^2-4ac}}{2a} \,,
+  
+\end{equation} \tag{1}\]</span></span></p>
+<p>Use <code>\ref{eq:secondorder_latex}</code> for the number alone and <code>\eqref{eq:secondorder_latex}</code> for the number in parentheses, as in Eq. (<a href="#eq-secondorder_latex" class="quarto-xref">1</a>).</p>
+<p>You can also use <code>align</code> and <code>gather</code> as written. Place <code>split</code> inside an <code>equation</code> environment. Give the block one label if you want to reference it.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode latex code-with-copy"><code class="sourceCode latex"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">\begin</span>{<span class="ex">align</span>}</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ss">  A &amp;= B + C </span><span class="sc">\label</span><span class="ss">{eq:systems_latex_1} </span><span class="sc">\\</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ss">  X &amp;= Y - Z </span><span class="sc">\label</span><span class="ss">{eq:systems_latex_2}</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ss">  X &amp;= Y - Z</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">align</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>will automatically render as an aligned block:</p>
-<p><span id="eq-systems_latex_1"><span class="math display">\[\begin{aligned}
-A &amp;= B + C  \\
+<p>The result keeps the alignment and has one equation number.</p>
+<p><span id="eq-systems_latex_1"><span class="math display">\[\begin{align}
+  A &amp;= B + C  \\
   X &amp;= Y - Z
-\end{aligned} \tag{2}\]</span></span></p>
-<p>However, to ensure compatibility with Quarto’s cross-referencing engine, these environments are translated into Quarto’s inner environments (<code>aligned</code>, <code>gathered</code>, and <code>split</code>) wrapped inside a single display math block with a single label (<code>$$...$$ {#eq-ref}</code>). This means that the whole block can only have a single shared label (the first one), which can then be used for referencing, such as in Eq. (<a href="#eq-systems_latex_1" class="quarto-xref">2</a>).</p>
+\end{align} \tag{2}\]</span></span></p>
+<p>Refer to the whole block with <code>\eqref{eq:systems_latex_1}</code>, as in Eq. (<a href="#eq-systems_latex_1" class="quarto-xref">2</a>). If the source has multiple labels, the first is used. Put rows in separate equation blocks when each needs its own reference.</p>
 </section>
-<section id="text-formatting" class="level1">
-<h1>Text Formatting</h1>
-<p>Use <code>\textit{italic}</code> for <em>italic</em>, <code>\textbf{bold}</code> for <strong>bold</strong>, and <code>\textcolor{red}{colored text}</code> for <span style="color: red">colored text</span>. You can nest the commands, as in <code>\textbf{bold with \textit{italics}}</code>, which produces <strong>bold with <em>italics</em></strong>.</p>
+<section id="text-formatting" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Text Formatting</h1>
+<p>You can use LaTeX and Markdown in the same sentence. For example, <code>\textbf{The \textit{measured} value} appears in the [table](#tbl-observations).</code> renders as follows.</p>
+<p><strong>The <em>measured</em> value</strong> appears in the <a href="#tbl-observations">table</a>. Color commands such as <code>\textcolor{red}{colored text}</code> also work in prose, as in <span style="color: red">colored text</span>.</p>
 </section>
-<section id="links-and-citations" class="level1">
-<h1>Links and Citations</h1>
+<section id="links-and-citations" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Links and Citations</h1>
 <p>Use <code>\href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}</code> to create a link to the <a href="https://github.com/MKReyesH/ScientificWiki">GitHub Repository</a>. You can format the link text with commands such as <code>\emph</code>.</p>
 <p>Use <code>\cite{ReyesHung:2023udr}</code> to cite a work from the page bibliography, as in <span class="citation" data-cites="ReyesHung:2023udr">[<a href="#ref-ReyesHung:2023udr" role="doc-biblioref">1</a>]</span>. Separate multiple keys with commas inside the braces. To add a citation prefix and a locator, use optional arguments such as <code>\cite[see][p.~3]{ReyesHung:2023udr}</code>.</p>
 </section>
-<section id="lists-and-footnotes" class="level1">
-<h1>Lists and Footnotes</h1>
-<p>Pandoc also reads simple LaTeX lists. For example, an <code>itemize</code> block with two <code>\item</code> commands produces a bulleted list.</p>
+<section id="lists-and-footnotes" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Lists and Footnotes</h1>
+<p>Use <code>itemize</code> for a bulleted list. A list can contain another list or a footnote.</p>
 <ul>
-<li><p>First item.</p></li>
-<li><p>Second item.</p></li>
+<li><p>Record the measurement.</p>
+<ul>
+<li><p>Include the unit.</p></li>
+</ul></li>
+<li><p>Keep a note about the source.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p></li>
 </ul>
-<p>You can write a footnote with <code>\footnote{Footnote text.}</code>.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> For figures and tables you want to cross-reference in Quarto, use the native syntax in the <a href="../../doc/Examples/example1.html">Quarto Markdown Guide</a>.</p>
+<p>Write the footnote text inside <code>\footnote{...}</code>.</p>
+</section>
+<section id="sec-labeled-content" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Figures and Tables</h1>
+<p>Put <code>\label{...}</code> after a figure or table caption. The label can be a plain name or use a prefix such as <code>fig:</code> or <code>tab:</code>. For example, Fig. <a href="#fig-frog" class="quarto-xref">1</a> and Table <a href="#tbl-observations" class="quarto-xref">1</a> use Quarto’s numbering. You can place the reference before the target, as in these examples.</p>
+<div id="fig-frog" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-frog-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../img/Examples/frog.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-frog-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Frog.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-observations" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-observations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Example observations.
+</figcaption>
+<div aria-describedby="tbl-observations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Group</td>
+<td style="text-align: center;">Count</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A</td>
+<td style="text-align: center;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">B</td>
+<td style="text-align: center;">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>You can also label a heading with <code>\section{Figures and Tables}\label{labeled-content}</code> and refer to it with <code>\ref{labeled-content}</code>, as in Section <a href="#sec-labeled-content" class="quarto-xref">6</a>. Set <code>number-sections: true</code> in the page’s YAML to use numbered section references.</p>
 
 
 
