@@ -7,7 +7,8 @@ local U = dofile(SCRIPT_DIR .. "../shared-utils.lua")
 
 local TAG = "inspire-fetching.lua"
 local API_URL = "https://inspirehep.net/api/literature"
-local CACHE_FILE = "inspire.bib"
+local CACHE_FILE = "inspire-fetching/references.bib"
+local REQUEST_LIMITS = { batch_size = 50, cooldown = 1, failure_cooldown = 5 }
 
 -- Indexes BibTeX entries by citation key using balanced-brace matching
 local function index_bibtex_entries(raw_bib, entries_by_key)
@@ -50,8 +51,8 @@ local function fetch_inspire_batch(keys)
     end
     local url = API_URL .. "?q=" .. U.url_encode(table.concat(terms, " OR "))
         .. "&size=" .. tostring(#keys) .. "&format=bibtex"
-    local ok, _, body = pcall(pandoc.mediabag.fetch, url)
-    if not ok or not body then return end
+    local body = U.fetch_catalog(url, REQUEST_LIMITS)
+    if not body then return end
 
     local records = {}
     index_bibtex_entries(body, records)
@@ -60,16 +61,16 @@ end
 
 local function load_entries(keys, checked)
     local records = {}
-    local saved = U.read_build_file(CACHE_FILE)
+    local saved = U.read_cache(CACHE_FILE)
     if saved then index_bibtex_entries(saved, records) end
 
-    local updated, attempted = U.update_catalog(keys, records, checked, fetch_inspire_batch, TAG, is_preprint)
-    if U.persistent_path(CACHE_FILE) and #updated > 0 then
+    local updated, attempted = U.update_catalog(keys, records, checked, fetch_inspire_batch, TAG, REQUEST_LIMITS.batch_size, is_preprint)
+    if U.cache_path(CACHE_FILE) and #updated > 0 then
         local keys_in_order, entries = {}, {}
         for key in pairs(records) do keys_in_order[#keys_in_order + 1] = key end
         table.sort(keys_in_order)
         for _, key in ipairs(keys_in_order) do entries[#entries + 1] = records[key] end
-        U.write_build_file(CACHE_FILE, table.concat(entries, "\n\n") .. "\n")
+        U.write_cache(CACHE_FILE, table.concat(entries, "\n\n") .. "\n")
     end
     local entries = {}
     for _, key in ipairs(keys) do

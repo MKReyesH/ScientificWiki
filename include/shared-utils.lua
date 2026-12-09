@@ -4,10 +4,8 @@
 
 local U = {}
 
-local PERSISTENT_DIR = os.getenv("PERSISTENT_DIR")
-if PERSISTENT_DIR == "" then PERSISTENT_DIR = nil end
-
-local CATALOG_BATCH_SIZE = 50
+local CACHE_DIR = os.getenv("CACHE_DIR")
+if CACHE_DIR == "" then CACHE_DIR = nil end
 
 U._file_cache = {}
 U._math_enabled = setmetatable({}, { __mode = "k" })
@@ -189,13 +187,11 @@ function U.url_encode(str)
     end))
 end
 
-function U.persistent_path(name)
-    return PERSISTENT_DIR and pandoc.path.join({PERSISTENT_DIR, name})
+function U.cache_path(name)
+    return CACHE_DIR and pandoc.path.join({CACHE_DIR, name})
 end
 
--- Reads a file from the workflow's build directory.
-function U.read_build_file(name)
-    local path = U.persistent_path(name)
+local function read_file(path)
     if not path then return end
     local file, err, code = io.open(path, "rb")
     if not file then
@@ -206,9 +202,8 @@ function U.read_build_file(name)
     return assert(handle:read("*a"))
 end
 
--- Replaces a saved catalog after the complete file has been written.
-function U.write_build_file(name, content)
-    local path = U.persistent_path(name)
+local function write_file(path, content)
+    pandoc.system.make_directory(pandoc.path.directory(path), true)
     local temp_path = path .. ".tmp"
     local file = assert(io.open(temp_path, "wb"))
     assert(file:write(content))
@@ -216,8 +211,24 @@ function U.write_build_file(name, content)
     assert(os.rename(temp_path, path))
 end
 
+function U.read_cache(name)
+    return read_file(U.cache_path(name))
+end
+
+function U.write_cache(name, content)
+    write_file(U.cache_path(name), content)
+end
+
+-- Spaces requests across pages as well as within a page.
+function U.fetch_catalog(url, limits)
+    local ok, _, body = pcall(pandoc.mediabag.fetch, url)
+    local cooldown = (not ok and limits.failure_cooldown) or limits.cooldown
+    if cooldown > 0 then pandoc.pipe("sleep", {tostring(cooldown)}, "") end
+    if ok then return body end
+end
+
 -- Fetches each missing or refreshable key at most once in the current build.
-function U.update_catalog(keys, records, checked, fetch_batch, tag, needs_refresh)
+function U.update_catalog(keys, records, checked, fetch_batch, tag, batch_size, needs_refresh)
     local pending = {}
     for _, key in ipairs(keys) do
         if not checked[key] and (not records[key] or (needs_refresh and needs_refresh(records[key]))) then
@@ -227,8 +238,8 @@ function U.update_catalog(keys, records, checked, fetch_batch, tag, needs_refres
     end
 
     local updated = {}
-    for first = 1, #pending, CATALOG_BATCH_SIZE do
-        local last = math.min(first + CATALOG_BATCH_SIZE - 1, #pending)
+    for first = 1, #pending, batch_size do
+        local last = math.min(first + batch_size - 1, #pending)
         local batch = { table.unpack(pending, first, last) }
         local found = fetch_batch(batch)
         if found then
@@ -247,12 +258,13 @@ end
 
 -- Shares lookup checks across documents during a deployment.
 function U.with_catalog_checks(catalog, update)
-    local saved = U.read_build_file("checked.json")
+    local path = U.cache_path("../checked.json")
+    local saved = read_file(path)
     local checked = saved and pandoc.json.decode(saved) or {}
     checked[catalog] = checked[catalog] or {}
     local result, attempted = update(checked[catalog])
-    if PERSISTENT_DIR and attempted then
-        U.write_build_file("checked.json", pandoc.json.encode(checked))
+    if path and attempted then
+        write_file(path, pandoc.json.encode(checked))
     end
     return result
 end

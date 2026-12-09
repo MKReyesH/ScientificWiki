@@ -9,8 +9,10 @@ local TAG = "simbad-fetching.lua"
 local SIMBAD_URL = "https://simbad.cfa.harvard.edu/simbad"
 local SKY_CUTOUT_API = "https://alasky.cds.unistra.fr/hips-image-services/hips2fits"
 local SKY_CUTOUT_QUERY = "?hips=CDS%2FP%2FDSS2%2Fcolor&width=480&height=240&projection=TAN&fov=0.25&format=jpg"
-local CACHE_FILE = "simbad.json"
-local THUMBNAIL_DIR = "thumbnails"
+local CACHE_FILE = "simbad-fetching/sources.json"
+local THUMBNAIL_DIR = "simbad-fetching/thumbnails"
+local SIMBAD_LIMITS = { batch_size = 25, cooldown = 0.5 }
+local SKY_CUTOUT_LIMITS = { cooldown = 1 }
 local SIMBAD_FIELD_ORDER = {
     "main_id", "names", "url", "otype", "object_type",
     "ra_deg", "dec_deg", "redshift", "distance", "distance_unit", "update_date"
@@ -19,19 +21,18 @@ local SIMBAD_FIELD_ORDER = {
 -- Saves a survey cutout when a SIMBAD object first enters the cache.
 local function save_simbad_thumbnail(oid, object)
     local name = THUMBNAIL_DIR .. "/" .. oid .. ".jpg"
-    local path = U.persistent_path(name)
+    local path = U.cache_path(name)
     if not path or type(object.ra_deg) ~= "number" or type(object.dec_deg) ~= "number"
         or pandoc.path.exists(path, "file") then return end
 
     local query = SKY_CUTOUT_QUERY .. string.format("&ra=%.10f&dec=%.10f", object.ra_deg, object.dec_deg)
-    local ok, _, jpeg = pcall(pandoc.mediabag.fetch, SKY_CUTOUT_API .. query)
-    if not ok or not jpeg or jpeg:sub(1, 3) ~= string.char(255, 216, 255) then
+    local jpeg = U.fetch_catalog(SKY_CUTOUT_API .. query, SKY_CUTOUT_LIMITS)
+    if not jpeg or jpeg:sub(1, 3) ~= string.char(255, 216, 255) then
         io.stderr:write(string.format("[%s] Warning: Could not download the sky thumbnail for %s.\n", TAG, object.main_id))
         return
     end
 
-    pandoc.system.make_directory(pandoc.path.directory(path), true)
-    U.write_build_file(name, jpeg)
+    U.write_cache(name, jpeg)
 end
 
 -- Queries exact catalog identifiers and their NAME aliases in a single TAP batch.
@@ -56,8 +57,8 @@ local function fetch_simbad_batch(names, objects)
                      LEFT JOIN mesDistance AS d ON b.oid = d.oidref AND d.dist IS NOT NULL AND d.unit <> ''
                      WHERE i.id IN (]] .. table.concat(identifiers, ", ") .. ") ORDER BY distance_position"
     local url = SIMBAD_URL .. "/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=" .. U.url_encode(query)
-    local ok, _, body = pcall(pandoc.mediabag.fetch, url)
-    if not ok or not body then return end
+    local body = U.fetch_catalog(url, SIMBAD_LIMITS)
+    if not body then return end
     local decoded, result = pcall(pandoc.json.decode, body)
     if not decoded or type(result) ~= "table" or type(result.data) ~= "table" then return end
 
@@ -111,9 +112,9 @@ local function group_simbad_objects(names, by_name, objects)
                 object = {}
                 for key, value in pairs(objects[oid]) do object[key] = value end
                 local thumbnail = THUMBNAIL_DIR .. "/" .. oid .. ".jpg"
-                local path = U.persistent_path(thumbnail)
+                local path = U.cache_path(thumbnail)
                 if path and pandoc.path.exists(path, "file") then
-                    object.thumbnail = pandoc.path.join({ quarto.project.offset, "persistent", thumbnail }):gsub("\\", "/")
+                    object.thumbnail = pandoc.path.join({ quarto.project.offset, "cache", thumbnail }):gsub("\\", "/")
                 end
                 object.names = {}
                 page_objects[oid] = object
@@ -132,29 +133,33 @@ local function write_simbad_objects(objects)
         )) | from_entries
     ]]
     local args = {"--argjson", "fields", pandoc.json.encode(SIMBAD_FIELD_ORDER), sort_fields}
-    U.write_build_file(CACHE_FILE, pandoc.pipe("jq", args, pandoc.json.encode(objects)))
+    U.write_cache(CACHE_FILE, pandoc.pipe("jq", args, pandoc.json.encode(objects)))
+end
+
+local function index_sources(objects, path)
+    local by_name = {}
+    for oid, object in pairs(objects) do
+        if type(object.names) ~= "table" or type(object.main_id) ~= "string" or type(object.url) ~= "string" then
+            error(string.format("[%s] Source %s in %s needs main_id, names, and url.", TAG, oid, path), 0)
+        end
+        by_name[object.main_id] = by_name[object.main_id] or oid
+        for _, name in ipairs(object.names) do by_name[name] = oid end
+    end
+    return by_name
 end
 
 local function load_simbad_objects(names, checked)
-    local saved = U.read_build_file(CACHE_FILE)
+    local saved = U.read_cache(CACHE_FILE)
     local objects = saved and pandoc.json.decode(saved) or {}
-    local by_name = {}
-    for oid, object in pairs(objects) do
-        if type(object.names) ~= "table" then
-            error("[" .. TAG .. "] The SIMBAD cache uses the old format. "
-                .. "Delete persistent/simbad.json from gh-pages and deploy again.", 0)
-        end
-        for _, name in ipairs(object.names) do by_name[name] = oid end
-    end
-
+    local by_name = index_sources(objects, CACHE_FILE)
     local updated, attempted = U.update_catalog(names, by_name, checked, function(batch)
         return fetch_simbad_batch(batch, objects)
-    end, TAG)
+    end, TAG, SIMBAD_LIMITS.batch_size)
     for _, name in ipairs(updated) do
         table.insert(objects[by_name[name]].names, name)
     end
-    if U.persistent_path(CACHE_FILE) and #updated > 0 then write_simbad_objects(objects) end
-    return {objects = group_simbad_objects(names, by_name, objects), by_name = by_name}, attempted
+    if U.cache_path(CACHE_FILE) and #updated > 0 then write_simbad_objects(objects) end
+    return {objects = objects, by_name = by_name}, attempted
 end
 
 local function source_name(span)
@@ -166,8 +171,9 @@ end
 
 -- Resolves all marked sources on the page before HTML is written.
 local function resolve_sources(doc)
-    if doc.meta["simbad-fetching"] ~= true then return end
-    if not quarto.doc.is_format("html") then return end
+    local catalog = doc.meta["source-catalog"]
+    local online = doc.meta["simbad-fetching"] == true
+    if not (catalog or online) or not quarto.doc.is_format("html") then return end
 
     local names, seen = {}, {}
     doc:walk({Span = function(span)
@@ -179,22 +185,43 @@ local function resolve_sources(doc)
     end})
     if #names == 0 then return end
 
-    local sources = U.with_catalog_checks("simbad", function(checked)
-        return load_simbad_objects(names, checked)
-    end)
-    if not next(sources.objects) then return end
+    local objects, by_name = {}, {}
+    if catalog then
+        local path = pandoc.utils.stringify(catalog)
+        objects = pandoc.json.decode(U.read_asset(path, TAG))
+        by_name = index_sources(objects, path)
+    end
+
+    if online then
+        local missing = {}
+        for _, name in ipairs(names) do
+            if not by_name[name] then missing[#missing + 1] = name end
+        end
+        if #missing > 0 then
+            local fetched = U.with_catalog_checks("simbad", function(checked)
+                return load_simbad_objects(missing, checked)
+            end)
+            for _, name in ipairs(missing) do by_name[name] = fetched.by_name[name] end
+            for oid, object in pairs(fetched.objects) do
+                if not objects[oid] then objects[oid] = object end
+            end
+        end
+    end
+
+    local page_objects = group_simbad_objects(names, by_name, objects)
+    if not next(page_objects) then return end
 
     doc = doc:walk({Span = function(span)
         local name = source_name(span)
-        local oid = name and sources.by_name[name]
+        local oid = name and by_name[name]
         if not oid then return end
-        local object = sources.objects[oid]
+        local object = page_objects[oid]
         local link = pandoc.Link(span.content, object.url, "", span.attr)
         link.attributes["data-simbad-oid"] = oid
         return link
     end})
 
-    local json = pandoc.json.encode(sources.objects):gsub("<", "\\u003c")
+    local json = pandoc.json.encode(page_objects):gsub("<", "\\u003c")
     U.inject_widget(doc, "simbad-fetching", SCRIPT_DIR, {
         body_prefix = '<script type="application/json" id="simbad-objects">' .. json .. '</script>'
     })

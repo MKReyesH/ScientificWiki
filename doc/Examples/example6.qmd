@@ -2,47 +2,39 @@
 title: 'How to look up references and sources'
 ---
 
-A page can include papers from INSPIRE-HEP and astronomical objects from SIMBAD. Quarto looks them up when the page is rendered. The same references and source names can be used in the text and in [dynamic tables](/doc/Examples/example3.qmd).
+A page can look up papers from INSPIRE-HEP and astronomical objects from SIMBAD when Quarto renders it. On GitHub Pages, the deployment saves the downloaded records for later builds. To use either service in a table, see [dynamic tables](/doc/Examples/example3.qmd).
 
 # INSPIRE References
 
-Write a citation using its INSPIRE key, such as `[@Gotz:2014vza]`. Quarto checks the page bibliography first. If the key is missing and INSPIRE fetching is enabled, the paper is looked up and added to the reference list, as in [@Gotz:2014vza].
+Set `inspire-fetching: true` in `_quarto.yml` to look up missing references in INSPIRE-HEP. Without that setting, or with `inspire-fetching: false`, citations use the page bibliography alone.
 
-In a dynamic table, use `citekey` on the reference column and put the bare key, such as `Gotz:2014vza`, in the CSV. These citations appear in the same bibliography as the citations in the text.
+Write a citation using its INSPIRE key, such as `[@Gotz:2014vza]`. The filter checks the page bibliography first and looks up the paper if the key is missing. The citation appears in the page’s reference list, as in [@Gotz:2014vza].
 
 # SIMBAD Sources
 
-To look up a source in the text, put its name in brackets followed by `{.simbad}`.
+Use `source-catalog: data/sources.json` in `_quarto.yml` to read source details from a file in the project. Give each object an ID and list the names it goes by. For example, an entry for the Crab Nebula could look like this.
+
+```json
+{
+  "795871": {
+    "main_id": "M   1",
+    "names": ["Crab Nebula"],
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201",
+    "object_type": "Supernova remnant",
+    "ra_deg": 83.6324,
+    "dec_deg": 22.0174,
+    "distance": 2,
+    "distance_unit": "kpc"
+  }
+}
+```
+
+Set `simbad-fetching: true` to look up names that are missing from the file. With the switch omitted or set to `false`, the file still works and names missing from it appear as ordinary text.
+
+In the text, put the source name in brackets followed by `{.simbad}`.
 
 ```markdown
-The [Crab Nebula]{.simbad} and [GRB 140206A]{.simbad} are shown below.
+The [Crab Nebula]{.simbad} is a supernova remnant.
 ```
 
-The [Crab Nebula]{.simbad} and [GRB 140206A]{.simbad} are shown below. Hover over a name or click it to see the source details and a link to SIMBAD.
-
-To use the same previews in a dynamic table, put the source names in the CSV and add `simbad` to the corresponding column.
-
-```markdown
-~~~ {.dynamic-table}
-src: data/Examples/example-sources.csv
-col 0: simbad
-~~~
-```
-
-~~~ {.dynamic-table}
-src: data/Examples/example-sources.csv
-col 0: simbad
-~~~
-
-A name that SIMBAD cannot match stays as ordinary text. If a source appears both in the text and in a table, Quarto reuses the lookup for that name.
-
-# Lookup Settings
-
-The two settings in `_quarto.yml` can be set independently.
-
-```yaml
-inspire-fetching: true
-simbad-fetching: true
-```
-
-Set `inspire-fetching: false` to use the page bibliography alone. Set `simbad-fetching: false` to display source names without previews. On GitHub Pages, the deployment saves the downloaded records so later builds can reuse them.
+The [Crab Nebula]{.simbad} is a supernova remnant. Hover over the name or click it to see the source details and a link to SIMBAD. A name that SIMBAD cannot match stays as ordinary text.

@@ -46,7 +46,7 @@ csl: bib/jcap.csl
 
 You can manage references by adding `.bib` files to the `bib/` folder. You can also change the citation style by updating the `csl` file path. Quarto supports many Zotero styles, which can be found at the [Zotero Style Repository](https://www.zotero.org/styles).
 
-The `inspire-fetching` and `simbad-fetching` settings in `_quarto.yml` control lookup of missing references and astronomical source details. Both work in the text and in dynamic tables. See the [automatic lookup guide](/doc/Examples/example6.qmd) for the syntax and settings.
+The `inspire-fetching` and `simbad-fetching` settings in `_quarto.yml` enable online lookups for missing references and astronomical sources. The page bibliography and the optional `source-catalog` work independently of online fetching. GitHub Pages builds reuse generated records and thumbnails from `cache/` on the publishing branch. See the [automatic lookup guide](/doc/Examples/example6.qmd) for the syntax and settings.
 
 <img src="/img/Examples/files_bib.png" width="400">
 

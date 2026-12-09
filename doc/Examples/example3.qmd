@@ -69,8 +69,8 @@ Use these column options for units, scientific notation, and catalog links:
 
 - `units(Unit1: factor1, Unit2: factor2, ...)`: Implies `number` and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.
 - `latexnum`: Implies both `number` and `latex`. It displays numeric cells as inline math using the same magnitude thresholds as `number`. For example, `1.057e-4` displays as $1.06 \times 10^{-4}$. The formatting updates when the user switches units.
-- `citekey` takes bare bibliography keys such as `ReyesHung:2023udr`. Separate multiple keys with semicolons or commas. If you use commas, quote the entire CSV field. The table displays the keys as links. Hover over a key for Quarto’s citation preview or click it to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as [@ReyesHung:2023udr].
-- `simbad` takes one astronomical object name or catalog identifier per cell, such as `Crab Nebula` or `GRB 221009A`. When SIMBAD fetching is enabled, the column uses the same lookup and previews as [source names in the text](/doc/Examples/example6.qmd#simbad-sources).
+- `citekey` takes bare bibliography keys such as `ReyesHung:2023udr`. Separate multiple keys with semicolons or commas. If you use commas, quote the entire CSV field. The table displays the keys as links. Hover over a key for Quarto’s citation preview or click it to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as [@ReyesHung:2023udr]. If [INSPIRE fetching](/doc/Examples/example6.qmd#inspire-references) is enabled, missing INSPIRE keys are looked up automatically.
+- `simbad` takes one astronomical object name or catalog identifier per cell, such as `Crab Nebula` or `GRB 221009A`. The column uses the same source catalog and previews as [source names in the text](/doc/Examples/example6.qmd#simbad-sources).
 
 ```markdown
 ~~~ {.dynamic-table}
