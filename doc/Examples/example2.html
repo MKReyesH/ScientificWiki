@@ -566,7 +566,7 @@ window.Quarto = {
 </header>
 
 
-<p>In the scientific community, it is very common to have texts, equations, and full documents already written in LaTeX. This implies that one needs to translate such content to the Quarto Markdown syntax explained in the <a href="../../doc/Examples/example1.html">previous guide</a>. However, this template allows for the use of some simple LaTeX syntax (in combination with native syntax), which is converted on the fly to the correct Quarto Markdown format. Start the page with the same <a href="../../doc/Examples/example1.html#sec-page-metadata">YAML header</a> you would use for any other Quarto page. This document serves as both a guide and a test file for the translation rules. It is written using the supported LaTeX commands to explain exactly how the transformation works.</p>
+<p>In the scientific community, it is very common to have texts, equations, and full documents already written in LaTeX. This implies that one needs to translate such content to the Quarto Markdown syntax explained in the <a href="../../doc/Examples/example1.html">previous guide</a>. However, this template allows for the use of some simple LaTeX syntax (in combination with native syntax), which Pandoc reads during rendering so Quarto can format it with the rest of the page. Start the page with the same <a href="../../doc/Examples/example1.html#sec-page-metadata">YAML header</a> you would use for any other Quarto page. This document serves as both a guide and a test file for the translation rules. It is written using the supported LaTeX commands to explain exactly how the transformation works.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -577,7 +577,7 @@ Warning
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The compatibility is implemented as a simple text replacer and not a full LaTeX compiler. This means that any LaTeX environment or command that is not explicitly demonstrated on this page is not supported and will not be automatically replaced. For those unsupported elements, native Quarto Markdown syntax must be used.</p>
+<p>The page is still a Quarto Markdown document. Pandoc reads the LaTeX fragments it recognizes. For commands that depend on a LaTeX package or preamble, use the corresponding Quarto Markdown syntax.</p>
 </div>
 </div>
 <section id="sections-and-subsections" class="level1">
@@ -587,7 +587,7 @@ Warning
 <h2 class="anchored" data-anchor-id="this-is-a-subsection">This is a subsection</h2>
 <section id="this-is-a-sub-subsection" class="level3">
 <h3 class="anchored" data-anchor-id="this-is-a-sub-subsection">This is a sub-subsection</h3>
-<p>Because the script converts this directly into native Markdown, the system automatically generates a reference identifier for it based on the heading’s name (lowercase, using hyphens instead of spaces). This allows you to easily link back to the translated section using standard Markdown linking, such as typing <code>[this section](#sections-and-subsections)</code> to navigate back to <a href="#sections-and-subsections">this section</a>.</p>
+<p>Pandoc creates a heading and automatically generates a reference identifier for it based on the heading’s name (lowercase, using hyphens instead of spaces). This allows you to easily link back to the translated section using standard Markdown linking, such as typing <code>[this section](#sections-and-subsections)</code> to navigate back to <a href="#sections-and-subsections">this section</a>.</p>
 </section>
 </section>
 </section>
@@ -599,9 +599,7 @@ Warning
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ss">  </span><span class="sc">\label</span><span class="ss">{eq:secondorder_latex}</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">equation</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Once processed, the equation is displayed and numbered automatically:</p>
-<p><span id="eq-secondorder_latex"><span class="math display">\[
-x=\frac{-b\pm \sqrt{b^2-4ac}}{2a} \,,
-\tag{1}\]</span></span></p>
+<p><span id="eq-secondorder_latex"><span class="math display">\[x=\frac{-b\pm \sqrt{b^2-4ac}}{2a} \,, \tag{1}\]</span></span></p>
 <p>Thanks to this automated translation, the equation can now be referenced anywhere using the standard LaTeX <code>\ref{eq:secondorder_latex}</code> to output just the number, or <code>\eqref{eq:secondorder_latex}</code> to automatically wrap the number in parentheses, like it has been done for Eq. (<a href="#eq-secondorder_latex" class="quarto-xref">1</a>).</p>
 <p>Beyond the standard <code>equation</code> environment, the translation script also supports automatic translation of <code>align</code>, <code>gather</code>, and <code>split</code> environments. For example,</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode latex code-with-copy"><code class="sourceCode latex"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">\begin</span>{<span class="ex">align</span>}</span>
@@ -609,38 +607,46 @@ x=\frac{-b\pm \sqrt{b^2-4ac}}{2a} \,,
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ss">  X &amp;= Y - Z </span><span class="sc">\label</span><span class="ss">{eq:systems_latex_2}</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">align</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>will automatically render as an aligned block:</p>
-<p><span id="eq-systems_latex_1"><span class="math display">\[
-\begin{aligned}
+<p><span id="eq-systems_latex_1"><span class="math display">\[\begin{aligned}
 A &amp;= B + C  \\
   X &amp;= Y - Z
-\end{aligned}
-\tag{2}\]</span></span></p>
+\end{aligned} \tag{2}\]</span></span></p>
 <p>However, to ensure compatibility with Quarto’s cross-referencing engine, these environments are translated into Quarto’s inner environments (<code>aligned</code>, <code>gathered</code>, and <code>split</code>) wrapped inside a single display math block with a single label (<code>$$...$$ {#eq-ref}</code>). This means that the whole block can only have a single shared label (the first one), which can then be used for referencing, such as in Eq. (<a href="#eq-systems_latex_1" class="quarto-xref">2</a>).</p>
 </section>
 <section id="text-formatting" class="level1">
 <h1>Text Formatting</h1>
-<p>Standard LaTeX text formatting commands are fully supported. If text is wrapped in the <code>\textit{italic}</code> command, it will be rendered as <em>italic</em>. Likewise, using the <code>\textbf{bold}</code> command ensures the text is rendered as <strong>bold</strong>. Behind the scenes, the script simply replaces these LaTeX tags with the single (<code>*</code>) and double (<code>**</code>) asterisks used in Markdown. Similarly, one can use the <code>\textcolor{red}{colored text}</code> command to produce <span style="color: red;">colored text</span>.</p>
+<p>Use <code>\textit{italic}</code> for <em>italic</em>, <code>\textbf{bold}</code> for <strong>bold</strong>, and <code>\textcolor{red}{colored text}</code> for <span style="color: red">colored text</span>. You can nest the commands, as in <code>\textbf{bold with \textit{italics}}</code>, which produces <strong>bold with <em>italics</em></strong>.</p>
 </section>
 <section id="links-and-citations" class="level1">
 <h1>Links and Citations</h1>
-<p>Hyperlinks created with the standard <code>href</code> command are easily converted. When the script sees a command like <code>\href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}</code>, it rearranges the URL and the text into the correct Markdown format, rendering a clickable link (e.g.&nbsp;<a href="https://github.com/MKReyesH/ScientificWiki">GitHub Repository</a>).</p>
-<p>For bibliography management, the standard citation commands continue to function perfectly. A command like <code>\cite{ReyesHung:2023udr}</code> is directly converted, producing a formatted citation like <code>[@ReyesHung:2023udr]</code> in the text (e.g.&nbsp;<span class="citation" data-cites="ReyesHung:2023udr">[<a href="#ref-ReyesHung:2023udr" role="doc-biblioref">1</a>]</span>). If multiple papers are cited inside the exact same command, such as <code>\cite{ReyesHung:2023udr, AnotherCitation}</code>, the script will properly separate them and display a combined citation.</p>
+<p>Use <code>\href{https://github.com/MKReyesH/ScientificWiki}{GitHub Repository}</code> to create a link to the <a href="https://github.com/MKReyesH/ScientificWiki">GitHub Repository</a>. You can format the link text with commands such as <code>\emph</code>.</p>
+<p>Use <code>\cite{ReyesHung:2023udr}</code> to cite a work from the page bibliography, as in <span class="citation" data-cites="ReyesHung:2023udr">[<a href="#ref-ReyesHung:2023udr" role="doc-biblioref">1</a>]</span>. Separate multiple keys with commas inside the braces. To add a citation prefix and a locator, use optional arguments such as <code>\cite[see][p.~3]{ReyesHung:2023udr}</code>.</p>
 </section>
-<section id="lists-figures-tables-footnotes-and-everything-else" class="level1">
-<h1>Lists, Figures, Tables, Footnotes and Everything Else</h1>
-<p>Inserting footnotes, lists, figures, and tables in LaTeX usually requires the use of much more complicated syntax than doing it directly in Markdown. Translating these elements using a simple script is incredibly fragile due to decoupled structures, nested elements, and the possible mixing of different environments.</p>
-<p>Therefore, these elements (and in general, any other LaTeX syntax not explicitly mentioned on this page) are not supported for automatic translation. If the script encounters them, they will likely be broken or removed from the final webpage. If any of these elements are needed for your document, please use the much easier, native Quarto Markdown syntax, as shown in the <a href="../../doc/Examples/example1.html">Quarto Markdown Guide</a>.</p>
+<section id="lists-and-footnotes" class="level1">
+<h1>Lists and Footnotes</h1>
+<p>Pandoc also reads simple LaTeX lists. For example, an <code>itemize</code> block with two <code>\item</code> commands produces a bulleted list.</p>
+<ul>
+<li><p>First item.</p></li>
+<li><p>Second item.</p></li>
+</ul>
+<p>You can write a footnote with <code>\footnote{Footnote text.}</code>.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> For figures and tables you want to cross-reference in Quarto, use the native syntax in the <a href="../../doc/Examples/example1.html">Quarto Markdown Guide</a>.</p>
 
 
 
 
 </section>
+
 
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" role="list">
 <div id="ref-ReyesHung:2023udr" class="csl-entry" role="listitem">
 <div class="csl-left-margin">[1] </div><div class="csl-right-inline">Reyes Hung M A 2023 <em><a href="https://arxiv.org/abs/2307.03462"><span class="nocase">Exploration of possible signals beyond special relativity using high-energy astroparticle physics</span></a></em> PhD thesis (U. Zaragoza (main))</div>
 </div>
-</div></section></div></main> <!-- /main -->
+</div></section><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>This footnote was written in LaTeX.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
