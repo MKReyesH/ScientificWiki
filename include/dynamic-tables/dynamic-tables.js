@@ -164,6 +164,8 @@
             if (link) {
               link.textContent = citation.dataset.cites;
               citation.replaceChildren(link);
+              // Keep Quarto's preview outside the table's scrolling area.
+              link._tippy?.setProps({appendTo: () => document.body});
             }
           }
           renderedCells.set(node.dataset.tableCell, node);

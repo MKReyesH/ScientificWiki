@@ -47,7 +47,7 @@ src: data/Examples/example-table.csv
 searchable: true
 per-page: 4
 col 0: header="Sector", dropdown
-col 2: header="Mass [GeV]", number
+col 2: header="Mass", number, prepend="≈ ", append=" GeV"
 col 3: header="Discovery", unsortable
 ~~~
 ```
@@ -57,7 +57,7 @@ src: data/Examples/example-table.csv
 searchable: true
 per-page: 4
 col 0: header="Sector", dropdown
-col 2: header="Mass [GeV]", number
+col 2: header="Mass", number, prepend="≈ ", append=" GeV"
 col 3: header="Discovery", unsortable
 ~~~
 
