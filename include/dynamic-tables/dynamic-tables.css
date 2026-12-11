@@ -84,7 +84,7 @@
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
-.tabulator-cell > [data-table-cell]:has(.citation) {
+.tabulator-cell > [data-table-cell] {
   white-space: normal;
 }
 
