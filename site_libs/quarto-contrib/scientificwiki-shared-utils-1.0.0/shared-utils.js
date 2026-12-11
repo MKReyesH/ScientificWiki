@@ -51,13 +51,7 @@ window.MathExpressions = (() => {
     return scope;
   }
 
-  function compileExpression(source, inputs) {
-    const names = check(source, createScope(inputs));
-    const dependencies = inputs.filter(name => names.has(name));
-    return { dependencies, evaluate: compile(dependencies, `return (${source});`) };
-  }
-
-  return { check, compile, compileExpression, createScope };
+  return { check, compile, createScope };
 })();
 
 // Renders and caches math for tables, plots, and diagrams.
