@@ -1,4 +1,49 @@
 {
+  "1204862": {
+    "main_id": "PKS J2158-3013",
+    "names": [
+      "PKS 2155-304"
+    ],
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=PKS%20J2158-3013",
+    "otype": "BLL",
+    "object_type": "BL Lac",
+    "ra_deg": 329.71693843745,
+    "dec_deg": -30.225588457719997,
+    "redshift": 0.116,
+    "distance": null,
+    "distance_unit": null,
+    "update_date": "2026-10-08"
+  },
+  "18288848": {
+    "main_id": "LHAASO J2032+4102",
+    "names": [
+      "LHAASO J2032+4102"
+    ],
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=LHAASO%20J2032%2B4102",
+    "otype": "gam",
+    "object_type": "Gamma-ray Source",
+    "ra_deg": 307.99999999999994,
+    "dec_deg": 41.03333333333333,
+    "redshift": null,
+    "distance": null,
+    "distance_unit": null,
+    "update_date": "2026-07-31"
+  },
+  "21088993": {
+    "main_id": "Z 225-7",
+    "names": [
+      "Mrk  501"
+    ],
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Z%20225-7",
+    "otype": "BLL",
+    "object_type": "BL Lac",
+    "ra_deg": 253.46756951679168,
+    "dec_deg": 39.76016913205556,
+    "redshift": 0.03412338,
+    "distance": 148,
+    "distance_unit": "Mpc",
+    "update_date": "2026-10-14"
+  },
   "795871": {
     "main_id": "M   1",
     "names": [
@@ -13,5 +58,20 @@
     "distance": 2,
     "distance_unit": "kpc",
     "update_date": "2026-10-05"
+  },
+  "8447519": {
+    "main_id": "Fermi bn140206304",
+    "names": [
+      "GRB 140206A"
+    ],
+    "url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Fermi%20bn140206304",
+    "otype": "gB",
+    "object_type": "Gamma-ray Burst",
+    "ra_deg": 145.32041666666666,
+    "dec_deg": 66.76186111111112,
+    "redshift": 2.739,
+    "distance": null,
+    "distance_unit": null,
+    "update_date": "2026-09-11"
   }
 }
