@@ -67,20 +67,18 @@ local function auto_detect_column_type(rows, col_index)
     return has_numeric and "number" or "string"
 end
 
--- Parses named dropdown choices and their alternative match values
-local function parse_dropdown_choices(body, line)
+-- Parses named filter choices and their alternative match values
+local function parse_filter_choices(body, line)
     local choices = {}
-    local function invalid()
-        error(string.format("[%s] Expected dropdown(Label: value | alternative, ...) in '%s'", TAG, line), 0)
-    end
+    local message = string.format("[%s] Expected filter(Label: value | alternative, ...) in '%s'", TAG, line)
     for choice in (body .. ","):gmatch("(.-),") do
         local label, raw_values = choice:match("^(.-):(.*)$")
         label = U.trim(label)
-        if label == "" then invalid() end
+        assert(label ~= "", message)
         local values = {}
         for raw in (raw_values .. "|"):gmatch("(.-)|") do
             local value = U.trim(raw)
-            if value == "" then invalid() end
+            assert(value ~= "", message)
             values[#values + 1] = value
         end
         choices[#choices + 1] = { label = label, values = values }
@@ -120,7 +118,7 @@ local function next_column_option(body)
     return U.trim(key), nil, rest
 end
 
--- Parses per-column directives (header, unit conversions, dropdown choices, and formatting tags)
+-- Parses per-column directives
 local function parse_column_rule(line)
     local col_idx = tonumber(line:match("^col%a*%s+(%d+)"))
     if not col_idx then return nil end
@@ -138,37 +136,38 @@ local function parse_column_rule(line)
                 error(string.format("[%s] Expected value=expression in '%s'", TAG, line), 0)
             end
             rule.value = value
+            rule.value_is_text = quoted
         elseif key == "header" then
             if value and value ~= "" then rule.header = value end
-        elseif key == "prepend" or key == "append" then
+        elseif key == "display" then
             if not quoted then
                 error(string.format("[%s] Expected quoted text for %s in '%s'", TAG, key, line), 0)
             end
             rule[key] = value
-        elseif key == "units" and value then
+        elseif key == "units" or key:match("^units%s*%(") then
+            assert(value and not assignment,
+                string.format("[%s] Expected units(Unit: factor, ...) in '%s'", TAG, line))
             local map, units = {}, {}
-            for pair in value:gmatch("[^,]+") do
-                local unit, factor = pair:match("^%s*(.-)%s*:%s*([%d%.eE%-%+]+)%s*$")
+            for pair in (value .. ","):gmatch("(.-),") do
+                local unit, factor = pair:match("^(.-):(.*)$")
+                unit = U.trim(unit)
                 factor = tonumber(factor)
-                if factor then
-                    map[unit] = factor
-                    table.insert(units, unit)
-                end
+                assert(unit ~= "" and factor and factor > 0 and factor < math.huge,
+                    string.format("[%s] Expected a unit label and a finite positive factor for '%s' in '%s'",
+                        TAG, U.trim(pair), line))
+                map[unit] = factor
+                table.insert(units, unit)
             end
-            if #units > 0 then
-                rule.units = units
-                rule.map = map
-            end
-        elseif key == "dropdown" then
-            rule.dropdown = value and parse_dropdown_choices(value, line) or true
-        elseif key:match("^dropdown%s*%(") then
-            error(string.format("[%s] Invalid dropdown configuration in '%s'", TAG, line), 0)
+            rule.units = units
+            rule.map = map
+        elseif key == "filter" or key:match("^filter%s*%(") then
+            assert(key == "filter" and not assignment,
+                string.format("[%s] Invalid filter configuration in '%s'", TAG, line))
+            rule.filter = value and parse_filter_choices(value, line) or true
         elseif key == "unsortable" or key == "sortable" then
             rule.sortable = key == "sortable"
         elseif key == "string" or key == "number" then
             rule.type = key
-        elseif key == "latexnum" then
-            rule.latexnum = true
         elseif key == "citekey" or key == "inspire" then
             local separator = DEFAULTS.citekey_separator
             if value then
@@ -189,8 +188,6 @@ local function parse_column_rule(line)
 
     if rule.citekey or rule.simbad then
         rule.type = "string"
-    elseif rule.latexnum or rule.units then
-        rule.type = "number"
     end
     return rule
 end
@@ -214,6 +211,27 @@ local function apply_table_option(opts, key, val)
     elseif key == "searchable" then opts.searchable = val ~= "false"
     elseif key == "per-page" then opts.per_page = tonumber(val:match("^[+-]?%d+"))
     elseif key == "sortable" then opts.sortable = val ~= "false"
+    end
+end
+
+-- Substitutes source fields into a quoted value before catalog lookup.
+local function text_value_reader(template, width, context)
+    local sources = {}
+    for name in template:gmatch("{(c%d+)}") do
+        local index = tonumber(name:sub(2))
+        if index >= width or name ~= "c" .. index then
+            error(context .. " refers to a missing source column " .. name, 0)
+        end
+        sources[name] = index + 1
+    end
+    return function(fields)
+        local missing = false
+        local text = template:gsub("{(c%d+)}", function(name)
+            local value = fields[sources[name]]
+            if value == "" then missing = true end
+            return value
+        end)
+        return missing and "" or text
     end
 end
 
@@ -245,7 +263,7 @@ local function render_table(opts, columns_meta)
     end
 
     -- Maps each output column to a source field or a numeric expression.
-    local headers, final_columns_meta, source_columns, inline_fields = {}, {}, {}, {}
+    local headers, final_columns_meta, value_readers, inline_fields = {}, {}, {}, {}
     local has_formula = false
     for j = 1, output_width do
         local idx = j - 1
@@ -257,44 +275,42 @@ local function render_table(opts, columns_meta)
             error(string.format("[%s] %s: col %d needs value=... beyond the source columns", TAG, opts.src, idx), 0)
         end
         local value = col_rule.value or "c" .. idx
+        local context = string.format("[%s] %s: col %d", TAG, opts.src, idx)
         local source_index = tonumber(value:match("^c(%d+)$"))
-        if source_index and value == "c" .. source_index then
+        if col_rule.value_is_text then
+            value_readers[j] = text_value_reader(value, width, context)
+            headers[j] = source_headers[j] or value
+            col_rule.type = col_rule.type or "string"
+        elseif source_index and value == "c" .. source_index then
             local source = source_index + 1
             if not source_headers[source] then
-                error(string.format("[%s] %s: col %d refers to a missing source column %s", TAG, opts.src, idx, value), 0)
+                error(context .. " refers to a missing source column " .. value, 0)
             end
             headers[j] = source_headers[source]
-            source_columns[j] = source
+            value_readers[j] = function(fields) return fields[source] end
             if not col_rule.type and DEFAULTS.auto_type then
                 col_rule.type = auto_detect_column_type(source_rows, source)
             end
         else
             if col_rule.type == "string" or col_rule.citekey or col_rule.simbad then
-                error(string.format("[%s] %s: col %d uses a numeric expression with a text column option", TAG, opts.src, idx), 0)
+                error(context .. " uses a numeric expression with a text column option", 0)
             end
             col_rule.formula = value
             col_rule.type = "number"
             headers[j] = value
             has_formula = true
         end
+        assert(not col_rule.units or col_rule.type == "number",
+            context .. " requires a numeric column for units(...)")
         col_rule.value = nil
+        col_rule.value_is_text = nil
 
         local render = col_rule.citekey and citation_inlines or col_rule.simbad and simbad_inlines
         if render then
             inline_fields[#inline_fields + 1] = {field = field, render = render, options = col_rule}
         end
 
-        col_rule.math = col_rule.latexnum or U.has_math(col_rule.header or headers[j])
-            or U.has_math((col_rule.prepend or "") .. (col_rule.append or ""))
-        local source = source_columns[j]
-        if source and not col_rule.math and not render then
-            for _, row in ipairs(source_rows) do
-                if U.has_math(row[source]) then
-                    col_rule.math = true
-                    break
-                end
-            end
-        end
+        col_rule.math = U.has_math(col_rule.header or headers[j]) or U.has_math(col_rule.display)
         has_table_math = has_table_math or col_rule.math
         final_columns_meta[j] = col_rule
     end
@@ -302,7 +318,15 @@ local function render_table(opts, columns_meta)
     local rows = pandoc.List{}
     for i, fields in ipairs(source_rows) do
         local row = {id = i - 1}
-        for column, source in pairs(source_columns) do row["col_" .. (column - 1)] = fields[source] end
+        for j, read_value in pairs(value_readers) do
+            local column = final_columns_meta[j]
+            local value = read_value(fields)
+            row[column.field] = value
+            if not column.math and not (column.citekey or column.simbad) and U.has_math(value) then
+                column.math = true
+                has_table_math = true
+            end
+        end
         rows[i] = row
     end
 
@@ -331,9 +355,7 @@ local function render_table(opts, columns_meta)
         for _, column in ipairs(inline_fields) do
             local value = row[column.field]
             local options = column.options
-            local inlines = value ~= "" and column.render(
-                (options.prepend or "") .. value .. (options.append or ""), options
-            )
+            local inlines = value ~= "" and column.render(value, options)
             if inlines then
                 local id = (row_index - 1) .. "-" .. column.field
                 local attr = pandoc.Attr("", {}, {["data-table-cell"] = id})

@@ -2,26 +2,74 @@
   if (window.__quartoDynamicTablesInit) return;
   window.__quartoDynamicTablesInit = true;
 
-  // Formats a number in the selected unit and optionally wraps it in math delimiters.
-  function formatNumber(value, factor, latex) {
-    const number = Number(value) * factor;
-    if (!Number.isFinite(number)) return value;
-
+  // Formats numeric values for display.
+  function formatNumber(number) {
     const abs = Math.abs(number);
-    if (abs > 0 && (abs < 1e-3 || abs >= 1e4)) {
-      const scientific = number.toExponential(2);
-      if (!latex) return scientific;
-      const [mantissa, exponent] = scientific.split("e");
-      return `$${mantissa} \\times 10^{${Number(exponent)}}$`;
+    return abs > 0 && (abs < 1e-3 || abs >= 1e4)
+      ? number.toExponential(2)
+      : String(Number(number.toFixed(4)));
+  }
+
+  function compileDisplay(template, column) {
+    const context = `col ${column.index}, display`;
+    const parts = [];
+    let offset = 0;
+    let scientific = false;
+    let scientificDigits;
+    let needsNumber = false;
+
+    for (const match of template.matchAll(/\{value([^{}]*)\}/g)) {
+      const options = /^(?:\.sci\.([me]))?(?:,(\d+))?$/.exec(match[1]);
+      if (!options) throw new Error(`${context}: invalid placeholder ${match[0]}`);
+      const [, component, precision] = options;
+      const digits = precision === undefined ? undefined : Number(precision);
+      if (digits > 100 || (component === "e" && digits !== undefined)) {
+        throw new Error(`${context}: invalid decimal precision in ${match[0]}`);
+      }
+      if (component === "m" && digits !== undefined) {
+        if (scientificDigits !== undefined && scientificDigits !== digits) {
+          throw new Error(`${context}: use one mantissa precision per template`);
+        }
+        scientificDigits = digits;
+      }
+      scientific ||= component !== undefined;
+      needsNumber ||= component !== undefined || digits !== undefined;
+      parts.push({ before: template.slice(offset, match.index), component, digits });
+      offset = match.index + match[0].length;
     }
-    const decimal = String(Number(number.toFixed(4)));
-    return latex ? `$${decimal}$` : decimal;
+
+    if (!parts.length) throw new Error(`${context}: expected a {value} placeholder`);
+    if ((column.citekey || column.simbad) && (parts.length !== 1 || needsNumber)) {
+      throw new Error(`${context}: citations and sources require one bare {value} placeholder`);
+    }
+    if (needsNumber && column.type !== "number") {
+      throw new Error(`${context}: numeric placeholders require a numeric column`);
+    }
+    return { parts, after: template.slice(offset), scientific, scientificDigits: scientificDigits ?? 2, needsNumber };
   }
 
   function formatCellValue(column, value, factor = column.factor) {
     if (value === null || value === undefined || value === "") return "";
-    const text = column.type === "number" ? formatNumber(value, factor, column.latexnum) : value;
-    return (column.prepend ?? "") + text + (column.append ?? "");
+    const display = column.display;
+    const number = column.type === "number" ? Number(value) * factor : NaN;
+    const numeric = Number.isFinite(number);
+    if (!display) return numeric ? formatNumber(number) : String(value);
+    if (display.needsNumber && !numeric) return String(value);
+
+    const bare = numeric && factor !== 1 ? String(number) : String(value);
+    const [mantissa, exponent] = display.scientific
+      ? number.toExponential(display.scientificDigits).split("e")
+      : [];
+    return display.parts.map(({ before, component, digits }) => {
+      if (component === "m") return before + mantissa;
+      if (component === "e") return before + Number(exponent);
+      return before + (digits === undefined ? bare : number.toFixed(digits));
+    }).join("") + display.after;
+  }
+
+  function renderCellText(value, math) {
+    if (!math || !MathRenderer.hasMath(value)) return document.createTextNode(value);
+    return MathRenderer.renderText(document.createElement("span"), value);
   }
 
   function renderTitle(value) {
@@ -52,17 +100,18 @@
 
   // Header controls composed with the column's display formatter.
   const ColumnFeatures = {
-    dropdown: (colDef, colCfg, ctx) => {
-      const rawValues = [...new Set(ctx.rows.map(row => row[colCfg.field]).filter(Boolean))];
+    filter: (colDef, colCfg, ctx) => {
+      const rawValues = [...new Set(ctx.rows.map(row => String(row[colCfg.field] ?? "")).filter(Boolean))];
       const options = [{ label: "All", value: "" }];
-      if (Array.isArray(colCfg.dropdown)) {
-        const accepted = colCfg.dropdown.map(choice => new Set(choice.values));
+      if (Array.isArray(colCfg.filter)) {
+        const accepted = colCfg.filter.map(choice => new Set(choice.values));
         const valuesByCell = new Map(rawValues.map(value => [value, value.split(",").map(item => item.trim())]));
-        options.push(...colCfg.dropdown.map(({ label }, index) => ({ label, value: String(index) })));
+        options.push(...colCfg.filter.map(({ label }, index) => ({ label, value: String(index) })));
         colDef.headerFilterFunc = (selected, value) =>
-          selected === "" || (valuesByCell.get(value)?.some(item => accepted[selected].has(item)) ?? false);
+          selected === "" || (valuesByCell.get(String(value))?.some(item => accepted[selected].has(item)) ?? false);
       } else {
         options.push(...rawValues.sort().map(value => ({ label: value, value })));
+        colDef.headerFilterFunc = (selected, value) => selected === "" || selected === String(value);
       }
       colDef.headerFilter = (cell, onRendered, success) => createSelectMenu(options, success);
     },
@@ -149,6 +198,7 @@
         const unit = config.units?.[0];
         return {
           ...config,
+          display: config.display === undefined ? undefined : compileDisplay(config.display, config),
           name: config.header ?? headers[config.index],
           unit,
           factor: unit ? config.map[unit] : 1
@@ -165,10 +215,10 @@
 
     // Collects the math strings for one column.
     columnMath(column, factor = column.factor) {
-      if (column.citekey || column.simbad) return [];
-      return this.rows
-        .map(row => formatCellValue(column, row[column.field], factor))
-        .filter(value => MathRenderer.hasMath(value));
+      const values = column.citekey || column.simbad
+        ? (column.display ? [column.display.parts[0].before, column.display.after] : [])
+        : this.rows.map(row => formatCellValue(column, row[column.field], factor));
+      return values.filter(value => MathRenderer.hasMath(value));
     }
 
     // Hides the pagination footer when all active rows fit within the current page size
@@ -200,6 +250,7 @@
       const source = this.container.nextElementSibling;
       const renderedCells = new Map();
       if (source?.classList.contains("dynamic-table-rendered-cells")) {
+        const columns = new Map(this.columnConfigs.map(column => [column.field, column]));
         for (const node of source.children) {
           for (const citation of node.querySelectorAll(".citation[data-cites]")) {
             const link = citation.querySelector('a[role="doc-biblioref"]');
@@ -209,7 +260,13 @@
               link._tippy?.setProps({appendTo: () => document.body});
             }
           }
-          renderedCells.set(node.dataset.tableCell, node);
+          const id = node.dataset.tableCell;
+          const column = columns.get(id.slice(id.indexOf("-") + 1));
+          if (column.display) {
+            node.prepend(renderCellText(column.display.parts[0].before, column.math));
+            node.append(renderCellText(column.display.after, column.math));
+          }
+          renderedCells.set(id, node);
         }
         source.remove();
       }
@@ -241,12 +298,10 @@
         colDef.formatter = cell => {
           const rendered = renderedCells.get(`${cell.getRow().getIndex()}-${colCfg.field}`);
           if (rendered) return rendered;
-          const value = formatCellValue(colCfg, cell.getValue());
-          if (!colCfg.math || !MathRenderer.hasMath(value)) return document.createTextNode(value);
-          return MathRenderer.renderText(document.createElement("span"), value);
+          return renderCellText(formatCellValue(colCfg, cell.getValue()), colCfg.math);
         };
 
-        if (colCfg.dropdown) ColumnFeatures.dropdown(colDef, colCfg, this);
+        if (colCfg.filter) ColumnFeatures.filter(colDef, colCfg, this);
         if (colCfg.units) ColumnFeatures.units(colDef, colCfg, this);
 
         return colDef;

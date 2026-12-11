@@ -38,14 +38,33 @@ Global options are specified as `key: value` pairs at the top of the block:
 
 ## Column Options
 
-Individual columns are configured with `col N:`, using a 0-based index (`col 0:` is the first column, `col 1:` is the second, and so on). Multiple properties for the same column are separated by commas:
+Use `col N:` to set options for a displayed column. Counting starts at zero, so `col 0:` is the first column. Separate options with commas.
 
-- `value=...`: Sets the value of the displayed column. `c0` is the first field in the file, `c1` is the second, and so on. By default, each displayed column uses the input field at the same index. For example, `col 1: value=c0` copies the first field into the second displayed column. To add a column, use the next unused index.
-- `header=...`: Replaces the column heading from the input file. Quote a title that contains commas. Math also works here, as in `header=$m$`.
-- `prepend="..."` and `append="..."`: Add text before or after each nonempty cell. Keep any spaces you want inside the quotes. For example, `append="°"` adds a unit to the display while the column still sorts by the number in the input file.
-- `number` / `string`: Enforces numeric or alphabetical sorting instead of auto-detection (empty cells always sort to the bottom). Numeric columns automatically format extreme magnitudes ($\vert{}x\vert{} < 10^{-3}$ or $\vert{}x\vert{} \ge 10^4$) in exponential notation.
-- `sortable` / `unsortable`: Overrides the global `sortable` setting for that column.
-- `dropdown` adds a filter menu to the column header. By default, it builds the menu from the distinct values in the column and matches each choice against the whole cell. To name your own choices, write `dropdown(Label: value, Other label: first | second)`. Separate choices with commas and alternative matches with `|`. With named choices, the filter checks each comma-separated value in a cell and includes the row if any value matches the selected choice.
+### Value
+
+By default, each column uses the field at the same position in the file. Use `value=c0` to copy the first field or `value=c1` to copy the second. To add a column, use the next unused output index.
+
+A quoted value builds text from the file. For example, `value="GRB {c0}"` turns `221009A` into `GRB 221009A`. For arithmetic, write a formula such as `value=c2/15` or `value=max(c0, c1)`. The formulas use the same syntax as [dynamic plots](/doc/Examples/example4.qmd) and require numeric source columns. A missing input or a nonfinite result leaves the cell empty.
+
+### Interpretation
+
+- `number` and `string` set how the column sorts. By default, the table detects the type from the values. Empty cells sort to the bottom.
+- `citekey` uses bare bibliography keys such as `ReyesHung:2023udr` as citation labels. Separate multiple keys with semicolons by default. Choose a different separator if it would otherwise match the table delimiter, as in `citekey(separator: "|")`. Hover over a resolved key for Quarto’s citation preview or click to jump to the page’s bibliography. If [INSPIRE fetching](/doc/Examples/example6.qmd#inspire-references) is enabled, missing keys are looked up automatically.
+- `simbad` looks up one source name or identifier per cell. If the file contains only burst numbers, `col 0: value="GRB {c0}", simbad` builds the names that SIMBAD receives. The table uses the same [source catalog and previews](/doc/Examples/example6.qmd#simbad-sources) as the text. Unmatched names stay as text.
+
+### Presentation
+
+- `header=...` changes the column heading. Quote headings that contain commas. You can use math, as in `header=$m$`.
+- `display="..."` controls what the cell shows. Use `{value}` to insert the value, as in `display="≈ {value}°"`, or `{value,2}` to show a number with two decimal places. Sorting, filtering, and catalog lookup use the cell value itself.
+- To show a number in scientific notation with LaTeX, write `display="${value.sci.m,2} \times 10^{{value.sci.e}}$"`. The mantissa `{value.sci.m}` uses two decimal places unless you specify a precision. The exponent `{value.sci.e}` follows the same rounding, so a value such as 9.999 displays as $1.00 \times 10^1$ at two decimal places. With the default display, nonzero numbers with magnitude below $10^{-3}$ or at least $10^4$ use exponential notation.
+- `units(deg: 1, arcmin: 60)` lets readers change the displayed unit of a numeric column. Each factor must be finite and greater than zero. The first choice is selected initially, and sorting and filtering use the values before this scaling. For a fixed conversion, use `value=` and put the unit in the heading.
+
+### Interaction
+
+- `sortable` and `unsortable` override the table’s sorting setting for one column.
+- `filter` adds a menu with one choice per distinct cell value. To give choices your own labels or match several values with one choice, write `filter(Label: value, Other label: first | second)`. The second choice matches any cell containing `first` or `second` as a comma-separated value.
+
+The first example adds a degree sign to the right ascension column while keeping numeric sorting.
 
 ```markdown
 ~~~ {.dynamic-table}
@@ -53,8 +72,8 @@ src: data/Examples/example-table.csv
 delimiter: ", "
 searchable: true
 per-page: 4
-col 0: dropdown
-col 2: header="Right ascension", number, prepend="≈ ", append="°"
+col 0: filter
+col 2: header="Right ascension", number, display="≈ {value}°"
 col 3: unsortable
 ~~~
 ```
@@ -64,23 +83,12 @@ src: data/Examples/example-table.csv
 delimiter: ", "
 searchable: true
 per-page: 4
-col 0: dropdown
-col 2: header="Right ascension", number, prepend="≈ ", append="°"
+col 0: filter
+col 2: header="Right ascension", number, display="≈ {value}°"
 col 3: unsortable
 ~~~
 
-## Units, Citations, and Source Previews
-
-Use these column options for units, scientific notation, and catalog links:
-
-- `units(Unit1: factor1, Unit2: factor2, ...)`: Implies `number` and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.
-- `latexnum`: Treats the column as numeric and displays its values as inline math using the same magnitude thresholds as `number`. For example, `1.057e-4` displays as $1.06 \times 10^{-4}$. The formatting updates when the user switches units.
-- `citekey` takes bare bibliography keys such as `ReyesHung:2023udr`. Separate multiple keys in a cell with semicolons by default. To use a different separator, set it on the column, for example `citekey(separator: ",")`. The table uses the keys as link labels. For a resolved key, hover to see Quarto’s citation preview or click to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as [@ReyesHung:2023udr]. If [INSPIRE fetching](/doc/Examples/example6.qmd#inspire-references) is enabled, missing INSPIRE keys are looked up automatically.
-- `simbad` takes one astronomical object name or catalog identifier per cell, such as `Crab Nebula` or `GRB 221009A`. If the file contains only burst numbers, such as `221009A`, write `col 1: simbad, prepend="GRB "` to look them up as names such as `GRB 221009A`. The column uses the same source catalog and previews as [source names in the text](/doc/Examples/example6.qmd#simbad-sources). Unmatched names stay as text.
-
-A formula such as `value=c2/15` computes a number from the source columns. Use the same math syntax as in [dynamic plots](/doc/Examples/example4.qmd), including `*`, `/`, `**`, and functions such as `sqrt(c0)` or `max(c0, c1)`. The referenced columns must contain numbers wherever a value is present. A missing input or a result such as division by zero leaves the cell empty. Sorting and filtering use the computed value before display formatting.
-
-In the last column below, dividing right ascension in degrees by 15 gives right ascension in hours.
+The next example links sources and references. The `Other gamma-ray sources` choice matches both the supernova remnant and the Galactic gamma-ray source. You can switch the original right ascension column between degrees and arcminutes. The last column shows right ascension in hours by dividing the original value by 15.
 
 ```markdown
 ~~~ {.dynamic-table}
@@ -88,11 +96,11 @@ src: data/Examples/example-table.csv
 delimiter: ", "
 searchable: true
 per-page: 4
-col 0: dropdown
+col 0: filter(Bursts: Gamma-ray burst, Blazars: Blazar, Other gamma-ray sources: Supernova remnant | Galactic gamma-ray source)
 col 1: simbad
-col 2: header=$\alpha$, latexnum, units(deg: 1, arcmin: 60)
+col 2: header=$\alpha$, units(deg: 1, arcmin: 60), display="${value}$"
 col 3: citekey, unsortable
-col 4: value=c2/15, header="$\alpha$ [h]", latexnum
+col 4: value=c2/15, header="$\alpha$ [h]", display="${value,4}$"
 ~~~
 ```
 
@@ -101,9 +109,9 @@ src: data/Examples/example-table.csv
 delimiter: ", "
 searchable: true
 per-page: 4
-col 0: dropdown
+col 0: filter(Bursts: Gamma-ray burst, Blazars: Blazar, Other gamma-ray sources: Supernova remnant | Galactic gamma-ray source)
 col 1: simbad
-col 2: header=$\alpha$, latexnum, units(deg: 1, arcmin: 60)
+col 2: header=$\alpha$, units(deg: 1, arcmin: 60), display="${value}$"
 col 3: citekey, unsortable
-col 4: value=c2/15, header="$\alpha$ [h]", latexnum
+col 4: value=c2/15, header="$\alpha$ [h]", display="${value,4}$"
 ~~~
