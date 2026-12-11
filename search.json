@@ -50,17 +50,6 @@
     ]
   },
   {
-    "objectID": "doc/Examples/example6.html",
-    "href": "doc/Examples/example6.html",
-    "title": "How to look up references and sources",
-    "section": "",
-    "text": "A page can look up papers from INSPIRE-HEP and astronomical objects from SIMBAD when Quarto renders it. On GitHub Pages, the deployment saves the downloaded records for later builds. To use either service in a table, see dynamic tables.\n\nINSPIRE References\nSet inspire-fetching: true in _quarto.yml to look up missing references in INSPIRE-HEP. Without that setting, or with inspire-fetching: false, citations use the page bibliography alone.\nWrite a citation using its INSPIRE key, such as [@Gotz:2014vza]. The filter checks the page bibliography first and looks up the paper if the key is missing. The citation appears in the page’s reference list, as in [1].\n\n\nSIMBAD Sources\nUse source-catalog: data/sources.json in _quarto.yml to read source details from a file in the project. Give each object an ID and list the names it goes by. For example, an entry for the Crab Nebula could look like this.\n{\n  \"795871\": {\n    \"main_id\": \"M   1\",\n    \"names\": [\"Crab Nebula\"],\n    \"url\": \"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201\",\n    \"object_type\": \"Supernova remnant\",\n    \"ra_deg\": 83.6324,\n    \"dec_deg\": 22.0174,\n    \"distance\": 2,\n    \"distance_unit\": \"kpc\"\n  }\n}\nSet simbad-fetching: true to look up names that are missing from the file. With the switch omitted or set to false, the file still works and names missing from it appear as ordinary text.\nIn the text, put the source name in brackets followed by {.simbad}.\nThe [Crab Nebula]{.simbad} is a supernova remnant.\nThe Crab Nebula is a supernova remnant. Hover over the name or click it to see the source details and a link to SIMBAD. A name that SIMBAD cannot match stays as ordinary text.\n\n\n\n\n\n\nReferences\n\n[1] Gotz D, Laurent P, Antier S, Covino S, D’Avanzo P, D’Elia V and Melandri A 2014 GRB 140206A: the most distant polarized Gamma-Ray Burst Mon. Not. Roy. Astron. Soc. 444 2776–82",
-    "crumbs": [
-      "Examples",
-      "How to look up references and sources"
-    ]
-  },
-  {
     "objectID": "doc/Examples/example3.html",
     "href": "doc/Examples/example3.html",
     "title": "How to make dynamic tables",
@@ -87,21 +76,21 @@
     "href": "doc/Examples/example3.html#column-options",
     "title": "How to make dynamic tables",
     "section": "Column Options",
-    "text": "Column Options\nWrite column options on a col N: line. The first column is col 0:. Separate options on the same line with commas.\n\nValues\n\nvalue=... sets the value used for display, sorting, and filtering. Use {input} for the value read from the file.\nWrite an unquoted formula for a numeric transformation, as in value=1/{input}. Formulas use the same math functions as dynamic plots. A blank input or a nonfinite result leaves the entry empty.\nUse a quoted template for text or inline Markdown. For example, value=\"[@{input}]\" makes a citation from a bibliography key, and value=\"[{input}]{.simbad}\" looks up a source by name. Both use the same citation and source previews as the text.\nUse value(sep: \";\") for fields that contain several entries. Add a formula or template after = to apply it to each entry, as in value(sep: \";\")=\"[GRB {input}]{.simbad}\" for a list of burst numbers.\nnumber and string choose numeric or alphabetical sorting. The table normally detects the type from the values.\n\n\n\nPresentation\n\ntitle=... sets the column heading. Quote headings that contain commas. Math also works, as in title=$m$.\ndisplay=\"...\" formats each value shown in the cell. Use {value} to insert it into the template, as in display=\"≈ {value}°\". Use {value,2} to show a number with two decimal places. In a list cell, the template applies to each entry. Sorting and filtering still use the stored values.\nFor LaTeX scientific notation, write display=\"${value.sci.m,2} \\times 10^{{value.sci.e}}$\". The exponent follows the rounded mantissa, which defaults to two decimal places. With no display template, the table uses exponential notation for nonzero magnitudes below \\(10^{-3}\\) or at least \\(10^4\\).\nunits(deg: 1, arcsec: 3600) adds a unit selector to a numeric column. Each choice gives a label and a positive, finite multiplier. The first choice is selected on page load. The table scales the number before applying display=.\n\n\n\nInteraction\n\nsortable and unsortable override the table’s sorting setting for one column.\nfilter builds a menu from the distinct values in the column. To supply your own choices, write filter(Label: value, Other label: first | second). The second choice matches either first or second. In a list cell, a match on any entry keeps the row visible.",
+    "text": "Column Options\nWrite column options on a col N: line. The first column is col 0:. Separate options on the same line with commas.\n\nValues\n\nvalue=... sets the value used for display, sorting, and filtering. Use {input} for the value read from the file.\nWrite an unquoted formula for a numeric transformation, as in value=1/{input}. Formulas use the same math functions as dynamic plots. A blank input or a nonfinite result leaves the entry empty.\nUse a quoted template for text or inline Markdown. For example, value=\"[@{input}]\" makes a citation from a bibliography key, and value=\"[{input}]{.simbad}\" looks up a source by name. Both use the same citation and source previews as the text.\nUse value(sep: \";\") for fields that contain several entries. Add a formula or template after = to apply it to each entry, as in value(sep: \";\")=\"[GRB {input}]{.simbad}\" for a list of burst numbers.\nnumber and string choose numeric or alphabetical sorting. The table normally detects the type from the values.\n\n\n\nPresentation\n\ntitle=... sets the column heading. Quote headings that contain commas. Math also works, as in title=$m$.\ndisplay=\"...\" formats each value shown in the cell. Use {value} to insert it into the template, as in display=\"≈ {value}°\". Use {value,2} to show a number with two decimal places. In a list cell, the template applies to each entry. Sorting and filtering still use the stored values.\nFor LaTeX scientific notation, write display=\"${value.sci.m,2} \\times 10^{{value.sci.e}}$\". The exponent follows the rounded mantissa, which defaults to two decimal places. With no display template, the table uses exponential notation for nonzero magnitudes below \\(10^{-3}\\) or at least \\(10^4\\).\nunits(deg: 1, arcsec: 3600) adds a unit selector to a numeric column. Each choice gives a label and a positive, finite multiplier. The first choice is selected on page load. The table scales the number before applying display=.\n\nSwitch between degrees and arcseconds in the right ascension column below. Both units use the same scientific format. In the source column, the display template puts parentheses around each link, including when a cell contains two names.\n~~~ {.dynamic-table}\nsrc: data/Examples/example-table.csv\ndelimiter: \", \"\nper-page: 4\ncol 1: value(sep: \";\")=\"[{input}]{.simbad}\", display=\"({value})\"\ncol 2: title=$\\alpha$, units(deg: 1, arcsec: 3600), display=\"${value.sci.m,2} \\times 10^{{value.sci.e}}$\"\ncol 3: value=\"[@{input}]\"\n~~~\n\n\n\nCrab NebulaM   1\n\n\nGRB 140206A\n\n\nLHAASO J2032+4102\n\n\nMrk  501\n\n\nPKS 2155-304\n\n\n[1]\n\n\n[2]\n\n\n[3]\n\n\n[4]\n\n\n[5]\n\n\n\n\nInteraction\n\nsortable and unsortable override the table’s sorting setting for one column.\nfilter builds a menu from the distinct values in the column. To supply your own choices, write filter(Label: value, Other label: first | second). The second choice matches either first or second. In a list cell, a match on any entry keeps the row visible.\n\nUse a named filter when several values belong under one choice. Here, Other gamma-ray sources includes the supernova remnant and the Galactic gamma-ray source. To make right ascension the only sortable column, set sortable: false for the table and add sortable to that column.\n~~~ {.dynamic-table}\nsrc: data/Examples/example-table.csv\ndelimiter: \", \"\nsortable: false\nper-page: 4\ncol 0: filter(Bursts: Gamma-ray burst, Blazars: Blazar, Other gamma-ray sources: Supernova remnant | Galactic gamma-ray source)\ncol 2: value={input}/15, title=\"Right ascension [h]\", display=\"${value,4}$\", sortable\n~~~\n\n\n\n\n\\(\\)",
     "crumbs": [
       "Examples",
       "How to make dynamic tables"
     ]
   },
   {
-    "objectID": "doc/Examples/example3.html#examples",
-    "href": "doc/Examples/example3.html#examples",
-    "title": "How to make dynamic tables",
-    "section": "Examples",
-    "text": "Examples\nThe first table converts right ascension to hours and enables sorting on that column.\n~~~ {.dynamic-table}\nsrc: data/Examples/example-table.csv\ndelimiter: \", \"\nsortable: false\nper-page: 4\ncol 0: filter\ncol 2: value={input}/15, title=\"Right ascension [h]\", display=\"${value,4}$\", sortable\n~~~\n\nThe next table adds source previews and citations. Select arcseconds to see the unit conversion and scientific notation together, or use the object class filter to group related sources.\n~~~ {.dynamic-table}\nsrc: data/Examples/example-table.csv\ndelimiter: \", \"\nper-page: 4\ncol 0: filter(Bursts: Gamma-ray burst, Blazars: Blazar, Other gamma-ray sources: Supernova remnant | Galactic gamma-ray source)\ncol 1: value(sep: \";\")=\"[{input}]{.simbad}\", display=\"({value})\"\ncol 2: title=$\\alpha$, units(deg: 1, arcsec: 3600), display=\"${value.sci.m,2} \\times 10^{{value.sci.e}}$\"\ncol 3: value=\"[@{input}]\", unsortable\n~~~\n\n\n\nCrab NebulaM   1\n\n\nGRB 140206A\n\n\nLHAASO J2032+4102\n\n\nMrk  501\n\n\nPKS 2155-304\n\n\n[1]\n\n\n[2]\n\n\n[3]\n\n\n[4]\n\n\n[5]\n\n\n\n\n\n\\(\\)",
+    "objectID": "doc/Examples/example6.html",
+    "href": "doc/Examples/example6.html",
+    "title": "How to look up references and sources",
+    "section": "",
+    "text": "A page can look up papers from INSPIRE-HEP and astronomical objects from SIMBAD when Quarto renders it. On GitHub Pages, the deployment saves the downloaded records for later builds. To use either service in a table, see dynamic tables.\n\nINSPIRE References\nSet inspire-fetching: true in _quarto.yml to look up missing references in INSPIRE-HEP. Without that setting, or with inspire-fetching: false, citations use the page bibliography alone.\nWrite a citation using its INSPIRE key, such as [@Gotz:2014vza]. The filter checks the page bibliography first and looks up the paper if the key is missing. The citation appears in the page’s reference list, as in [1].\n\n\nSIMBAD Sources\nUse source-catalog: data/sources.json in _quarto.yml to read source details from a file in the project. Give each object an ID and list the names it goes by. For example, an entry for the Crab Nebula could look like this.\n{\n  \"795871\": {\n    \"main_id\": \"M   1\",\n    \"names\": [\"Crab Nebula\"],\n    \"url\": \"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201\",\n    \"object_type\": \"Supernova remnant\",\n    \"ra_deg\": 83.6324,\n    \"dec_deg\": 22.0174,\n    \"distance\": 2,\n    \"distance_unit\": \"kpc\"\n  }\n}\nSet simbad-fetching: true to look up names that are missing from the file. With the switch omitted or set to false, the file still works and names missing from it appear as ordinary text.\nIn the text, put the source name in brackets followed by {.simbad}.\nThe [Crab Nebula]{.simbad} is a supernova remnant.\nThe Crab Nebula is a supernova remnant. Hover over the name or click it to see the source details and a link to SIMBAD. A name that SIMBAD cannot match stays as ordinary text.\n\n\n\n\n\n\nReferences\n\n[1] Gotz D, Laurent P, Antier S, Covino S, D’Avanzo P, D’Elia V and Melandri A 2014 GRB 140206A: the most distant polarized Gamma-Ray Burst Mon. Not. Roy. Astron. Soc. 444 2776–82",
     "crumbs": [
       "Examples",
-      "How to make dynamic tables"
+      "How to look up references and sources"
     ]
   },
   {
@@ -158,36 +147,47 @@
     ]
   },
   {
-    "objectID": "doc/Examples/example2.html",
-    "href": "doc/Examples/example2.html",
-    "title": "How to use LaTeX syntax",
+    "objectID": "doc/Examples/example5.html",
+    "href": "doc/Examples/example5.html",
+    "title": "How to make dynamic diagrams",
     "section": "",
-    "text": "Scientific articles and notes are often written in LaTeX. In this template, text from a LaTeX document can be used alongside Markdown in the same .qmd file. Start with the YAML header described in the previous guide, then paste the contents of the LaTeX document body below it.\nPandoc reads the LaTeX it recognizes, and Quarto renders it together with the Markdown on the page. The examples below show some common uses, including how LaTeX labels become Quarto cross-references.",
+    "text": "Mermaid diagrams, as shown in the Quarto Markdown Guide, work well for showing the steps of a procedure or outlining a few related ideas. For diagrams that readers need to zoom into or explore one connection at a time, this template provides the dynamic-diagrams filter. It can also draw a map of the articles in a folder from the links between them.",
     "crumbs": [
       "Examples",
-      "How to use LaTeX syntax"
+      "How to make dynamic diagrams"
     ]
   },
   {
-    "objectID": "doc/Examples/example2.html#this-is-a-subsection",
-    "href": "doc/Examples/example2.html#this-is-a-subsection",
-    "title": "How to use LaTeX syntax",
-    "section": "This is a subsection",
-    "text": "This is a subsection\n\nThis is a sub-subsection\nA heading can be linked by its identifier. For example, [this section](#sections-and-subsections) links to this section. To give a heading a specific identifier, place a \\label{...} after it. The heading below can be linked with [Figures and Tables](#sec-labeled-content), which takes you to Figures and Tables.\n\\section{Figures and Tables}\n\\label{labeled-content}",
+    "objectID": "doc/Examples/example5.html#diagram-options",
+    "href": "doc/Examples/example5.html#diagram-options",
+    "title": "How to make dynamic diagrams",
+    "section": "Diagram Options",
+    "text": "Diagram Options\nWrite options as key: value lines inside the block.\n\ndirection applies to flow. Use vertical for top to bottom (the default) or horizontal for left to right.\nhighlight controls which arrows light up when you hover over a node. Use incoming for arrows pointing to it, outgoing for arrows leaving it, or all for both (the default).\nsize controls how arrows affect node size. The default is uniform for diagrams you write and incoming for folder maps.\n\nsize: uniform uses the standard dimensions for each shape.\nsize: incoming counts arrows pointing to a node.\nsize: outgoing counts arrows leaving a node.\nsize: total adds the incoming and outgoing counts.\nsize: net subtracts the outgoing count from the incoming count. A node with three incoming and one outgoing arrow gets a score of 2. A node with equal counts gets a score of 0.\n\nRepeated links between the same two nodes in the same direction count once.\nwidth and height set the diagram frame in whole pixels (at least 200). By default, the frame uses the available width and is 400 pixels high. When you set a width, the frame is centered and shrinks to fit on narrower screens.\n\nGive a diagram an ID, as in ~~~ {#procedure .dynamic-diagram}, to link to it from elsewhere on the page.",
     "crumbs": [
       "Examples",
-      "How to use LaTeX syntax"
+      "How to make dynamic diagrams"
     ]
   },
   {
-    "objectID": "doc/Examples/example2.html#footnotes",
-    "href": "doc/Examples/example2.html#footnotes",
-    "title": "How to use LaTeX syntax",
-    "section": "Footnotes",
-    "text": "Footnotes\n\n\nThis footnote was written in LaTeX.↩︎",
+    "objectID": "doc/Examples/example5.html#node-options",
+    "href": "doc/Examples/example5.html#node-options",
+    "title": "How to make dynamic diagrams",
+    "section": "Node Options",
+    "text": "Node Options\nWhen writing nodes yourself, put attributes in braces after a node name, on either end of an arrow or on a line of its own. Separate multiple attributes with spaces, as in {shape=\"ellipse\" color=\"#7aa6da\"}. For example, Measurements {shape=\"rectangle\"} adds a node with no arrows. The same name refers to the same node throughout the block. When you set an attribute more than once, its last value is used and the other attributes keep their values.\n\nshape accepts circle, rectangle, square, ellipse, or diamond. Rectangles and squares have rounded corners by default. Nodes you write use rectangle by default, and folder maps use circle.\ncorner-radius controls how rounded rectangles and squares are. Use a number from 0 to 5. Each unit adds 10% of the shorter side to the radius, so 0 gives sharp corners and 5 gives maximum rounding. The default is 1. For example, {shape=\"square\" corner-radius=2.5} gives a radius of one quarter of the side.\ncolor sets the fill. Automatic fills blend the site’s link color or the map’s depth color with the page background. An explicit fill, such as color=\"#7aa6da\", stays the same when the page theme changes. Use a three- or six-digit hex color in quotes.\nborder-color overrides the border shade derived from the fill. Use the same hex format as for color. The text also takes its color from the fill.\nborder-width sets the outline width in pixels (default 1.5). Use border-width=\"0\" to hide the outline.\nurl opens a link when the reader clicks the node. Use a page-relative URL, a fragment such as url=\"#procedure\", or a full web address.",
     "crumbs": [
       "Examples",
-      "How to use LaTeX syntax"
+      "How to make dynamic diagrams"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example5.html#mapping-a-folder",
+    "href": "doc/Examples/example5.html#mapping-a-folder",
+    "title": "How to make dynamic diagrams",
+    "section": "Mapping a Folder",
+    "text": "Mapping a Folder\nWith layout: network, set source to a folder path relative to the Quarto project. For example, source: doc maps the .qmd articles under doc/. The map draws arrows from the links between articles in that folder. Each node shows the article’s title from its YAML header, or the file name without .qmd when the article has no title. Click a node to open its article.\nFor a crowded network, increase spacing above its default of 1. For example, spacing: 1.4 increases the collision spacing and the gap the layout aims for between linked nodes by 40%. The final gaps depend on how the forces balance. When the map opens, the layout compares its proportions with the canvas and spreads the nodes horizontally or vertically to make better use of the available space.\nNodes are colored by folder depth. Depth 1 contains the articles directly inside the selected folder, and depth 2 contains the articles one subfolder down.\nWhen nodes are sized by their links, each depth gets its own size range. Shallower nodes get the larger sizes. Within a depth, higher link counts make a node larger, with the first few links having the most effect. With size: net, a node with equal incoming and outgoing counts gets the middle of its depth’s area range. More incoming than outgoing links make it larger, and more outgoing than incoming links make it smaller. Use size: uniform to give nodes of the same shape the same size at every depth.\n\nStyling with Selection Rules\nUse selection rules to style groups of nodes. Start with depth N: followed by attributes in braces to set the base styling for all nodes at that depth. To mark an exception or highlight a group of articles, give those articles a style name with diagram in their YAML headers. Here is the full header of this page.\n---\ntitle: 'How to make dynamic diagrams'\ndiagram: mytag\n---\nAdd style NAME: to the map block, using the same name as in the article header and putting the attributes in braces. Both kinds of rule accept shape, corner-radius, color, border-color, and border-width. Names can contain letters, digits, underscores, and hyphens. Start the name with a letter, digit, or underscore.\nThe map applies the depth rule first, then replaces any properties set by the named style. If a map has no rule for the article’s style name, the node keeps its depth styling.\nAdd show-legend: true to show legend entries for rules that are used in a folder map and have a label=\"…\" attribute. For example, you can label the named styles and leave the depth rules unlabeled to show only those styles in the legend. Hover over a legend entry or focus it with the keyboard to highlight its nodes. By default, the map hides the legend.\nThe map below sizes nodes by incoming links and uses green circles for the articles directly inside doc/Examples. The mytag style changes this page’s node to amber while keeping its circle shape.\n~~~ {.dynamic-diagram}\nlayout: network\nsource: doc/Examples\nsize: incoming\nhighlight: incoming\nshow-legend: true\ndepth 1: {shape=\"circle\" color=\"#6eea9a\" label=\"Depth 1\"}\nstyle mytag: {color=\"#ffb73b\" border-width=4 label=\"mytag\"}\n~~~\n\n\n\n\n\n\n\\(\\)",
+    "crumbs": [
+      "Examples",
+      "How to make dynamic diagrams"
     ]
   },
   {
@@ -257,47 +257,36 @@
     ]
   },
   {
-    "objectID": "doc/Examples/example5.html",
-    "href": "doc/Examples/example5.html",
-    "title": "How to make dynamic diagrams",
+    "objectID": "doc/Examples/example2.html",
+    "href": "doc/Examples/example2.html",
+    "title": "How to use LaTeX syntax",
     "section": "",
-    "text": "Mermaid diagrams, as shown in the Quarto Markdown Guide, work well for showing the steps of a procedure or outlining a few related ideas. For diagrams that readers need to zoom into or explore one connection at a time, this template provides the dynamic-diagrams filter. It can also draw a map of the articles in a folder from the links between them.",
+    "text": "Scientific articles and notes are often written in LaTeX. In this template, text from a LaTeX document can be used alongside Markdown in the same .qmd file. Start with the YAML header described in the previous guide, then paste the contents of the LaTeX document body below it.\nPandoc reads the LaTeX it recognizes, and Quarto renders it together with the Markdown on the page. The examples below show some common uses, including how LaTeX labels become Quarto cross-references.",
     "crumbs": [
       "Examples",
-      "How to make dynamic diagrams"
+      "How to use LaTeX syntax"
     ]
   },
   {
-    "objectID": "doc/Examples/example5.html#diagram-options",
-    "href": "doc/Examples/example5.html#diagram-options",
-    "title": "How to make dynamic diagrams",
-    "section": "Diagram Options",
-    "text": "Diagram Options\nWrite options as key: value lines inside the block.\n\ndirection applies to flow. Use vertical for top to bottom (the default) or horizontal for left to right.\nhighlight controls which arrows light up when you hover over a node. Use incoming for arrows pointing to it, outgoing for arrows leaving it, or all for both (the default).\nsize controls how arrows affect node size. The default is uniform for diagrams you write and incoming for folder maps.\n\nsize: uniform uses the standard dimensions for each shape.\nsize: incoming counts arrows pointing to a node.\nsize: outgoing counts arrows leaving a node.\nsize: total adds the incoming and outgoing counts.\nsize: net subtracts the outgoing count from the incoming count. A node with three incoming and one outgoing arrow gets a score of 2. A node with equal counts gets a score of 0.\n\nRepeated links between the same two nodes in the same direction count once.\nwidth and height set the diagram frame in whole pixels (at least 200). By default, the frame uses the available width and is 400 pixels high. When you set a width, the frame is centered and shrinks to fit on narrower screens.\n\nGive a diagram an ID, as in ~~~ {#procedure .dynamic-diagram}, to link to it from elsewhere on the page.",
+    "objectID": "doc/Examples/example2.html#this-is-a-subsection",
+    "href": "doc/Examples/example2.html#this-is-a-subsection",
+    "title": "How to use LaTeX syntax",
+    "section": "This is a subsection",
+    "text": "This is a subsection\n\nThis is a sub-subsection\nA heading can be linked by its identifier. For example, [this section](#sections-and-subsections) links to this section. To give a heading a specific identifier, place a \\label{...} after it. The heading below can be linked with [Figures and Tables](#sec-labeled-content), which takes you to Figures and Tables.\n\\section{Figures and Tables}\n\\label{labeled-content}",
     "crumbs": [
       "Examples",
-      "How to make dynamic diagrams"
+      "How to use LaTeX syntax"
     ]
   },
   {
-    "objectID": "doc/Examples/example5.html#node-options",
-    "href": "doc/Examples/example5.html#node-options",
-    "title": "How to make dynamic diagrams",
-    "section": "Node Options",
-    "text": "Node Options\nWhen writing nodes yourself, put attributes in braces after a node name, on either end of an arrow or on a line of its own. Separate multiple attributes with spaces, as in {shape=\"ellipse\" color=\"#7aa6da\"}. For example, Measurements {shape=\"rectangle\"} adds a node with no arrows. The same name refers to the same node throughout the block. When you set an attribute more than once, its last value is used and the other attributes keep their values.\n\nshape accepts circle, rectangle, square, ellipse, or diamond. Rectangles and squares have rounded corners by default. Nodes you write use rectangle by default, and folder maps use circle.\ncorner-radius controls how rounded rectangles and squares are. Use a number from 0 to 5. Each unit adds 10% of the shorter side to the radius, so 0 gives sharp corners and 5 gives maximum rounding. The default is 1. For example, {shape=\"square\" corner-radius=2.5} gives a radius of one quarter of the side.\ncolor sets the fill. Automatic fills blend the site’s link color or the map’s depth color with the page background. An explicit fill, such as color=\"#7aa6da\", stays the same when the page theme changes. Use a three- or six-digit hex color in quotes.\nborder-color overrides the border shade derived from the fill. Use the same hex format as for color. The text also takes its color from the fill.\nborder-width sets the outline width in pixels (default 1.5). Use border-width=\"0\" to hide the outline.\nurl opens a link when the reader clicks the node. Use a page-relative URL, a fragment such as url=\"#procedure\", or a full web address.",
+    "objectID": "doc/Examples/example2.html#footnotes",
+    "href": "doc/Examples/example2.html#footnotes",
+    "title": "How to use LaTeX syntax",
+    "section": "Footnotes",
+    "text": "Footnotes\n\n\nThis footnote was written in LaTeX.↩︎",
     "crumbs": [
       "Examples",
-      "How to make dynamic diagrams"
-    ]
-  },
-  {
-    "objectID": "doc/Examples/example5.html#mapping-a-folder",
-    "href": "doc/Examples/example5.html#mapping-a-folder",
-    "title": "How to make dynamic diagrams",
-    "section": "Mapping a Folder",
-    "text": "Mapping a Folder\nWith layout: network, set source to a folder path relative to the Quarto project. For example, source: doc maps the .qmd articles under doc/. The map draws arrows from the links between articles in that folder. Each node shows the article’s title from its YAML header, or the file name without .qmd when the article has no title. Click a node to open its article.\nFor a crowded network, increase spacing above its default of 1. For example, spacing: 1.4 increases the collision spacing and the gap the layout aims for between linked nodes by 40%. The final gaps depend on how the forces balance. When the map opens, the layout compares its proportions with the canvas and spreads the nodes horizontally or vertically to make better use of the available space.\nNodes are colored by folder depth. Depth 1 contains the articles directly inside the selected folder, and depth 2 contains the articles one subfolder down.\nWhen nodes are sized by their links, each depth gets its own size range. Shallower nodes get the larger sizes. Within a depth, higher link counts make a node larger, with the first few links having the most effect. With size: net, a node with equal incoming and outgoing counts gets the middle of its depth’s area range. More incoming than outgoing links make it larger, and more outgoing than incoming links make it smaller. Use size: uniform to give nodes of the same shape the same size at every depth.\n\nStyling with Selection Rules\nUse selection rules to style groups of nodes. Start with depth N: followed by attributes in braces to set the base styling for all nodes at that depth. To mark an exception or highlight a group of articles, give those articles a style name with diagram in their YAML headers. Here is the full header of this page.\n---\ntitle: 'How to make dynamic diagrams'\ndiagram: mytag\n---\nAdd style NAME: to the map block, using the same name as in the article header and putting the attributes in braces. Both kinds of rule accept shape, corner-radius, color, border-color, and border-width. Names can contain letters, digits, underscores, and hyphens. Start the name with a letter, digit, or underscore.\nThe map applies the depth rule first, then replaces any properties set by the named style. If a map has no rule for the article’s style name, the node keeps its depth styling.\nAdd show-legend: true to show legend entries for rules that are used in a folder map and have a label=\"…\" attribute. For example, you can label the named styles and leave the depth rules unlabeled to show only those styles in the legend. Hover over a legend entry or focus it with the keyboard to highlight its nodes. By default, the map hides the legend.\nThe map below sizes nodes by incoming links and uses green circles for the articles directly inside doc/Examples. The mytag style changes this page’s node to amber while keeping its circle shape.\n~~~ {.dynamic-diagram}\nlayout: network\nsource: doc/Examples\nsize: incoming\nhighlight: incoming\nshow-legend: true\ndepth 1: {shape=\"circle\" color=\"#6eea9a\" label=\"Depth 1\"}\nstyle mytag: {color=\"#ffb73b\" border-width=4 label=\"mytag\"}\n~~~\n\n\n\n\n\n\n\\(\\)",
-    "crumbs": [
-      "Examples",
-      "How to make dynamic diagrams"
+      "How to use LaTeX syntax"
     ]
   }
 ]
