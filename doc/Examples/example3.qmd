@@ -59,14 +59,34 @@ Write column options on a `col N:` line. The first column is `col 0:`. Separate 
 
 - `units(deg: 1, arcsec: 3600)` adds a unit selector to a numeric column. Each choice gives a label and a positive, finite multiplier. The first choice is selected on page load. The table scales the number before applying `display=`.
 
+Switch between degrees and arcseconds in the right ascension column below. Both units use the same scientific format. In the source column, the display template puts parentheses around each link, including when a cell contains two names.
+
+```markdown
+~~~ {.dynamic-table}
+src: data/Examples/example-table.csv
+delimiter: ", "
+per-page: 4
+col 1: value(sep: ";")="[{input}]{.simbad}", display="({value})"
+col 2: title=$\alpha$, units(deg: 1, arcsec: 3600), display="${value.sci.m,2} \times 10^{{value.sci.e}}$"
+col 3: value="[@{input}]"
+~~~
+```
+
+~~~ {.dynamic-table}
+src: data/Examples/example-table.csv
+delimiter: ", "
+per-page: 4
+col 1: value(sep: ";")="[{input}]{.simbad}", display="({value})"
+col 2: title=$\alpha$, units(deg: 1, arcsec: 3600), display="${value.sci.m,2} \times 10^{{value.sci.e}}$"
+col 3: value="[@{input}]"
+~~~
+
 ### Interaction
 
 - `sortable` and `unsortable` override the table's sorting setting for one column.
 - `filter` builds a menu from the distinct values in the column. To supply your own choices, write `filter(Label: value, Other label: first | second)`. The second choice matches either `first` or `second`. In a list cell, a match on any entry keeps the row visible.
 
-## Examples
-
-The first table converts right ascension to hours and enables sorting on that column.
+Use a named filter when several values belong under one choice. Here, `Other gamma-ray sources` includes the supernova remnant and the Galactic gamma-ray source. To make right ascension the only sortable column, set `sortable: false` for the table and add `sortable` to that column.
 
 ```markdown
 ~~~ {.dynamic-table}
@@ -74,7 +94,7 @@ src: data/Examples/example-table.csv
 delimiter: ", "
 sortable: false
 per-page: 4
-col 0: filter
+col 0: filter(Bursts: Gamma-ray burst, Blazars: Blazar, Other gamma-ray sources: Supernova remnant | Galactic gamma-ray source)
 col 2: value={input}/15, title="Right ascension [h]", display="${value,4}$", sortable
 ~~~
 ```
@@ -84,30 +104,6 @@ src: data/Examples/example-table.csv
 delimiter: ", "
 sortable: false
 per-page: 4
-col 0: filter
+col 0: filter(Bursts: Gamma-ray burst, Blazars: Blazar, Other gamma-ray sources: Supernova remnant | Galactic gamma-ray source)
 col 2: value={input}/15, title="Right ascension [h]", display="${value,4}$", sortable
-~~~
-
-The next table adds source previews and citations. Select arcseconds to see the unit conversion and scientific notation together, or use the object class filter to group related sources.
-
-```markdown
-~~~ {.dynamic-table}
-src: data/Examples/example-table.csv
-delimiter: ", "
-per-page: 4
-col 0: filter(Bursts: Gamma-ray burst, Blazars: Blazar, Other gamma-ray sources: Supernova remnant | Galactic gamma-ray source)
-col 1: value(sep: ";")="[{input}]{.simbad}", display="({value})"
-col 2: title=$\alpha$, units(deg: 1, arcsec: 3600), display="${value.sci.m,2} \times 10^{{value.sci.e}}$"
-col 3: value="[@{input}]", unsortable
-~~~
-```
-
-~~~ {.dynamic-table}
-src: data/Examples/example-table.csv
-delimiter: ", "
-per-page: 4
-col 0: filter(Bursts: Gamma-ray burst, Blazars: Blazar, Other gamma-ray sources: Supernova remnant | Galactic gamma-ray source)
-col 1: value(sep: ";")="[{input}]{.simbad}", display="({value})"
-col 2: title=$\alpha$, units(deg: 1, arcsec: 3600), display="${value.sci.m,2} \times 10^{{value.sci.e}}$"
-col 3: value="[@{input}]", unsortable
 ~~~
