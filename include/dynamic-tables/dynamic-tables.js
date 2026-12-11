@@ -164,7 +164,6 @@
             if (link) {
               link.textContent = citation.dataset.cites;
               citation.replaceChildren(link);
-              // Keep Quarto's preview outside the table's scrolling area.
               link._tippy?.setProps({appendTo: () => document.body});
             }
           }
@@ -258,7 +257,6 @@
   }
 
   if (document.readyState === "loading") {
-    // Quarto initializes citations on document before the event bubbles to window.
     window.addEventListener("DOMContentLoaded", initDynamicTables, {once: true});
   } else {
     initDynamicTables();

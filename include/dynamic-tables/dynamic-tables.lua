@@ -21,24 +21,41 @@ local DEFAULTS = {
     searchable = true,
     sortable   = true,
     per_page   = 15,
-    auto_type  = true
+    auto_type  = true,
+    citekey_separator = ";"
+}
+
+local DELIMITERS_BY_EXTENSION = {
+    csv = ",",
+    tsv = "tab"
+}
+
+local DEFAULT_DELIMITER = "tab"
+local DELIMITER_RUNS = {
+    tab = "\t+",
+    space = " +",
+    whitespace = "[ \t]+"
 }
 
 local has_dynamic_table = false
 local has_table_math = false
 
--- Converts a CSV citation cell into native Pandoc citations.
-local function citation_inlines(raw)
+-- Converts a citation cell into native Pandoc citations.
+local function citation_inlines(raw, options)
+    local separator = options.citekey
     local inlines = pandoc.Inlines{}
-    for token in raw:gmatch("[^,;]+") do
-        local key = U.trim(token)
+    local pos = 1
+    repeat
+        local first, last = raw:find(separator, pos, true)
+        local key = U.trim(raw:sub(pos, first and first - 1 or #raw))
         if key:match("^[^%s@%[%]]+$") and key ~= "*" then
             if #inlines > 0 then inlines:extend({pandoc.Str(","), pandoc.Space()}) end
             inlines:insert(pandoc.Cite({pandoc.Str("[@" .. key .. "]")}, {
                 pandoc.Citation(key, "NormalCitation")
             }))
         end
-    end
+        pos = last and last + 1
+    until not pos
     if #inlines == 0 then return end
     return inlines
 end
@@ -49,20 +66,43 @@ local function simbad_inlines(raw)
     return {pandoc.Span({pandoc.Str(raw)}, pandoc.Attr("", {"simbad"}))}
 end
 
--- Reports a malformed CSV record at its source line
-local function csv_error(src, line, message)
+-- Resolves the delimiter from the table option or file extension.
+local function table_delimiter(src, option)
+    local extension = src:match("%.([^./\\]+)$")
+    option = option or DELIMITERS_BY_EXTENSION[(extension or ""):lower()] or DEFAULT_DELIMITER
+    local run = DELIMITER_RUNS[option]
+    if run then return run, true end
+    if option == [["\t"]] then return "\t" end
+
+    local delimiter = U.strip_quotes(option)
+    if delimiter == "" or delimiter:find('["\r\n]') then
+        error(string.format("[%s] %s: invalid delimiter %s", TAG, src, option), 0)
+    end
+    return delimiter
+end
+
+-- Reports a malformed table record at its source line
+local function record_error(src, line, message)
     error(string.format("[%s] %s:%d: %s", TAG, src, line, message), 0)
 end
 
--- Yields CSV records and their starting lines, including multiline quoted fields
-local function csv_records(file, src)
+-- Yields records and their starting lines, including multiline quoted fields
+local function table_records(file, src, delimiter, runs)
+    local leading_run = runs and ("^" .. delimiter .. "()")
     local lines = file:lines()
     local line_number = 0
+
     local function read_line()
         local line = lines()
         if line == nil then return end
         line_number = line_number + 1
         return (line:gsub("\r$", ""))
+    end
+
+    local function field_boundary(line, pos)
+        local first, last = line:find(delimiter, pos, not runs)
+        if first then return first, last + 1 end
+        return #line + 1
     end
 
     local function read_quoted_field(line, pos)
@@ -72,45 +112,45 @@ local function csv_records(file, src)
             if not quote then
                 chunks[#chunks + 1] = line:sub(pos) .. "\n"
                 line = read_line()
-                if not line then csv_error(src, start_line, "unterminated quoted field") end
+                if not line then record_error(src, start_line, "unterminated quoted field") end
                 pos = 1
             elseif line:sub(quote + 1, quote + 1) == '"' then
                 chunks[#chunks + 1] = line:sub(pos, quote)
                 pos = quote + 2
             else
                 chunks[#chunks + 1] = line:sub(pos, quote - 1)
-                pos = line:match("^[ \t]*()", quote + 1)
-                if pos <= #line and line:sub(pos, pos) ~= "," then
-                    csv_error(src, line_number, "expected a comma or end of record after the closing quote")
-                end
-                return table.concat(chunks), line, pos
+                return table.concat(chunks), line, quote + 1
             end
         end
     end
 
     return function()
-        local line
-        repeat line = read_line() until not line or line:match("%S")
-        if not line then return end
+        local line, pos
+        repeat
+            line = read_line()
+            if not line then return end
+            pos = leading_run and line:match(leading_run) or 1
+        until pos <= #line
 
-        local fields, pos, start_line = {}, 1, line_number
+        local fields, start_line = {}, line_number
         while true do
-            local value
-            local quoted_start = line:match('^[ \t]*"()', pos)
-            if quoted_start then
-                value, line, pos = read_quoted_field(line, quoted_start)
-            else
-                local comma = line:find(",", pos, true) or #line + 1
-                value = line:sub(pos, comma - 1)
-                if value:find('"', 1, true) then
-                    csv_error(src, line_number, "unexpected double quote in an unquoted field")
+            local value, boundary, next_pos
+            if line:sub(pos, pos) == '"' then
+                value, line, pos = read_quoted_field(line, pos + 1)
+                boundary, next_pos = field_boundary(line, pos)
+                if boundary ~= pos then
+                    record_error(src, line_number, "expected a delimiter or end of record after the closing quote")
                 end
-                value = U.trim(value)
-                pos = comma
+            else
+                boundary, next_pos = field_boundary(line, pos)
+                value = line:sub(pos, boundary - 1)
+                if value:find('"', 1, true) then
+                    record_error(src, line_number, "unexpected double quote in an unquoted field")
+                end
             end
             fields[#fields + 1] = value
-            if pos > #line then return fields, start_line end
-            pos = pos + 1
+            if not next_pos or (runs and next_pos > #line) then return fields, start_line end
+            pos = next_pos
         end
     end
 end
@@ -216,8 +256,21 @@ local function parse_column_rule(line)
             rule.type = key
         elseif key == "latexnum" then
             rule.latexnum = true
-        elseif key == "citekey" or key == "inspire" or key == "simbad" then
-            rule[key == "inspire" and "citekey" or key] = true
+        elseif key == "citekey" or key == "inspire" then
+            local separator = DEFAULTS.citekey_separator
+            if value then
+                local argument = value:match('^%s*separator%s*:%s*(%b"")%s*$')
+                    or value:match("^%s*separator%s*:%s*(%b'')%s*$")
+                separator = U.strip_quotes(argument)
+                if not separator or separator == "" then
+                    error(string.format([=[[%s] Expected citekey(separator: "...") in '%s']=], TAG, line), 0)
+                end
+            end
+            rule.citekey = separator
+        elseif key:match("^citekey%s*%(") then
+            error(string.format("[%s] Invalid citekey configuration in '%s'", TAG, line), 0)
+        elseif key == "simbad" then
+            rule.simbad = true
         end
     end
 
@@ -244,6 +297,7 @@ local function apply_table_option(opts, key, val)
     val = U.trim(val)
     if val == "" then return end
     if key == "src" then opts.src = val
+    elseif key == "delimiter" then opts.delimiter = val
     elseif key == "searchable" then opts.searchable = val ~= "false"
     elseif key == "per-page" then opts.per_page = tonumber(val:match("^[+-]?%d+"))
     elseif key == "sortable" then opts.sortable = val ~= "false"
@@ -254,17 +308,17 @@ end
 local function render_table(opts, columns_meta)
     local file <close> = U.open_data_file(opts.src, SCRIPT_DIR)
     if not file then
-        error(string.format("[%s] Error: Cannot open CSV file at '%s'. Check file path.", TAG, opts.src))
+        error(string.format("[%s] Error: Cannot open table data file at '%s'. Check file path.", TAG, opts.src))
     end
 
-    local records = csv_records(file, opts.src)
+    local records = table_records(file, opts.src, table_delimiter(opts.src, opts.delimiter))
     local headers = records()
     if not headers then return nil end
 
     local rows = {}
     for fields, line in records do
         if #fields ~= #headers then
-            csv_error(opts.src, line, string.format("expected %d fields from the header, found %d", #headers, #fields))
+            record_error(opts.src, line, string.format("expected %d fields from the header, found %d", #headers, #fields))
         end
         local row = {id = #rows}
         for j, value in ipairs(fields) do
@@ -328,7 +382,9 @@ local function render_table(opts, columns_meta)
         for _, column in ipairs(inline_fields) do
             local value = row[column.field]
             local options = column.options
-            local inlines = value ~= "" and column.render((options.prepend or "") .. value .. (options.append or ""))
+            local inlines = value ~= "" and column.render(
+                (options.prepend or "") .. value .. (options.append or ""), options
+            )
             if inlines then
                 local id = (row_index - 1) .. "-" .. column.field
                 local attr = pandoc.Attr("", {}, {["data-table-cell"] = id})
@@ -342,7 +398,7 @@ local function render_table(opts, columns_meta)
     return {table_block, rendered_cells}
 end
 
--- Pandoc filter hook for shorthand '!dynamic-table: path.csv' paragraphs
+-- Pandoc filter hook for shorthand '!dynamic-table: path' paragraphs
 function Para(p)
     local src = U.directive(p, "dynamic-table")
     if not src then return nil end
