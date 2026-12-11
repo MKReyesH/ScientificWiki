@@ -2,6 +2,8 @@
   if (window.__quartoDynamicTablesInit) return;
   window.__quartoDynamicTablesInit = true;
 
+  const ENTRY_JOINER = ", ";
+
   // Formats numeric values for display.
   function formatNumber(number) {
     const abs = Math.abs(number);
@@ -39,24 +41,27 @@
     }
 
     if (!parts.length) throw new Error(`${context}: expected a {value} placeholder`);
-    if ((column.citekey || column.simbad) && (parts.length !== 1 || needsNumber)) {
-      throw new Error(`${context}: citations and sources require one bare {value} placeholder`);
+    if (column.markup && (parts.length !== 1 || needsNumber)) {
+      throw new Error(`${context}: inline Markdown requires one bare {value} placeholder`);
     }
-    if (needsNumber && column.type !== "number") {
-      throw new Error(`${context}: numeric placeholders require a numeric column`);
+    if (needsNumber && (column.type !== "number" || (column.list && !column.display_separator))) {
+      throw new Error(`${context}: numeric placeholders require a number or a per-entry display on a numeric list`);
     }
     return { parts, after: template.slice(offset), scientific, scientificDigits: scientificDigits ?? 2, needsNumber };
   }
 
-  function formatCellValue(column, value, factor = column.factor) {
+  function formatValue(column, value, factor, display) {
     if (value === null || value === undefined || value === "") return "";
-    const display = column.display;
     const number = column.type === "number" ? Number(value) * factor : NaN;
     const numeric = Number.isFinite(number);
     if (!display) return numeric ? formatNumber(number) : String(value);
     if (display.needsNumber && !numeric) return String(value);
 
     const bare = numeric && factor !== 1 ? String(number) : String(value);
+    return applyDisplay(display, bare, number);
+  }
+
+  function applyDisplay(display, bare, number) {
     const [mantissa, exponent] = display.scientific
       ? number.toExponential(display.scientificDigits).split("e")
       : [];
@@ -65,6 +70,51 @@
       if (component === "e") return before + Number(exponent);
       return before + (digits === undefined ? bare : number.toFixed(digits));
     }).join("") + display.after;
+  }
+
+  function formatCellValue(column, value, factor = column.factor) {
+    const { display, display_separator: separator } = column;
+    if (!Array.isArray(value) && !separator) return formatValue(column, value, factor, display);
+    const entries = Array.isArray(value) ? value
+      : String(value ?? "").split(separator).map(item => item.trim()).filter(Boolean);
+    const joined = entries.map(item => formatValue(column, item, factor, separator ? display : undefined))
+      .filter(Boolean).join(ENTRY_JOINER);
+    return display && !separator && joined ? applyDisplay(display, joined) : joined;
+  }
+
+  // Decorates rendered entries without replacing the links and spans produced by Quarto.
+  function formatRenderedCell(node, column) {
+    const entries = Array.from(node.children);
+    const { display, display_separator: separator } = column;
+    const wrap = target => {
+      target.prepend(renderCellText(display.parts[0].before, column.math));
+      target.append(renderCellText(display.after, column.math));
+    };
+    node.replaceChildren();
+    entries.forEach((entry, index) => {
+      if (display && separator) wrap(entry);
+      if (index > 0) node.append(ENTRY_JOINER);
+      node.append(entry);
+    });
+    if (display && !separator) wrap(node);
+  }
+
+  function cellEntries(value) {
+    return Array.isArray(value) ? value : [value];
+  }
+
+  // Compares list entries in order using the column's type.
+  function sortLists(numeric) {
+    return (a, b, _aRow, _bRow, _column, direction) => {
+      if (!a.length) return b.length ? (direction === "asc" ? 1 : -1) : 0;
+      if (!b.length) return direction === "asc" ? -1 : 1;
+      for (let i = 0; i < Math.min(a.length, b.length); i++) {
+        const difference = numeric ? Number(a[i]) - Number(b[i])
+          : String(a[i]).localeCompare(String(b[i]));
+        if (difference) return difference;
+      }
+      return a.length - b.length;
+    };
   }
 
   function renderCellText(value, math) {
@@ -101,17 +151,18 @@
   // Header controls composed with the column's display formatter.
   const ColumnFeatures = {
     filter: (colDef, colCfg, ctx) => {
-      const rawValues = [...new Set(ctx.rows.map(row => String(row[colCfg.field] ?? "")).filter(Boolean))];
       const options = [{ label: "All", value: "" }];
       if (Array.isArray(colCfg.filter)) {
         const accepted = colCfg.filter.map(choice => new Set(choice.values));
-        const valuesByCell = new Map(rawValues.map(value => [value, value.split(",").map(item => item.trim())]));
         options.push(...colCfg.filter.map(({ label }, index) => ({ label, value: String(index) })));
         colDef.headerFilterFunc = (selected, value) =>
-          selected === "" || (valuesByCell.get(String(value))?.some(item => accepted[selected].has(item)) ?? false);
+          selected === "" || cellEntries(value).some(item => accepted[selected].has(String(item)));
       } else {
-        options.push(...rawValues.sort().map(value => ({ label: value, value })));
-        colDef.headerFilterFunc = (selected, value) => selected === "" || selected === String(value);
+        const values = [...new Set(ctx.rows.flatMap(row => cellEntries(row[colCfg.field]))
+          .map(value => String(value ?? "")).filter(Boolean))].sort();
+        options.push(...values.map(value => ({ label: value, value })));
+        colDef.headerFilterFunc = (selected, value) =>
+          selected === "" || cellEntries(value).some(item => String(item) === selected);
       }
       colDef.headerFilter = (cell, onRendered, success) => createSelectMenu(options, success);
     },
@@ -147,36 +198,28 @@
   };
 
   // Computes numeric columns once, before Tabulator sorts or filters the rows.
-  function evaluateColumns(columns, rows, { width, rows: sourceRows }) {
-    const inputs = Array.from({length: width}, (_, index) => `c${index}`);
-    const numericColumns = new Map();
-
-    function numericColumn(name) {
-      if (!numericColumns.has(name)) {
-        const index = Number(name.slice(1));
-        const values = sourceRows.map((row, i) => {
-          const value = row[index].trim();
-          if (value === "") return null;
-          const number = Number(value);
-          if (!Number.isFinite(number)) {
-            throw new Error(`source column ${name} must be numeric (data row ${i + 1} contains "${value}")`);
-          }
-          return number;
-        });
-        numericColumns.set(name, values);
-      }
-      return numericColumns.get(name);
-    }
-
+  function evaluateColumns(columns, rows) {
+    const { check, compile, createScope } = window.MathExpressions;
+    const scope = createScope(["input"]);
     for (const column of columns) {
       if (!column.formula) continue;
       try {
-        const { dependencies, evaluate } = window.MathExpressions.compileExpression(column.formula, inputs);
-        const values = dependencies.map(numericColumn);
+        const expression = column.formula.replaceAll("{input}", "input");
+        if (/\binput\b/.test(column.formula.replaceAll("{input}", ""))) {
+          throw new Error("use {input} for the current entry");
+        }
+        check(expression, scope);
+        const evaluate = compile(["input"], `return (${expression});`);
         rows.forEach((row, index) => {
-          const args = values.map(columnValues => columnValues[index]);
-          const result = args.includes(null) ? null : evaluate(...args);
-          row[column.field] = Number.isFinite(result) ? result : "";
+          const transform = value => {
+            if (value.trim() === "") return "";
+            const input = Number(value);
+            if (!Number.isFinite(input)) throw new Error(`data row ${index + 1} contains "${value}" instead of a number`);
+            const result = evaluate(input);
+            return Number.isFinite(result) ? result : "";
+          };
+          const value = row[column.field];
+          row[column.field] = Array.isArray(value) ? value.map(transform).filter(item => item !== "") : transform(value);
         });
       } catch (error) {
         throw new Error(`col ${column.index}, value=${column.formula}: ${error.message}`);
@@ -199,14 +242,19 @@
         return {
           ...config,
           display: config.display === undefined ? undefined : compileDisplay(config.display, config),
-          name: config.header ?? headers[config.index],
+          name: headers[config.index],
           unit,
           factor: unit ? config.map[unit] : 1
         };
       });
 
-      if (container.dataset.formulaInputs) {
-        evaluateColumns(this.columnConfigs, this.rows, JSON.parse(container.dataset.formulaInputs));
+      if (this.columnConfigs.some(column => column.formula)) evaluateColumns(this.columnConfigs, this.rows);
+
+      this.renderedCells = new Map();
+      const source = container.nextElementSibling;
+      if (source?.classList.contains("dynamic-table-rendered-cells")) {
+        for (const node of source.children) this.renderedCells.set(node.dataset.tableCell, node);
+        this.renderedSource = source;
       }
 
       this.table = null;
@@ -215,9 +263,15 @@
 
     // Collects the math strings for one column.
     columnMath(column, factor = column.factor) {
-      const values = column.citekey || column.simbad
-        ? (column.display ? [column.display.parts[0].before, column.display.after] : [])
-        : this.rows.map(row => formatCellValue(column, row[column.field], factor));
+      const values = [];
+      for (const row of this.rows) {
+        if (!this.renderedCells.has(`${row.id}-${column.field}`)) {
+          values.push(formatCellValue(column, row[column.field], factor));
+        }
+      }
+      if (column.markup && column.display) {
+        values.push(column.display.parts[0].before, column.display.after);
+      }
       return values.filter(value => MathRenderer.hasMath(value));
     }
 
@@ -247,28 +301,15 @@
       });
       if (math.length > 0) await MathRenderer.prepare(math);
 
-      const source = this.container.nextElementSibling;
-      const renderedCells = new Map();
-      if (source?.classList.contains("dynamic-table-rendered-cells")) {
+      if (this.renderedCells.size) {
         const columns = new Map(this.columnConfigs.map(column => [column.field, column]));
-        for (const node of source.children) {
-          for (const citation of node.querySelectorAll(".citation[data-cites]")) {
-            const link = citation.querySelector('a[role="doc-biblioref"]');
-            if (link) {
-              link.textContent = citation.dataset.cites;
-              citation.replaceChildren(link);
-              link._tippy?.setProps({appendTo: () => document.body});
-            }
+        for (const [id, node] of this.renderedCells) {
+          for (const link of node.querySelectorAll('a[role="doc-biblioref"]')) {
+            link._tippy?.setProps({appendTo: () => document.body});
           }
-          const id = node.dataset.tableCell;
-          const column = columns.get(id.slice(id.indexOf("-") + 1));
-          if (column.display) {
-            node.prepend(renderCellText(column.display.parts[0].before, column.math));
-            node.append(renderCellText(column.display.after, column.math));
-          }
-          renderedCells.set(id, node);
+          formatRenderedCell(node, columns.get(id.slice(id.indexOf("-") + 1)));
         }
-        source.remove();
+        this.renderedSource.remove();
       }
 
       let searchInput = null;
@@ -289,14 +330,14 @@
           field: colCfg.field,
           maxWidth: 320,
           headerSort: colCfg.sortable !== undefined ? colCfg.sortable : this.sortable,
-          sorter: colCfg.type === "number" ? "number" : "string",
+          sorter: colCfg.list ? sortLists(colCfg.type === "number") : colCfg.type,
           sorterParams: { alignEmptyValues: "bottom" },
           headerHozAlign: "left"
         };
 
         colDef.titleFormatter = () => renderTitle(colCfg.name);
         colDef.formatter = cell => {
-          const rendered = renderedCells.get(`${cell.getRow().getIndex()}-${colCfg.field}`);
+          const rendered = this.renderedCells.get(`${cell.getRow().getIndex()}-${colCfg.field}`);
           if (rendered) return rendered;
           return renderCellText(formatCellValue(colCfg, cell.getValue()), colCfg.math);
         };
