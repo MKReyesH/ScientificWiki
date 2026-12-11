@@ -66,7 +66,7 @@ local function next_column_option(body)
     local args
     if rest:sub(1, 1) == "(" then
         local finish
-        if key == "value" or key == "display" then
+        if key == "value" then
             local _, _, end_of_args = rest:match("^%(" .. SEPARATOR_ARGUMENT .. "%)()")
             finish = end_of_args
         end
@@ -114,25 +114,22 @@ local function parse_column_rule(line)
         assert(rest and (rest == "" or rest:match("^%s*,")),
             string.format("[%s] Invalid column option in '%s'", TAG, line))
         body = U.trim((rest:gsub("^%s*,", "")))
-        if key == "value" or key == "display" then
+        if key == "value" then
             local separator
             if args then
                 local _, argument = args:match("^" .. SEPARATOR_ARGUMENT .. "$")
                 separator = argument
                 assert(separator and separator ~= "",
-                    string.format("[%s] Expected %s(sep: \"...\") in '%s'", TAG, key, line))
+                    string.format("[%s] Expected value(sep: \"...\") in '%s'", TAG, line))
             end
-            if key == "value" then
-                assert((value and value ~= "") or (separator and value == nil),
-                    string.format("[%s] Expected value=... or value(sep: \"...\") in '%s'", TAG, line))
-                rule.value = value
-                rule.value_is_text = quoted
-                rule.value_separator = separator
-            else
-                assert(quoted, string.format("[%s] Expected display=\"...\" in '%s'", TAG, line))
-                rule.display = value
-                rule.display_separator = separator
-            end
+            assert((value and value ~= "") or (separator and value == nil),
+                string.format("[%s] Expected value=... or value(sep: \"...\") in '%s'", TAG, line))
+            rule.value = value
+            rule.value_is_text = quoted
+            rule.value_separator = separator
+        elseif key == "display" then
+            assert(not args and quoted, string.format("[%s] Expected display=\"...\" in '%s'", TAG, line))
+            rule.display = value
         elseif key == "title" then
             assert(value and not args, string.format("[%s] Expected title=... in '%s'", TAG, line))
             rule.title = value
@@ -166,9 +163,6 @@ local function parse_column_rule(line)
         end
     end
 
-    assert(not (rule.value_separator and rule.display_separator)
-        or rule.value_separator == rule.display_separator,
-        string.format("[%s] value and display must use the same separator in '%s'", TAG, line))
     return rule
 end
 

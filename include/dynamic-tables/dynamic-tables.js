@@ -44,24 +44,21 @@
     if (column.markup && (parts.length !== 1 || needsNumber)) {
       throw new Error(`${context}: inline Markdown requires one bare {value} placeholder`);
     }
-    if (needsNumber && (column.type !== "number" || (column.list && !column.display_separator))) {
-      throw new Error(`${context}: numeric placeholders require a number or a per-entry display on a numeric list`);
+    if (needsNumber && column.type !== "number") {
+      throw new Error(`${context}: numeric placeholders require a numeric column`);
     }
     return { parts, after: template.slice(offset), scientific, scientificDigits: scientificDigits ?? 2, needsNumber };
   }
 
-  function formatValue(column, value, factor, display) {
+  function formatValue(column, value, factor) {
     if (value === null || value === undefined || value === "") return "";
+    const { display } = column;
     const number = column.type === "number" ? Number(value) * factor : NaN;
     const numeric = Number.isFinite(number);
     if (!display) return numeric ? formatNumber(number) : String(value);
     if (display.needsNumber && !numeric) return String(value);
 
     const bare = numeric && factor !== 1 ? String(number) : String(value);
-    return applyDisplay(display, bare, number);
-  }
-
-  function applyDisplay(display, bare, number) {
     const [mantissa, exponent] = display.scientific
       ? number.toExponential(display.scientificDigits).split("e")
       : [];
@@ -73,30 +70,22 @@
   }
 
   function formatCellValue(column, value, factor = column.factor) {
-    const { display, display_separator: separator } = column;
-    if (!Array.isArray(value) && !separator) return formatValue(column, value, factor, display);
-    const entries = Array.isArray(value) ? value
-      : String(value ?? "").split(separator).map(item => item.trim()).filter(Boolean);
-    const joined = entries.map(item => formatValue(column, item, factor, separator ? display : undefined))
-      .filter(Boolean).join(ENTRY_JOINER);
-    return display && !separator && joined ? applyDisplay(display, joined) : joined;
+    return cellEntries(value).map(entry => formatValue(column, entry, factor)).filter(Boolean).join(ENTRY_JOINER);
   }
 
   // Decorates rendered entries without replacing the links and spans produced by Quarto.
   function formatRenderedCell(node, column) {
     const entries = Array.from(node.children);
-    const { display, display_separator: separator } = column;
-    const wrap = target => {
-      target.prepend(renderCellText(display.parts[0].before, column.math));
-      target.append(renderCellText(display.after, column.math));
-    };
+    const { display, math } = column;
     node.replaceChildren();
     entries.forEach((entry, index) => {
-      if (display && separator) wrap(entry);
+      if (display) {
+        entry.prepend(renderCellText(display.parts[0].before, math));
+        entry.append(renderCellText(display.after, math));
+      }
       if (index > 0) node.append(ENTRY_JOINER);
       node.append(entry);
     });
-    if (display && !separator) wrap(node);
   }
 
   function cellEntries(value) {
