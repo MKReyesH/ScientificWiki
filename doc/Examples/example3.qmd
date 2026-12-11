@@ -6,7 +6,7 @@ Standard Markdown tables, as shown in the [Quarto Markdown Guide](/doc/Examples/
 
 # Quick One-Line Insertion
 
-Start the file with a header row and give every row the same number of fields. Enclose a field in straight double quotes if it contains the delimiter, a line break, or a double quote. Write a literal double quote inside a quoted field as `""`. Keep the quotes next to the delimiters. Spaces outside the delimiter are part of the field. Leave a field empty when its value is missing. When runs of separators are treated as one, write `""` for an empty field.
+Give every row the same number of fields. By default, the table uses the first record after comments and empty lines as its header. Enclose a field in straight double quotes if it contains the delimiter, a line break, or a double quote. Write a literal double quote inside a quoted field as `""`. Keep the quotes next to the delimiters. Spaces outside the delimiter are part of the field. Leave a field empty when its value is missing. When runs of separators are treated as one, write `""` for an empty field.
 
 Write inline math directly in a cell or header using `$...$` or `\(...\)`. For display math, use `$$...$$` or `\[...\]`.
 
@@ -30,6 +30,8 @@ Global options are specified as `key: value` pairs at the top of the block:
 
 - `src`: Path to the input file (required).
 - `delimiter`: Overrides how the file separates fields. By default, `.csv` uses one comma and all other extensions, including `.tsv`, use one or more tabs. Use `tab` for runs of tabs, `space` for runs of spaces, or `whitespace` for runs of either. Quote an exact separator, such as `", "`, `"  "`, or `"\t"` for a single tab. Exact separators preserve empty fields between consecutive separators.
+- `comment`: Sets the marker for comment lines. The default is `#`. For example, use `comment: "%"` for a file with percent-sign comments.
+- `header`: Use `first` (the default) to read column headings from the first record after comments and empty lines. Use `none` to keep that record as data. The table then labels columns `c0`, `c1`, and so on.
 - `searchable`: Shows or hides the full-row search bar above the table (`true` or `false`, default `true`).
 - `sortable`: Enables or disables sorting across all columns (`true` or `false`, default `true`).
 - `per-page`: Sets the initial number of rows per page (default `15`, with a selector for `10`, `15`, `25`, and `50` rows). The pagination footer hides automatically whenever the active row count fits within one page.
@@ -38,6 +40,7 @@ Global options are specified as `key: value` pairs at the top of the block:
 
 Individual columns are configured with `col N:`, using a 0-based index (`col 0:` is the first column, `col 1:` is the second, and so on). Multiple properties for the same column are separated by commas:
 
+- `value=...`: Sets the value of the displayed column. `c0` is the first field in the file, `c1` is the second, and so on. By default, each displayed column uses the input field at the same index. For example, `col 1: value=c0` copies the first field into the second displayed column. To add a column, use the next unused index.
 - `header=...`: Replaces the column heading from the input file. Quote a title that contains commas. Math also works here, as in `header=$m$`.
 - `prepend="..."` and `append="..."`: Add text before or after each nonempty cell. Keep any spaces you want inside the quotes. For example, `append="°"` adds a unit to the display while the column still sorts by the number in the input file.
 - `number` / `string`: Enforces numeric or alphabetical sorting instead of auto-detection (empty cells always sort to the bottom). Numeric columns automatically format extreme magnitudes ($\vert{}x\vert{} < 10^{-3}$ or $\vert{}x\vert{} \ge 10^4$) in exponential notation.
@@ -75,6 +78,10 @@ Use these column options for units, scientific notation, and catalog links:
 - `citekey` takes bare bibliography keys such as `ReyesHung:2023udr`. Separate multiple keys in a cell with semicolons by default. To use a different separator, set it on the column, for example `citekey(separator: ",")`. The table uses the keys as link labels. For a resolved key, hover to see Quarto’s citation preview or click to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as [@ReyesHung:2023udr]. If [INSPIRE fetching](/doc/Examples/example6.qmd#inspire-references) is enabled, missing INSPIRE keys are looked up automatically.
 - `simbad` takes one astronomical object name or catalog identifier per cell, such as `Crab Nebula` or `GRB 221009A`. If the file contains only burst numbers, such as `221009A`, write `col 1: simbad, prepend="GRB "` to look them up as names such as `GRB 221009A`. The column uses the same source catalog and previews as [source names in the text](/doc/Examples/example6.qmd#simbad-sources). Unmatched names stay as text.
 
+A formula such as `value=c2/15` computes a number from the source columns. Use the same math syntax as in [dynamic plots](/doc/Examples/example4.qmd), including `*`, `/`, `**`, and functions such as `sqrt(c0)` or `max(c0, c1)`. The referenced columns must contain numbers wherever a value is present. A missing input or a result such as division by zero leaves the cell empty. Sorting and filtering use the computed value before display formatting.
+
+In the last column below, dividing right ascension in degrees by 15 gives right ascension in hours.
+
 ```markdown
 ~~~ {.dynamic-table}
 src: data/Examples/example-table.csv
@@ -85,6 +92,7 @@ col 0: dropdown
 col 1: simbad
 col 2: header=$\alpha$, latexnum, units(deg: 1, arcmin: 60)
 col 3: citekey, unsortable
+col 4: value=c2/15, header="$\alpha$ [h]", latexnum
 ~~~
 ```
 
@@ -97,4 +105,5 @@ col 0: dropdown
 col 1: simbad
 col 2: header=$\alpha$, latexnum, units(deg: 1, arcmin: 60)
 col 3: citekey, unsortable
+col 4: value=c2/15, header="$\alpha$ [h]", latexnum
 ~~~

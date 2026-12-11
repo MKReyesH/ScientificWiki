@@ -7,6 +7,18 @@ local U = {}
 local CACHE_DIR = os.getenv("CACHE_DIR")
 if CACHE_DIR == "" then CACHE_DIR = nil end
 
+local DATA_FORMAT_DEFAULTS = { delimiter = "tab", comment = "#" }
+local DATA_FORMATS_BY_EXTENSION = {
+    csv = { delimiter = "," },
+    tsv = { delimiter = "tab" }
+}
+
+local DELIMITER_RUNS = {
+    tab = "\t+",
+    space = " +",
+    whitespace = "[ \t]+"
+}
+
 U._file_cache = {}
 U._math_enabled = setmetatable({}, { __mode = "k" })
 
@@ -79,7 +91,7 @@ function U.read_asset(path, tag)
 end
 
 -- Opens a data file relative to working directory, project root (from include/<feature>/), or active document
-function U.open_data_file(src, script_dir)
+local function open_data_file(src, script_dir)
     local file = io.open(src, "r")
     if file then return file end
 
@@ -98,6 +110,129 @@ function U.open_data_file(src, script_dir)
     end
 
     return nil
+end
+
+-- Resolves an exact delimiter or a named run of separator characters.
+local function data_delimiter(option, fail)
+    local run = DELIMITER_RUNS[option]
+    if run then return run, true end
+    if option == [["\t"]] then return "\t" end
+
+    local delimiter = U.strip_quotes(option)
+    if delimiter == "" or delimiter:find('["\r\n]') then
+        fail(string.format("invalid delimiter %s", option))
+    end
+    return delimiter
+end
+
+-- Yields records and their starting lines, including multiline quoted fields
+local function delimited_records(file, delimiter, runs, comment, fail)
+    local leading_run = runs and ("^" .. delimiter .. "()")
+    local lines = file:lines()
+    local line_number = 0
+
+    local function read_line()
+        local line = lines()
+        if line == nil then return end
+        line_number = line_number + 1
+        return (line:gsub("\r$", ""))
+    end
+
+    local function field_boundary(line, pos)
+        local first, last = line:find(delimiter, pos, not runs)
+        if first then return first, last + 1 end
+        return #line + 1
+    end
+
+    local function read_quoted_field(line, pos)
+        local chunks, start_line = {}, line_number
+        while true do
+            local quote = line:find('"', pos, true)
+            if not quote then
+                chunks[#chunks + 1] = line:sub(pos) .. "\n"
+                line = read_line()
+                if not line then fail("unterminated quoted field", start_line) end
+                pos = 1
+            elseif line:sub(quote + 1, quote + 1) == '"' then
+                chunks[#chunks + 1] = line:sub(pos, quote)
+                pos = quote + 2
+            else
+                chunks[#chunks + 1] = line:sub(pos, quote - 1)
+                return table.concat(chunks), line, quote + 1
+            end
+        end
+    end
+
+    local function is_comment(line)
+        if comment == "" then return false end
+        local first = line:match("^[ \t]*()")
+        return line:sub(first, first + #comment - 1) == comment
+    end
+
+    return function()
+        local line, pos
+        repeat
+            line = read_line()
+            if not line then return end
+            pos = leading_run and line:match(leading_run) or 1
+        until pos <= #line and not is_comment(line)
+
+        local fields, start_line = {}, line_number
+        while true do
+            local value, boundary, next_pos
+            if line:sub(pos, pos) == '"' then
+                value, line, pos = read_quoted_field(line, pos + 1)
+                boundary, next_pos = field_boundary(line, pos)
+                if boundary ~= pos then
+                    fail("expected a delimiter or end of record after the closing quote", line_number)
+                end
+            else
+                boundary, next_pos = field_boundary(line, pos)
+                value = line:sub(pos, boundary - 1)
+                if value:find('"', 1, true) then
+                    fail("unexpected double quote in an unquoted field", line_number)
+                end
+            end
+            fields[#fields + 1] = value
+            if not next_pos or (runs and next_pos > #line) then return fields, start_line end
+            pos = next_pos
+        end
+    end
+end
+
+-- Opens a delimited file and marks the header record for its caller.
+function U.open_data_records(options, script_dir, tag, default_header)
+    local src = U.strip_quotes(options.src)
+    local extension = src:match("%.([^./\\]+)$")
+    local format = DATA_FORMATS_BY_EXTENSION[(extension or ""):lower()] or {}
+
+    local function fail(message, line)
+        local location = line and string.format("%s:%d", src, line) or src
+        error(string.format("[%s] %s: %s", tag, location, message), 0)
+    end
+
+    local delimiter, runs = data_delimiter(options.delimiter or format.delimiter or DATA_FORMAT_DEFAULTS.delimiter, fail)
+    local comment = U.strip_quotes(options.comment or format.comment or DATA_FORMAT_DEFAULTS.comment)
+    local header = options.header or default_header
+    if header ~= "first" and header ~= "none" then
+        fail(string.format("header must be first or none (got '%s')", header))
+    end
+
+    local file = open_data_file(src, script_dir)
+    if not file then fail("cannot open data file") end
+    local next_record = delimited_records(file, delimiter, runs, comment, fail)
+    local width
+    local function read_record()
+        local fields, line = next_record()
+        if not fields then return end
+        local is_header = not width and header == "first"
+        if width and #fields ~= width then
+            fail(string.format("expected %d fields, found %d", width, #fields), line)
+        end
+        width = #fields
+        return fields, line, is_header
+    end
+    return read_record, file
 end
 
 -- Injects HTML into a Quarto document location ('in-header' or 'after-body')

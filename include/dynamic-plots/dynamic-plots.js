@@ -87,40 +87,13 @@
   const shadeCurveIds = (rule) =>
     [rule.fromKind === "curve" ? rule.from : null, rule.toKind === "curve" ? rule.to : null].filter(Boolean);
 
-  // JavaScript parses native expressions after the filter checks their tokens and names.
+  // Builds evaluators for plot constants and coordinates.
   const MathCompiler = (() => {
-    const math = Object.fromEntries(Object.getOwnPropertyNames(Math)
-      .filter((name) => name !== "random" && ["number", "function"].includes(typeof Math[name]))
-      .map((name) => [name, Math[name]]));
-    Object.assign(math, { pi: Math.PI, e: Math.E, ln: Math.log });
-    const mathNames = Object.keys(math);
-    const mathScope = new Set(mathNames);
-    const bindMath = `const { ${mathNames.join(", ")} } = $math;`;
-    const token = /(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_]\w*|\s+|[+\-*/(),]/y;
-
-    function check(source, scope) {
-      if (/\/\/|\/\*|\+\+|--/.test(source)) throw new Error(`Invalid operator in "${source}"`);
-
-      token.lastIndex = 0;
-      while (token.lastIndex < source.length) {
-        const start = token.lastIndex;
-        const match = token.exec(source);
-        if (!match) throw new Error(`Invalid token at column ${start + 1} in "${source}"`);
-        const [word] = match;
-        if (/^[A-Za-z_]/.test(word) && !scope.has(word)) {
-          throw new Error(`Unknown or disallowed name "${word}" in "${source}"`);
-        }
-      }
-    }
-
-    function compile(args, body) {
-      const factory = new Function("$math", `"use strict";\n${bindMath}\nreturn (${args.join(", ")}) => {\n${body}\n};`);
-      return factory(math);
-    }
+    const { check, compile, createScope } = window.MathExpressions;
 
     function constants(source, context) {
       try {
-        check(source, mathScope);
+        check(source, createScope());
         const values = compile([], `return [${source}];`)();
         for (const value of values) {
           if (!Number.isFinite(value)) throw new Error("Expected finite numeric values");
@@ -136,11 +109,7 @@
       const paramNames = (def.params || []).map((p) => p.name);
       const columns = isFile ? Array.from(def.rows[0], (_, i) => `c${i}`) : [];
       const inputs = [...paramNames, ...columns, ...(isFile ? ["c"] : [])];
-      const scope = new Set(mathScope);
-      for (const name of inputs) {
-        if (scope.has(name)) throw new Error(`Duplicate or reserved input name "${name}"`);
-        scope.add(name);
-      }
+      const scope = createScope(inputs);
 
       const lines = columns.map((name, i) => `const ${name} = $row[${i}];`);
       if (isFile) lines.push("const c = (index) => $row[$round(index)];");

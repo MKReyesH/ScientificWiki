@@ -25,18 +25,6 @@ local DEFAULTS = {
     citekey_separator = ";"
 }
 
-local DELIMITERS_BY_EXTENSION = {
-    csv = ",",
-    tsv = "tab"
-}
-
-local DEFAULT_DELIMITER = "tab"
-local DELIMITER_RUNS = {
-    tab = "\t+",
-    space = " +",
-    whitespace = "[ \t]+"
-}
-
 local has_dynamic_table = false
 local has_table_math = false
 
@@ -66,100 +54,11 @@ local function simbad_inlines(raw)
     return {pandoc.Span({pandoc.Str(raw)}, pandoc.Attr("", {"simbad"}))}
 end
 
--- Resolves the delimiter from the table option or file extension.
-local function table_delimiter(src, option)
-    local extension = src:match("%.([^./\\]+)$")
-    option = option or DELIMITERS_BY_EXTENSION[(extension or ""):lower()] or DEFAULT_DELIMITER
-    local run = DELIMITER_RUNS[option]
-    if run then return run, true end
-    if option == [["\t"]] then return "\t" end
-
-    local delimiter = U.strip_quotes(option)
-    if delimiter == "" or delimiter:find('["\r\n]') then
-        error(string.format("[%s] %s: invalid delimiter %s", TAG, src, option), 0)
-    end
-    return delimiter
-end
-
--- Reports a malformed table record at its source line
-local function record_error(src, line, message)
-    error(string.format("[%s] %s:%d: %s", TAG, src, line, message), 0)
-end
-
--- Yields records and their starting lines, including multiline quoted fields
-local function table_records(file, src, delimiter, runs)
-    local leading_run = runs and ("^" .. delimiter .. "()")
-    local lines = file:lines()
-    local line_number = 0
-
-    local function read_line()
-        local line = lines()
-        if line == nil then return end
-        line_number = line_number + 1
-        return (line:gsub("\r$", ""))
-    end
-
-    local function field_boundary(line, pos)
-        local first, last = line:find(delimiter, pos, not runs)
-        if first then return first, last + 1 end
-        return #line + 1
-    end
-
-    local function read_quoted_field(line, pos)
-        local chunks, start_line = {}, line_number
-        while true do
-            local quote = line:find('"', pos, true)
-            if not quote then
-                chunks[#chunks + 1] = line:sub(pos) .. "\n"
-                line = read_line()
-                if not line then record_error(src, start_line, "unterminated quoted field") end
-                pos = 1
-            elseif line:sub(quote + 1, quote + 1) == '"' then
-                chunks[#chunks + 1] = line:sub(pos, quote)
-                pos = quote + 2
-            else
-                chunks[#chunks + 1] = line:sub(pos, quote - 1)
-                return table.concat(chunks), line, quote + 1
-            end
-        end
-    end
-
-    return function()
-        local line, pos
-        repeat
-            line = read_line()
-            if not line then return end
-            pos = leading_run and line:match(leading_run) or 1
-        until pos <= #line
-
-        local fields, start_line = {}, line_number
-        while true do
-            local value, boundary, next_pos
-            if line:sub(pos, pos) == '"' then
-                value, line, pos = read_quoted_field(line, pos + 1)
-                boundary, next_pos = field_boundary(line, pos)
-                if boundary ~= pos then
-                    record_error(src, line_number, "expected a delimiter or end of record after the closing quote")
-                end
-            else
-                boundary, next_pos = field_boundary(line, pos)
-                value = line:sub(pos, boundary - 1)
-                if value:find('"', 1, true) then
-                    record_error(src, line_number, "unexpected double quote in an unquoted field")
-                end
-            end
-            fields[#fields + 1] = value
-            if not next_pos or (runs and next_pos > #line) then return fields, start_line end
-            pos = next_pos
-        end
-    end
-end
-
 -- Infers numeric vs string column type from non-empty cell values
 local function auto_detect_column_type(rows, col_index)
     local has_numeric = false
     for _, r in ipairs(rows) do
-        local val = U.trim(r["col_" .. tostring(col_index - 1)] or "")
+        local val = U.trim(r[col_index])
         if val ~= "" then
             if not tonumber(val) then return "string" end
             has_numeric = true
@@ -198,11 +97,20 @@ local function next_column_option(body)
         local quote = input:sub(1, 1)
         if quote == '"' or quote == "'" then
             local quoted, finish = input:match("^(%b" .. quote .. quote .. ")()")
-            if quoted then return key, quoted:sub(2, -2), input:sub(finish), true end
+            if quoted then return key, quoted:sub(2, -2), input:sub(finish), true, true end
             return key
         end
-        value, rest = input:match("^([^,]*)(.*)$")
-        return key, U.trim(value), rest
+        local depth = 0
+        for pos, char in input:gmatch("()([(),])") do
+            if char == "," and depth == 0 then
+                return key, U.trim(input:sub(1, pos - 1)), input:sub(pos), false, true
+            elseif char == "(" then
+                depth = depth + 1
+            elseif char == ")" then
+                depth = depth - 1
+            end
+        end
+        return key, U.trim(input), "", false, true
     end
 
     key, value, rest = body:match("^([%w_]+)%s*(%b())(.*)$")
@@ -220,12 +128,17 @@ local function parse_column_rule(line)
     local rule = { index = col_idx }
 
     while body ~= "" do
-        local key, value, rest, quoted = next_column_option(body)
+        local key, value, rest, quoted, assignment = next_column_option(body)
         if not rest or (rest ~= "" and not rest:match("^%s*,")) then
             error(string.format("[%s] Invalid column option in '%s'", TAG, line), 0)
         end
         body = U.trim((rest:gsub("^%s*,", "")))
-        if key == "header" then
+        if key == "value" then
+            if not assignment or value == "" then
+                error(string.format("[%s] Expected value=expression in '%s'", TAG, line), 0)
+            end
+            rule.value = value
+        elseif key == "header" then
             if value and value ~= "" then rule.header = value end
         elseif key == "prepend" or key == "append" then
             if not quoted then
@@ -297,7 +210,7 @@ local function apply_table_option(opts, key, val)
     val = U.trim(val)
     if val == "" then return end
     if key == "src" then opts.src = val
-    elseif key == "delimiter" then opts.delimiter = val
+    elseif key == "delimiter" or key == "comment" or key == "header" then opts[key] = val
     elseif key == "searchable" then opts.searchable = val ~= "false"
     elseif key == "per-page" then opts.per_page = tonumber(val:match("^[+-]?%d+"))
     elseif key == "sortable" then opts.sortable = val ~= "false"
@@ -306,44 +219,65 @@ end
 
 -- Builds the table container and any cells that need document rendering.
 local function render_table(opts, columns_meta)
-    local file <close> = U.open_data_file(opts.src, SCRIPT_DIR)
-    if not file then
-        error(string.format("[%s] Error: Cannot open table data file at '%s'. Check file path.", TAG, opts.src))
-    end
-
-    local records = table_records(file, opts.src, table_delimiter(opts.src, opts.delimiter))
-    local headers = records()
-    if not headers then return nil end
-
-    local rows = {}
-    for fields, line in records do
-        if #fields ~= #headers then
-            record_error(opts.src, line, string.format("expected %d fields from the header, found %d", #headers, #fields))
+    local records, file <close> = U.open_data_records(opts, SCRIPT_DIR, TAG, "first")
+    local source_headers, source_rows = nil, pandoc.List{}
+    for fields, _, is_header in records do
+        if is_header then
+            source_headers = fields
+        else
+            if not source_headers then
+                source_headers = {}
+                for j = 1, #fields do source_headers[j] = "c" .. (j - 1) end
+            end
+            source_rows[#source_rows + 1] = fields
         end
-        local row = {id = #rows}
-        for j, value in ipairs(fields) do
-            row["col_" .. tostring(j - 1)] = value
-        end
-        rows[#rows + 1] = row
     end
+    if not source_headers then return end
 
     has_dynamic_table = true
 
+    local width = #source_headers
+    local output_width = width
     local meta_by_index = {}
-    for _, m in ipairs(columns_meta or {}) do meta_by_index[m.index] = m end
+    for _, rule in ipairs(columns_meta or {}) do
+        meta_by_index[rule.index] = rule
+        output_width = math.max(output_width, rule.index + 1)
+    end
 
-    -- Resolve column types and prepare the cells handled by document filters.
-    local final_columns_meta = {}
-    local inline_fields = {}
-    for j = 1, #headers do
+    -- Maps each output column to a source field or a numeric expression.
+    local headers, final_columns_meta, source_columns, inline_fields = {}, {}, {}, {}
+    local has_formula = false
+    for j = 1, output_width do
         local idx = j - 1
         local col_rule = meta_by_index[idx] or { index = idx }
         local field = "col_" .. idx
         col_rule.field = field
 
-        if not col_rule.type and DEFAULTS.auto_type then
-            col_rule.type = auto_detect_column_type(rows, j)
+        if j > width and not col_rule.value then
+            error(string.format("[%s] %s: col %d needs value=... beyond the source columns", TAG, opts.src, idx), 0)
         end
+        local value = col_rule.value or "c" .. idx
+        local source_index = tonumber(value:match("^c(%d+)$"))
+        if source_index and value == "c" .. source_index then
+            local source = source_index + 1
+            if not source_headers[source] then
+                error(string.format("[%s] %s: col %d refers to a missing source column %s", TAG, opts.src, idx, value), 0)
+            end
+            headers[j] = source_headers[source]
+            source_columns[j] = source
+            if not col_rule.type and DEFAULTS.auto_type then
+                col_rule.type = auto_detect_column_type(source_rows, source)
+            end
+        else
+            if col_rule.type == "string" or col_rule.citekey or col_rule.simbad then
+                error(string.format("[%s] %s: col %d uses a numeric expression with a text column option", TAG, opts.src, idx), 0)
+            end
+            col_rule.formula = value
+            col_rule.type = "number"
+            headers[j] = value
+            has_formula = true
+        end
+        col_rule.value = nil
 
         local render = col_rule.citekey and citation_inlines or col_rule.simbad and simbad_inlines
         if render then
@@ -352,9 +286,10 @@ local function render_table(opts, columns_meta)
 
         col_rule.math = col_rule.latexnum or U.has_math(col_rule.header or headers[j])
             or U.has_math((col_rule.prepend or "") .. (col_rule.append or ""))
-        if not col_rule.math and not render then
-            for _, row in ipairs(rows) do
-                if U.has_math(row[field]) then
+        local source = source_columns[j]
+        if source and not col_rule.math and not render then
+            for _, row in ipairs(source_rows) do
+                if U.has_math(row[source]) then
                     col_rule.math = true
                     break
                 end
@@ -364,14 +299,28 @@ local function render_table(opts, columns_meta)
         final_columns_meta[j] = col_rule
     end
 
+    local rows = pandoc.List{}
+    for i, fields in ipairs(source_rows) do
+        local row = {id = i - 1}
+        for column, source in pairs(source_columns) do row["col_" .. (column - 1)] = fields[source] end
+        rows[i] = row
+    end
+
+    local formula_inputs = ""
+    if has_formula then
+        formula_inputs = ' data-formula-inputs="' ..
+            U.html_escape(pandoc.json.encode({ width = width, rows = source_rows })) .. '"'
+    end
+
     local html = string.format(
-        '<div class="tabulator-container-wrap" data-headers="%s" data-rows="%s" data-columns="%s" data-searchable="%s" data-perpage="%s" data-sortable="%s"></div>',
+        '<div class="tabulator-container-wrap" data-headers="%s" data-rows="%s" data-columns="%s" data-searchable="%s" data-perpage="%s" data-sortable="%s"%s></div>',
         U.html_escape(pandoc.json.encode(headers)),
         U.html_escape(pandoc.json.encode(rows)),
         U.html_escape(pandoc.json.encode(final_columns_meta)),
         tostring(opts.searchable),
         tostring(opts.per_page),
-        tostring(opts.sortable)
+        tostring(opts.sortable),
+        formula_inputs
     )
 
     local table_block = pandoc.RawBlock("html", html)

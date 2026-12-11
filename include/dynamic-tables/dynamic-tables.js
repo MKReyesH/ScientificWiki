@@ -97,6 +97,44 @@
     }
   };
 
+  // Computes numeric columns once, before Tabulator sorts or filters the rows.
+  function evaluateColumns(columns, rows, { width, rows: sourceRows }) {
+    const inputs = Array.from({length: width}, (_, index) => `c${index}`);
+    const numericColumns = new Map();
+
+    function numericColumn(name) {
+      if (!numericColumns.has(name)) {
+        const index = Number(name.slice(1));
+        const values = sourceRows.map((row, i) => {
+          const value = row[index].trim();
+          if (value === "") return null;
+          const number = Number(value);
+          if (!Number.isFinite(number)) {
+            throw new Error(`source column ${name} must be numeric (data row ${i + 1} contains "${value}")`);
+          }
+          return number;
+        });
+        numericColumns.set(name, values);
+      }
+      return numericColumns.get(name);
+    }
+
+    for (const column of columns) {
+      if (!column.formula) continue;
+      try {
+        const { dependencies, evaluate } = window.MathExpressions.compileExpression(column.formula, inputs);
+        const values = dependencies.map(numericColumn);
+        rows.forEach((row, index) => {
+          const args = values.map(columnValues => columnValues[index]);
+          const result = args.includes(null) ? null : evaluate(...args);
+          row[column.field] = Number.isFinite(result) ? result : "";
+        });
+      } catch (error) {
+        throw new Error(`col ${column.index}, value=${column.formula}: ${error.message}`);
+      }
+    }
+  }
+
   // Controller managing Tabulator lifecycle and table-specific rendering.
   class TabulatorTableController {
     constructor(container) {
@@ -116,6 +154,10 @@
           factor: unit ? config.map[unit] : 1
         };
       });
+
+      if (container.dataset.formulaInputs) {
+        evaluateColumns(this.columnConfigs, this.rows, JSON.parse(container.dataset.formulaInputs));
+      }
 
       this.table = null;
       this.init();
@@ -253,7 +295,16 @@
   }
 
   function initDynamicTables() {
-    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el));
+    document.querySelectorAll(".tabulator-container-wrap").forEach(container => {
+      try {
+        new TabulatorTableController(container);
+      } catch (error) {
+        const message = document.createElement("p");
+        message.className = "text-danger";
+        message.textContent = `Cannot render table: ${error.message}`;
+        container.replaceChildren(message);
+      }
+    });
   }
 
   if (document.readyState === "loading") {
