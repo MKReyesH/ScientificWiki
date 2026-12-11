@@ -50,50 +50,6 @@
     ]
   },
   {
-    "objectID": "doc/Examples/example3.html",
-    "href": "doc/Examples/example3.html",
-    "title": "How to make dynamic tables",
-    "section": "",
-    "text": "Standard Markdown tables, as shown in the Quarto Markdown Guide, work well for small static datasets. For larger scientific tables requiring live search, sorting, unit conversions, LaTeX math, or literature references, this template provides a custom dynamic-tables filter that renders interactive Tabulator tables directly from .csv files.",
-    "crumbs": [
-      "Examples",
-      "How to make dynamic tables"
-    ]
-  },
-  {
-    "objectID": "doc/Examples/example3.html#global-options",
-    "href": "doc/Examples/example3.html#global-options",
-    "title": "How to make dynamic tables",
-    "section": "Global Options",
-    "text": "Global Options\nGlobal options are specified as key: value pairs at the top of the block:\n\nsrc: Path to the input .csv file (required).\nsearchable: Shows or hides the full-row search bar above the table (true or false, default true).\nsortable: Enables or disables sorting across all columns (true or false, default true).\nper-page: Sets the initial number of rows per page (default 15, with a selector for 10, 15, 25, and 50 rows). The pagination footer hides automatically whenever the active row count fits within one page.",
-    "crumbs": [
-      "Examples",
-      "How to make dynamic tables"
-    ]
-  },
-  {
-    "objectID": "doc/Examples/example3.html#column-options",
-    "href": "doc/Examples/example3.html#column-options",
-    "title": "How to make dynamic tables",
-    "section": "Column Options",
-    "text": "Column Options\nIndividual columns are configured with col N:, using a 0-based index (col 0: is the first column, col 1: is the second, and so on). Multiple properties for the same column are separated by commas:\n\nheader=...: Replaces the CSV header title. Quote a title that contains commas. Math also works here, as in header=$m$.\nprepend=\"...\" and append=\"...\": Add text before or after each nonempty cell. Keep any spaces you want inside the quotes. For example, append=\"°\" adds a unit to the display while the column still sorts by the number in the CSV.\nnumber / string: Enforces numeric or alphabetical sorting instead of auto-detection (empty cells always sort to the bottom). Numeric columns automatically format extreme magnitudes (\\(\\vert{}x\\vert{} &lt; 10^{-3}\\) or \\(\\vert{}x\\vert{} \\ge 10^4\\)) in exponential notation.\nsortable / unsortable: Overrides the global sortable setting for that column.\ndropdown adds a filter menu to the column header. By default, it builds the menu from the distinct values in the column and matches each choice against the whole cell. To name your own choices, write dropdown(Label: value, Other label: first | second). Separate choices with commas and alternative matches with |. With named choices, the filter checks each comma-separated value in a cell and includes the row if any value matches the selected choice.\n\n~~~ {.dynamic-table}\nsrc: data/Examples/example-table.csv\nsearchable: true\nper-page: 4\ncol 0: dropdown\ncol 2: header=\"Right ascension\", number, prepend=\"≈ \", append=\"°\"\ncol 3: unsortable\n~~~",
-    "crumbs": [
-      "Examples",
-      "How to make dynamic tables"
-    ]
-  },
-  {
-    "objectID": "doc/Examples/example3.html#units-citations-and-source-previews",
-    "href": "doc/Examples/example3.html#units-citations-and-source-previews",
-    "title": "How to make dynamic tables",
-    "section": "Units, Citations, and Source Previews",
-    "text": "Units, Citations, and Source Previews\nUse these column options for units, scientific notation, and catalog links:\n\nunits(Unit1: factor1, Unit2: factor2, ...): Implies number and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.\nlatexnum: Treats the column as numeric and displays its values as inline math using the same magnitude thresholds as number. For example, 1.057e-4 displays as \\(1.06 \\times 10^{-4}\\). The formatting updates when the user switches units.\ncitekey takes bare bibliography keys such as ReyesHung:2023udr. Separate multiple keys with semicolons or commas. If you use commas, quote the entire CSV field. The table uses the keys as link labels. For a resolved key, hover to see Quarto’s citation preview or click to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as [1]. If INSPIRE fetching is enabled, missing INSPIRE keys are looked up automatically.\nsimbad takes one astronomical object name or catalog identifier per cell, such as Crab Nebula or GRB 221009A. If the CSV contains only burst numbers, such as 221009A, write col 1: simbad, prepend=\"GRB \" to look them up as names such as GRB 221009A. The column uses the same source catalog and previews as source names in the text. Unmatched names stay as text.\n\n~~~ {.dynamic-table}\nsrc: data/Examples/example-table.csv\nsearchable: true\nper-page: 4\ncol 0: dropdown\ncol 1: simbad\ncol 2: header=$\\alpha$, latexnum, units(deg: 1, arcmin: 60)\ncol 3: citekey, unsortable\n~~~\n\n\n\nCrab Nebula\n\n\n[2]\n\n\nGRB 140206A\n\n\n[3]\n\n\nLHAASO J2032+4102\n\n\n[4]\n\n\nMrk  501\n\n\n[5]\n\n\nPKS 2155-304\n\n\n[6]\n\n\n\n\n\n\\(\\)",
-    "crumbs": [
-      "Examples",
-      "How to make dynamic tables"
-    ]
-  },
-  {
     "objectID": "doc/Examples/example6.html",
     "href": "doc/Examples/example6.html",
     "title": "How to look up references and sources",
@@ -102,59 +58,6 @@
     "crumbs": [
       "Examples",
       "How to look up references and sources"
-    ]
-  },
-  {
-    "objectID": "doc/Examples/example1.html",
-    "href": "doc/Examples/example1.html",
-    "title": "How to write in Quarto Markdown",
-    "section": "",
-    "text": "GitHub Pages transforms plain text files into HTML webpages. In this template, files use the .qmd extension and follow Quarto Markdown syntax. Below are examples of the most commonly used formatting structures.",
-    "crumbs": [
-      "Examples",
-      "How to write in Quarto Markdown"
-    ]
-  },
-  {
-    "objectID": "doc/Examples/example1.html#this-is-a-subsection",
-    "href": "doc/Examples/example1.html#this-is-a-subsection",
-    "title": "How to write in Quarto Markdown",
-    "section": "This is a subsection",
-    "text": "This is a subsection\n\nThis is a sub-subsection\nTo make a section cross-referenceable, append an identifier starting with #sec- to the header. For example, typing ## Mathematical Equations {#sec-maths} allows the section to be referenced anywhere in the document using @sec-maths.",
-    "crumbs": [
-      "Examples",
-      "How to write in Quarto Markdown"
-    ]
-  },
-  {
-    "objectID": "doc/Examples/example1.html#footnotes",
-    "href": "doc/Examples/example1.html#footnotes",
-    "title": "How to write in Quarto Markdown",
-    "section": "Footnotes",
-    "text": "Footnotes\n\n\nFor example, this is a footnote.↩︎",
-    "crumbs": [
-      "Examples",
-      "How to write in Quarto Markdown"
-    ]
-  },
-  {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About this Wiki",
-    "section": "",
-    "text": "MKReyesH",
-    "crumbs": [
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#ai-assistance",
-    "href": "about.html#ai-assistance",
-    "title": "About this Wiki",
-    "section": "AI assistance",
-    "text": "AI assistance\nGemini for Education, accessed through a university Google Workspace for Education account, and ChatGPT, accessed through ChatGPT for Academic Researchers, assisted with writing and revising the template’s filters.",
-    "crumbs": [
-      "About"
     ]
   },
   {
@@ -199,6 +102,116 @@
     "crumbs": [
       "Examples",
       "How to make dynamic diagrams"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example1.html",
+    "href": "doc/Examples/example1.html",
+    "title": "How to write in Quarto Markdown",
+    "section": "",
+    "text": "GitHub Pages transforms plain text files into HTML webpages. In this template, files use the .qmd extension and follow Quarto Markdown syntax. Below are examples of the most commonly used formatting structures.",
+    "crumbs": [
+      "Examples",
+      "How to write in Quarto Markdown"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example1.html#this-is-a-subsection",
+    "href": "doc/Examples/example1.html#this-is-a-subsection",
+    "title": "How to write in Quarto Markdown",
+    "section": "This is a subsection",
+    "text": "This is a subsection\n\nThis is a sub-subsection\nTo make a section cross-referenceable, append an identifier starting with #sec- to the header. For example, typing ## Mathematical Equations {#sec-maths} allows the section to be referenced anywhere in the document using @sec-maths.",
+    "crumbs": [
+      "Examples",
+      "How to write in Quarto Markdown"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example1.html#footnotes",
+    "href": "doc/Examples/example1.html#footnotes",
+    "title": "How to write in Quarto Markdown",
+    "section": "Footnotes",
+    "text": "Footnotes\n\n\nFor example, this is a footnote.↩︎",
+    "crumbs": [
+      "Examples",
+      "How to write in Quarto Markdown"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example2.html",
+    "href": "doc/Examples/example2.html",
+    "title": "How to use LaTeX syntax",
+    "section": "",
+    "text": "Scientific articles and notes are often written in LaTeX. In this template, text from a LaTeX document can be used alongside Markdown in the same .qmd file. Start with the YAML header described in the previous guide, then paste the contents of the LaTeX document body below it.\nPandoc reads the LaTeX it recognizes, and Quarto renders it together with the Markdown on the page. The examples below show some common uses, including how LaTeX labels become Quarto cross-references.",
+    "crumbs": [
+      "Examples",
+      "How to use LaTeX syntax"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example2.html#this-is-a-subsection",
+    "href": "doc/Examples/example2.html#this-is-a-subsection",
+    "title": "How to use LaTeX syntax",
+    "section": "This is a subsection",
+    "text": "This is a subsection\n\nThis is a sub-subsection\nA heading can be linked by its identifier. For example, [this section](#sections-and-subsections) links to this section. To give a heading a specific identifier, place a \\label{...} after it. The heading below can be linked with [Figures and Tables](#sec-labeled-content), which takes you to Figures and Tables.\n\\section{Figures and Tables}\n\\label{labeled-content}",
+    "crumbs": [
+      "Examples",
+      "How to use LaTeX syntax"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example2.html#footnotes",
+    "href": "doc/Examples/example2.html#footnotes",
+    "title": "How to use LaTeX syntax",
+    "section": "Footnotes",
+    "text": "Footnotes\n\n\nThis footnote was written in LaTeX.↩︎",
+    "crumbs": [
+      "Examples",
+      "How to use LaTeX syntax"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example3.html",
+    "href": "doc/Examples/example3.html",
+    "title": "How to make dynamic tables",
+    "section": "",
+    "text": "Standard Markdown tables, as shown in the Quarto Markdown Guide, work well for small static datasets. For larger scientific tables requiring live search, sorting, unit conversions, LaTeX math, or literature references, this template provides a custom dynamic-tables filter that renders interactive Tabulator tables from delimited text files such as CSV, TSV, and other plain-text data files.",
+    "crumbs": [
+      "Examples",
+      "How to make dynamic tables"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example3.html#global-options",
+    "href": "doc/Examples/example3.html#global-options",
+    "title": "How to make dynamic tables",
+    "section": "Global Options",
+    "text": "Global Options\nGlobal options are specified as key: value pairs at the top of the block:\n\nsrc: Path to the input file (required).\ndelimiter: Overrides how the file separates fields. By default, .csv uses one comma and all other extensions, including .tsv, use one or more tabs. Use tab for runs of tabs, space for runs of spaces, or whitespace for runs of either. Quote an exact separator, such as \", \", \"  \", or \"\\t\" for a single tab. Exact separators preserve empty fields between consecutive separators.\nsearchable: Shows or hides the full-row search bar above the table (true or false, default true).\nsortable: Enables or disables sorting across all columns (true or false, default true).\nper-page: Sets the initial number of rows per page (default 15, with a selector for 10, 15, 25, and 50 rows). The pagination footer hides automatically whenever the active row count fits within one page.",
+    "crumbs": [
+      "Examples",
+      "How to make dynamic tables"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example3.html#column-options",
+    "href": "doc/Examples/example3.html#column-options",
+    "title": "How to make dynamic tables",
+    "section": "Column Options",
+    "text": "Column Options\nIndividual columns are configured with col N:, using a 0-based index (col 0: is the first column, col 1: is the second, and so on). Multiple properties for the same column are separated by commas:\n\nheader=...: Replaces the column heading from the input file. Quote a title that contains commas. Math also works here, as in header=$m$.\nprepend=\"...\" and append=\"...\": Add text before or after each nonempty cell. Keep any spaces you want inside the quotes. For example, append=\"°\" adds a unit to the display while the column still sorts by the number in the input file.\nnumber / string: Enforces numeric or alphabetical sorting instead of auto-detection (empty cells always sort to the bottom). Numeric columns automatically format extreme magnitudes (\\(\\vert{}x\\vert{} &lt; 10^{-3}\\) or \\(\\vert{}x\\vert{} \\ge 10^4\\)) in exponential notation.\nsortable / unsortable: Overrides the global sortable setting for that column.\ndropdown adds a filter menu to the column header. By default, it builds the menu from the distinct values in the column and matches each choice against the whole cell. To name your own choices, write dropdown(Label: value, Other label: first | second). Separate choices with commas and alternative matches with |. With named choices, the filter checks each comma-separated value in a cell and includes the row if any value matches the selected choice.\n\n~~~ {.dynamic-table}\nsrc: data/Examples/example-table.csv\ndelimiter: \", \"\nsearchable: true\nper-page: 4\ncol 0: dropdown\ncol 2: header=\"Right ascension\", number, prepend=\"≈ \", append=\"°\"\ncol 3: unsortable\n~~~",
+    "crumbs": [
+      "Examples",
+      "How to make dynamic tables"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example3.html#units-citations-and-source-previews",
+    "href": "doc/Examples/example3.html#units-citations-and-source-previews",
+    "title": "How to make dynamic tables",
+    "section": "Units, Citations, and Source Previews",
+    "text": "Units, Citations, and Source Previews\nUse these column options for units, scientific notation, and catalog links:\n\nunits(Unit1: factor1, Unit2: factor2, ...): Implies number and adds a unit selector to the column header. The first unit listed is active by default; selecting another unit multiplies every numeric cell in the column by its conversion factor.\nlatexnum: Treats the column as numeric and displays its values as inline math using the same magnitude thresholds as number. For example, 1.057e-4 displays as \\(1.06 \\times 10^{-4}\\). The formatting updates when the user switches units.\ncitekey takes bare bibliography keys such as ReyesHung:2023udr. Separate multiple keys in a cell with semicolons by default. To use a different separator, set it on the column, for example citekey(separator: \",\"). The table uses the keys as link labels. For a resolved key, hover to see Quarto’s citation preview or click to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as [1]. If INSPIRE fetching is enabled, missing INSPIRE keys are looked up automatically.\nsimbad takes one astronomical object name or catalog identifier per cell, such as Crab Nebula or GRB 221009A. If the file contains only burst numbers, such as 221009A, write col 1: simbad, prepend=\"GRB \" to look them up as names such as GRB 221009A. The column uses the same source catalog and previews as source names in the text. Unmatched names stay as text.\n\n~~~ {.dynamic-table}\nsrc: data/Examples/example-table.csv\ndelimiter: \", \"\nsearchable: true\nper-page: 4\ncol 0: dropdown\ncol 1: simbad\ncol 2: header=$\\alpha$, latexnum, units(deg: 1, arcmin: 60)\ncol 3: citekey, unsortable\n~~~\n\n\n\nCrab Nebula\n\n\n[2]\n\n\nGRB 140206A\n\n\n[3]\n\n\nLHAASO J2032+4102\n\n\n[4]\n\n\nMrk  501\n\n\n[5]\n\n\nPKS 2155-304\n\n\n[6]\n\n\n\n\n\n\\(\\)",
+    "crumbs": [
+      "Examples",
+      "How to make dynamic tables"
     ]
   },
   {
@@ -268,36 +281,23 @@
     ]
   },
   {
-    "objectID": "doc/Examples/example2.html",
-    "href": "doc/Examples/example2.html",
-    "title": "How to use LaTeX syntax",
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About this Wiki",
     "section": "",
-    "text": "Scientific articles and notes are often written in LaTeX. In this template, text from a LaTeX document can be used alongside Markdown in the same .qmd file. Start with the YAML header described in the previous guide, then paste the contents of the LaTeX document body below it.\nPandoc reads the LaTeX it recognizes, and Quarto renders it together with the Markdown on the page. The examples below show some common uses, including how LaTeX labels become Quarto cross-references.",
+    "text": "MKReyesH",
     "crumbs": [
-      "Examples",
-      "How to use LaTeX syntax"
+      "About"
     ]
   },
   {
-    "objectID": "doc/Examples/example2.html#this-is-a-subsection",
-    "href": "doc/Examples/example2.html#this-is-a-subsection",
-    "title": "How to use LaTeX syntax",
-    "section": "This is a subsection",
-    "text": "This is a subsection\n\nThis is a sub-subsection\nA heading can be linked by its identifier. For example, [this section](#sections-and-subsections) links to this section. To give a heading a specific identifier, place a \\label{...} after it. The heading below can be linked with [Figures and Tables](#sec-labeled-content), which takes you to Figures and Tables.\n\\section{Figures and Tables}\n\\label{labeled-content}",
+    "objectID": "about.html#ai-assistance",
+    "href": "about.html#ai-assistance",
+    "title": "About this Wiki",
+    "section": "AI assistance",
+    "text": "AI assistance\nGemini for Education, accessed through a university Google Workspace for Education account, and ChatGPT, accessed through ChatGPT for Academic Researchers, assisted with writing and revising the template’s filters.",
     "crumbs": [
-      "Examples",
-      "How to use LaTeX syntax"
-    ]
-  },
-  {
-    "objectID": "doc/Examples/example2.html#footnotes",
-    "href": "doc/Examples/example2.html#footnotes",
-    "title": "How to use LaTeX syntax",
-    "section": "Footnotes",
-    "text": "Footnotes\n\n\nThis footnote was written in LaTeX.↩︎",
-    "crumbs": [
-      "Examples",
-      "How to use LaTeX syntax"
+      "About"
     ]
   }
 ]
