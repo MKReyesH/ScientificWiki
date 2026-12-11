@@ -102,9 +102,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-6a232f8e6d03ddb48f7a86583cf57df2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-602dff67907962a772bc1774c290af0e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-6a232f8e6d03ddb48f7a86583cf57df2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-fa075996d0b1a5a6a31264810f41157e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-437da5e0a04c5d306a874c7fdb2d9750.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-fa075996d0b1a5a6a31264810f41157e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/scientificwiki-shared-utils-1.0.0/shared-utils.js"></script>
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
@@ -742,7 +742,7 @@ window.Quarto = {
 <p>Standard Markdown tables, as shown in the <a href="../../doc/Examples/example1.html">Quarto Markdown Guide</a>, work well for small static datasets. For larger scientific tables requiring live search, sorting, unit conversions, LaTeX math, or literature references, this template provides a custom <code>dynamic-tables</code> filter that renders interactive Tabulator tables from delimited text files such as CSV, TSV, and other plain-text data files.</p>
 <section id="quick-one-line-insertion" class="level1">
 <h1>Quick One-Line Insertion</h1>
-<p>Start the file with a header row and give every row the same number of fields. Enclose a field in straight double quotes if it contains the delimiter, a line break, or a double quote. Write a literal double quote inside a quoted field as <code>""</code>. Keep the quotes next to the delimiters. Spaces outside the delimiter are part of the field. Leave a field empty when its value is missing. When runs of separators are treated as one, write <code>""</code> for an empty field.</p>
+<p>Give every row the same number of fields. By default, the table uses the first record after comments and empty lines as its header. Enclose a field in straight double quotes if it contains the delimiter, a line break, or a double quote. Write a literal double quote inside a quoted field as <code>""</code>. Keep the quotes next to the delimiters. Spaces outside the delimiter are part of the field. Leave a field empty when its value is missing. When runs of separators are treated as one, write <code>""</code> for an empty field.</p>
 <p>Write inline math directly in a cell or header using <code>$...$</code> or <code>\(...\)</code>. For display math, use <code>$$...$$</code> or <code>\[...\]</code>.</p>
 <p>To render a file with the default delimiter and interactive settings, write a standalone paragraph starting with <code>!dynamic-table:</code> followed by the file path:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>!dynamic-table: data/Examples/example-table.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -758,6 +758,8 @@ window.Quarto = {
 <ul>
 <li><code>src</code>: Path to the input file (required).</li>
 <li><code>delimiter</code>: Overrides how the file separates fields. By default, <code>.csv</code> uses one comma and all other extensions, including <code>.tsv</code>, use one or more tabs. Use <code>tab</code> for runs of tabs, <code>space</code> for runs of spaces, or <code>whitespace</code> for runs of either. Quote an exact separator, such as <code>", "</code>, <code>"  "</code>, or <code>"\t"</code> for a single tab. Exact separators preserve empty fields between consecutive separators.</li>
+<li><code>comment</code>: Sets the marker for comment lines. The default is <code>#</code>. For example, use <code>comment: "%"</code> for a file with percent-sign comments.</li>
+<li><code>header</code>: Use <code>first</code> (the default) to read column headings from the first record after comments and empty lines. Use <code>none</code> to keep that record as data. The table then labels columns <code>c0</code>, <code>c1</code>, and so on.</li>
 <li><code>searchable</code>: Shows or hides the full-row search bar above the table (<code>true</code> or <code>false</code>, default <code>true</code>).</li>
 <li><code>sortable</code>: Enables or disables sorting across all columns (<code>true</code> or <code>false</code>, default <code>true</code>).</li>
 <li><code>per-page</code>: Sets the initial number of rows per page (default <code>15</code>, with a selector for <code>10</code>, <code>15</code>, <code>25</code>, and <code>50</code> rows). The pagination footer hides automatically whenever the active row count fits within one page.</li>
@@ -767,6 +769,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="column-options">Column Options</h2>
 <p>Individual columns are configured with <code>col N:</code>, using a 0-based index (<code>col 0:</code> is the first column, <code>col 1:</code> is the second, and so on). Multiple properties for the same column are separated by commas:</p>
 <ul>
+<li><code>value=...</code>: Sets the value of the displayed column. <code>c0</code> is the first field in the file, <code>c1</code> is the second, and so on. By default, each displayed column uses the input field at the same index. For example, <code>col 1: value=c0</code> copies the first field into the second displayed column. To add a column, use the next unused index.</li>
 <li><code>header=...</code>: Replaces the column heading from the input file. Quote a title that contains commas. Math also works here, as in <code>header=$m$</code>.</li>
 <li><code>prepend="..."</code> and <code>append="..."</code>: Add text before or after each nonempty cell. Keep any spaces you want inside the quotes. For example, <code>append="°"</code> adds a unit to the display while the column still sorts by the number in the input file.</li>
 <li><code>number</code> / <code>string</code>: Enforces numeric or alphabetical sorting instead of auto-detection (empty cells always sort to the bottom). Numeric columns automatically format extreme magnitudes (<span class="math inline">\(\vert{}x\vert{} &lt; 10^{-3}\)</span> or <span class="math inline">\(\vert{}x\vert{} \ge 10^4\)</span>) in exponential notation.</li>
@@ -793,6 +796,8 @@ window.Quarto = {
 <li><code>citekey</code> takes bare bibliography keys such as <code>ReyesHung:2023udr</code>. Separate multiple keys in a cell with semicolons by default. To use a different separator, set it on the column, for example <code>citekey(separator: ",")</code>. The table uses the keys as link labels. For a resolved key, hover to see Quarto’s citation preview or click to jump to the reference. The entries appear in the page’s reference list alongside citations in the text, such as <span class="citation" data-cites="ReyesHung:2023udr">[<a href="#ref-ReyesHung:2023udr" role="doc-biblioref">1</a>]</span>. If <a href="../../doc/Examples/example6.html#inspire-references">INSPIRE fetching</a> is enabled, missing INSPIRE keys are looked up automatically.</li>
 <li><code>simbad</code> takes one astronomical object name or catalog identifier per cell, such as <code>Crab Nebula</code> or <code>GRB 221009A</code>. If the file contains only burst numbers, such as <code>221009A</code>, write <code>col 1: simbad, prepend="GRB "</code> to look them up as names such as <code>GRB 221009A</code>. The column uses the same source catalog and previews as <a href="../../doc/Examples/example6.html#simbad-sources">source names in the text</a>. Unmatched names stay as text.</li>
 </ul>
+<p>A formula such as <code>value=c2/15</code> computes a number from the source columns. Use the same math syntax as in <a href="../../doc/Examples/example4.html">dynamic plots</a>, including <code>*</code>, <code>/</code>, <code>**</code>, and functions such as <code>sqrt(c0)</code> or <code>max(c0, c1)</code>. The referenced columns must contain numbers wherever a value is present. A missing input or a result such as division by zero leaves the cell empty. Sorting and filtering use the computed value before display formatting.</p>
+<p>In the last column below, dividing right ascension in degrees by 15 gives right ascension in hours.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">~~~ {.dynamic-table}</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="in">src: data/Examples/example-table.csv</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="in">delimiter: ", "</span></span>
@@ -802,8 +807,9 @@ window.Quarto = {
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="in">col 1: simbad</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="in">col 2: header=$\alpha$, latexnum, units(deg: 1, arcmin: 60)</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="in">col 3: citekey, unsortable</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="in">~~~</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="tabulator-container-wrap" data-headers="[&quot;Object class&quot;,&quot;Source&quot;,&quot;$\\alpha$ [deg]&quot;,&quot;Reference&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Supernova remnant&quot;,&quot;col_1&quot;:&quot;Crab Nebula&quot;,&quot;col_2&quot;:&quot;83.6324&quot;,&quot;col_3&quot;:&quot;Rubtsov:2016bea&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;Gamma-ray burst&quot;,&quot;col_1&quot;:&quot;GRB 140206A&quot;,&quot;col_2&quot;:&quot;145.3204&quot;,&quot;col_3&quot;:&quot;Gotz:2014vza&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;Galactic gamma-ray source&quot;,&quot;col_1&quot;:&quot;LHAASO J2032+4102&quot;,&quot;col_2&quot;:&quot;308.0000&quot;,&quot;col_3&quot;:&quot;Cao:2021tat&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Blazar&quot;,&quot;col_1&quot;:&quot;Mrk  501&quot;,&quot;col_2&quot;:&quot;253.4676&quot;,&quot;col_3&quot;:&quot;MAGIC:2007etg&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Blazar&quot;,&quot;col_1&quot;:&quot;PKS 2155-304&quot;,&quot;col_2&quot;:&quot;329.7169&quot;,&quot;col_3&quot;:&quot;HESS:2013udx&quot;,&quot;id&quot;:4}]" data-columns="[{&quot;dropdown&quot;:true,&quot;field&quot;:&quot;col_0&quot;,&quot;index&quot;:0,&quot;math&quot;:false,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_1&quot;,&quot;index&quot;:1,&quot;math&quot;:false,&quot;simbad&quot;:true,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_2&quot;,&quot;header&quot;:&quot;$\\alpha$&quot;,&quot;index&quot;:2,&quot;latexnum&quot;:true,&quot;map&quot;:{&quot;arcmin&quot;:60,&quot;deg&quot;:1},&quot;math&quot;:true,&quot;type&quot;:&quot;number&quot;,&quot;units&quot;:[&quot;deg&quot;,&quot;arcmin&quot;]},{&quot;citekey&quot;:&quot;;&quot;,&quot;field&quot;:&quot;col_3&quot;,&quot;index&quot;:3,&quot;math&quot;:false,&quot;sortable&quot;:false,&quot;type&quot;:&quot;string&quot;}]" data-searchable="true" data-perpage="4" data-sortable="true"></div>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="in">col 4: value=c2/15, header="$\alpha$ [h]", latexnum</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="in">~~~</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="tabulator-container-wrap" data-headers="[&quot;Object class&quot;,&quot;Source&quot;,&quot;$\\alpha$ [deg]&quot;,&quot;Reference&quot;,&quot;c2/15&quot;]" data-rows="[{&quot;col_0&quot;:&quot;Supernova remnant&quot;,&quot;col_1&quot;:&quot;Crab Nebula&quot;,&quot;col_2&quot;:&quot;83.6324&quot;,&quot;col_3&quot;:&quot;Rubtsov:2016bea&quot;,&quot;id&quot;:0},{&quot;col_0&quot;:&quot;Gamma-ray burst&quot;,&quot;col_1&quot;:&quot;GRB 140206A&quot;,&quot;col_2&quot;:&quot;145.3204&quot;,&quot;col_3&quot;:&quot;Gotz:2014vza&quot;,&quot;id&quot;:1},{&quot;col_0&quot;:&quot;Galactic gamma-ray source&quot;,&quot;col_1&quot;:&quot;LHAASO J2032+4102&quot;,&quot;col_2&quot;:&quot;308.0000&quot;,&quot;col_3&quot;:&quot;Cao:2021tat&quot;,&quot;id&quot;:2},{&quot;col_0&quot;:&quot;Blazar&quot;,&quot;col_1&quot;:&quot;Mrk  501&quot;,&quot;col_2&quot;:&quot;253.4676&quot;,&quot;col_3&quot;:&quot;MAGIC:2007etg&quot;,&quot;id&quot;:3},{&quot;col_0&quot;:&quot;Blazar&quot;,&quot;col_1&quot;:&quot;PKS 2155-304&quot;,&quot;col_2&quot;:&quot;329.7169&quot;,&quot;col_3&quot;:&quot;HESS:2013udx&quot;,&quot;id&quot;:4}]" data-columns="[{&quot;dropdown&quot;:true,&quot;field&quot;:&quot;col_0&quot;,&quot;index&quot;:0,&quot;math&quot;:false,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_1&quot;,&quot;index&quot;:1,&quot;math&quot;:false,&quot;simbad&quot;:true,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_2&quot;,&quot;header&quot;:&quot;$\\alpha$&quot;,&quot;index&quot;:2,&quot;latexnum&quot;:true,&quot;map&quot;:{&quot;arcmin&quot;:60,&quot;deg&quot;:1},&quot;math&quot;:true,&quot;type&quot;:&quot;number&quot;,&quot;units&quot;:[&quot;deg&quot;,&quot;arcmin&quot;]},{&quot;citekey&quot;:&quot;;&quot;,&quot;field&quot;:&quot;col_3&quot;,&quot;index&quot;:3,&quot;math&quot;:false,&quot;sortable&quot;:false,&quot;type&quot;:&quot;string&quot;},{&quot;field&quot;:&quot;col_4&quot;,&quot;formula&quot;:&quot;c2/15&quot;,&quot;header&quot;:&quot;$\\alpha$ [h]&quot;,&quot;index&quot;:4,&quot;latexnum&quot;:true,&quot;math&quot;:true,&quot;type&quot;:&quot;number&quot;}]" data-searchable="true" data-perpage="4" data-sortable="true" data-formula-inputs="{&quot;rows&quot;:[[&quot;Supernova remnant&quot;,&quot;Crab Nebula&quot;,&quot;83.6324&quot;,&quot;Rubtsov:2016bea&quot;],[&quot;Gamma-ray burst&quot;,&quot;GRB 140206A&quot;,&quot;145.3204&quot;,&quot;Gotz:2014vza&quot;],[&quot;Galactic gamma-ray source&quot;,&quot;LHAASO J2032+4102&quot;,&quot;308.0000&quot;,&quot;Cao:2021tat&quot;],[&quot;Blazar&quot;,&quot;Mrk  501&quot;,&quot;253.4676&quot;,&quot;MAGIC:2007etg&quot;],[&quot;Blazar&quot;,&quot;PKS 2155-304&quot;,&quot;329.7169&quot;,&quot;HESS:2013udx&quot;]],&quot;width&quot;:4}"></div>
 <div class="dynamic-table-rendered-cells" hidden="hidden">
 <div data-table-cell="0-col_1">
 <a href="https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201" class="simbad" data-simbad-oid="795871">Crab Nebula</a>
@@ -1587,6 +1593,44 @@ window.Quarto = {
     }
   };
 
+  // Computes numeric columns once, before Tabulator sorts or filters the rows.
+  function evaluateColumns(columns, rows, { width, rows: sourceRows }) {
+    const inputs = Array.from({length: width}, (_, index) => `c${index}`);
+    const numericColumns = new Map();
+
+    function numericColumn(name) {
+      if (!numericColumns.has(name)) {
+        const index = Number(name.slice(1));
+        const values = sourceRows.map((row, i) => {
+          const value = row[index].trim();
+          if (value === "") return null;
+          const number = Number(value);
+          if (!Number.isFinite(number)) {
+            throw new Error(`source column ${name} must be numeric (data row ${i + 1} contains "${value}")`);
+          }
+          return number;
+        });
+        numericColumns.set(name, values);
+      }
+      return numericColumns.get(name);
+    }
+
+    for (const column of columns) {
+      if (!column.formula) continue;
+      try {
+        const { dependencies, evaluate } = window.MathExpressions.compileExpression(column.formula, inputs);
+        const values = dependencies.map(numericColumn);
+        rows.forEach((row, index) => {
+          const args = values.map(columnValues => columnValues[index]);
+          const result = args.includes(null) ? null : evaluate(...args);
+          row[column.field] = Number.isFinite(result) ? result : "";
+        });
+      } catch (error) {
+        throw new Error(`col ${column.index}, value=${column.formula}: ${error.message}`);
+      }
+    }
+  }
+
   // Controller managing Tabulator lifecycle and table-specific rendering.
   class TabulatorTableController {
     constructor(container) {
@@ -1606,6 +1650,10 @@ window.Quarto = {
           factor: unit ? config.map[unit] : 1
         };
       });
+
+      if (container.dataset.formulaInputs) {
+        evaluateColumns(this.columnConfigs, this.rows, JSON.parse(container.dataset.formulaInputs));
+      }
 
       this.table = null;
       this.init();
@@ -1743,7 +1791,16 @@ window.Quarto = {
   }
 
   function initDynamicTables() {
-    document.querySelectorAll(".tabulator-container-wrap").forEach(el => new TabulatorTableController(el));
+    document.querySelectorAll(".tabulator-container-wrap").forEach(container => {
+      try {
+        new TabulatorTableController(container);
+      } catch (error) {
+        const message = document.createElement("p");
+        message.className = "text-danger";
+        message.textContent = `Cannot render table: ${error.message}`;
+        container.replaceChildren(message);
+      }
+    });
   }
 
   if (document.readyState === "loading") {
