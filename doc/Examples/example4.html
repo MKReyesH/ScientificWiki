@@ -2001,7 +2001,6 @@ window.Quarto = {
         const uVals = Domain.sampleParam(p0, spec.points);
         const vVals = Domain.sampleParam(p1, spec.points);
         const X = new Array(vVals.length), Y = new Array(vVals.length), Z = new Array(vVals.length);
-        const flatX = [], flatY = [], flatZ = [];
 
         for (let j = 0; j < vVals.length; j++) {
           paramVec[idx1] = vVals[j];
@@ -2010,11 +2009,10 @@ window.Quarto = {
             paramVec[idx0] = uVals[i];
             spec.evalPoint(out, paramVec);
             rowX[i] = out[0]; rowY[i] = out[1]; rowZ[i] = out[2];
-            flatX.push(out[0]); flatY.push(out[1]); flatZ.push(out[2]);
           }
           X[j] = rowX; Y[j] = rowY; Z[j] = rowZ;
         }
-        return { trace: { type: "surface", name, x: X, y: Y, z: Z, showscale: false }, xs: flatX, ys: flatY, zs: flatZ };
+        return { trace: { type: "surface", name, x: X, y: Y, z: Z, showscale: false } };
       }
 
       const [p0] = spec.domainParams;
@@ -2319,11 +2317,6 @@ window.Quarto = {
       );
     }
 
-    // Checks whether a hidden curve is still required by an active shading rule
-    isCurveNeededByVisibleShade(curveId) {
-      return this.shadeRules.some((r, i) => this.isShadeActive(i) && shadeCurveIds(r).includes(curveId));
-    }
-
     // Shares compatible sliders and samples each slider's values once.
     collectSliders() {
       const seen = new Map();
@@ -2468,13 +2461,12 @@ window.Quarto = {
         const indices = [], xs = [], ys = [], zs = [];
 
         this.specs.forEach((spec, idx) => {
-          const needed = this.curveVisible[idx] || this.isCurveNeededByVisibleShade(spec.id);
           const stale = sliderName !== null
             ? spec.sliderNames.has(sliderName)
             : (resampleZoom ? spec.isExplicitYX : (this.evalDirty[idx] || !this.evalCache[idx]));
 
           if (stale) {
-            if (needed) {
+            if (this.curveVisible[idx]) {
               const entry = this.evaluateCurveAt(idx, sliderEnv, scales);
               indices.push(shadeCount + idx);
               xs.push(entry.trace.x);
