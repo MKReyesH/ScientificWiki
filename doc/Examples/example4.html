@@ -987,14 +987,14 @@ window.Quarto = {
 <li><code>src</code> gives the path to the data file (required).</li>
 <li><code>delimiter</code> uses commas for <code>.csv</code> and runs of tabs for other extensions by default. For a file separated by spaces or tabs, use <code>delimiter: whitespace</code>. See <a href="../../doc/Examples/example3.html#global-options">the table guide</a> for the other delimiter options.</li>
 <li><code>comment</code> defaults to <code>#</code>. Set <code>comment: "%"</code> or <code>comment: "//"</code> if the file uses a different marker.</li>
-<li><code>header</code> defaults to <code>none</code>, so the plot reads every record after comments and empty lines. Use <code>header: first</code> if the first remaining record contains column headings.</li>
+<li><code>header-row</code> defaults to <code>none</code>, so the plot reads every record after comments and empty lines. Use <code>header-row: first</code> if the first remaining record contains column headings.</li>
 <li><code>x</code> and <code>y</code> give the required coordinate expressions. Refer to the first column as <code>c0</code>, the second as <code>c1</code>, and so on. Add <code>z</code> for 3D data.</li>
 </ul>
 <p>File plots also support <code>vars:</code>, <code>sliders:</code>, <code>label</code>, <code>color</code>, <code>mode</code>, and <code>smooth</code>. Their default <code>mode</code> is <code>lines+markers</code>, and <code>smooth</code> defaults to <code>false</code>.</p>
 <p>The next example lists both the measured data and its model under <code>curves</code> to show them on the same plot.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">~~~ {#damped-data .plot-file}</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="in">src: data/Examples/example-plot-damped.csv</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="in">header: first</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="in">header-row: first</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="in">x: c0</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="in">y: c1</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="in">label: Measured amplitude</span></span>
