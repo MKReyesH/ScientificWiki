@@ -87,7 +87,18 @@
     "href": "doc/Examples/example6.html",
     "title": "How to look up references and sources",
     "section": "",
-    "text": "A page can look up papers from INSPIRE-HEP and astronomical objects from SIMBAD when Quarto renders it. On GitHub Pages, the deployment saves the downloaded records for later builds. To use either service in a table, see dynamic tables.\n\nINSPIRE References\nSet inspire-fetching: true in _quarto.yml to look up missing references in INSPIRE-HEP. Without that setting, or with inspire-fetching: false, citations use the page bibliography alone.\nWrite a citation using its INSPIRE key, such as [@Gotz:2014vza]. The filter checks the page bibliography first and looks up the paper if the key is missing. The citation appears in the page’s reference list, as in [1].\n\n\nSIMBAD Sources\nUse source-catalog: data/sources.json in _quarto.yml to read source details from a file in the project. Give each object an ID and list the names it goes by. For example, an entry for the Crab Nebula could look like this.\n{\n  \"795871\": {\n    \"main_id\": \"M   1\",\n    \"names\": [\"Crab Nebula\"],\n    \"url\": \"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201\",\n    \"object_type\": \"Supernova remnant\",\n    \"ra_deg\": 83.6324,\n    \"dec_deg\": 22.0174,\n    \"distance\": 2,\n    \"distance_unit\": \"kpc\"\n  }\n}\nSet simbad-fetching: true to look up names that are missing from the file. With the switch omitted or set to false, the file still works and names missing from it appear as ordinary text.\nIn the text, put the source name in brackets followed by {.simbad}.\nThe [Crab Nebula]{.simbad} is a supernova remnant.\nThe Crab Nebula is a supernova remnant. Hover over the name or click it to see the source details and a link to SIMBAD. A name that SIMBAD cannot match stays as ordinary text.\n\n\n\n\n\n\nReferences\n\n[1] Gotz D, Laurent P, Antier S, Covino S, D’Avanzo P, D’Elia V and Melandri A 2014 GRB 140206A: the most distant polarized Gamma-Ray Burst Mon. Not. Roy. Astron. Soc. 444 2776–82",
+    "text": "When you cite a paper or mention an astronomical object, Quarto can look up the details during rendering. The inspire-fetching filter adds missing references from INSPIRE-HEP, and the simbad-fetching filter adds previews for objects found in SIMBAD. On GitHub Pages, the deployment saves downloaded records for later builds. You can also use citations and source previews in dynamic tables.",
+    "crumbs": [
+      "Examples",
+      "How to look up references and sources"
+    ]
+  },
+  {
+    "objectID": "doc/Examples/example6.html#local-source-catalog",
+    "href": "doc/Examples/example6.html#local-source-catalog",
+    "title": "How to look up references and sources",
+    "section": "Local Source Catalog",
+    "text": "Local Source Catalog\nTo use your own catalog, set its path in _quarto.yml.\nsource-catalog: data/sources.json\nGive each object an ID, a main name, a list of aliases, and a URL. You can also include details such as the object type, coordinates, distance, and redshift. For example, you could add the Crab Nebula as follows.\n{\n  \"795871\": {\n    \"main_id\": \"M   1\",\n    \"names\": [\"Crab Nebula\"],\n    \"url\": \"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201\",\n    \"object_type\": \"Supernova remnant\",\n    \"ra_deg\": 83.6324,\n    \"dec_deg\": 22.0174,\n    \"distance\": 2,\n    \"distance_unit\": \"kpc\"\n  }\n}",
     "crumbs": [
       "Examples",
       "How to look up references and sources"

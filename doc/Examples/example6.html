@@ -608,35 +608,46 @@ window.Quarto = {
 </header>
 
 
-<p>A page can look up papers from INSPIRE-HEP and astronomical objects from SIMBAD when Quarto renders it. On GitHub Pages, the deployment saves the downloaded records for later builds. To use either service in a table, see <a href="../../doc/Examples/example3.html">dynamic tables</a>.</p>
+<p>When you cite a paper or mention an astronomical object, Quarto can look up the details during rendering. The <code>inspire-fetching</code> filter adds missing references from INSPIRE-HEP, and the <code>simbad-fetching</code> filter adds previews for objects found in SIMBAD. On GitHub Pages, the deployment saves downloaded records for later builds. You can also use citations and source previews in <a href="../../doc/Examples/example3.html">dynamic tables</a>.</p>
 <section id="inspire-references" class="level1">
 <h1>INSPIRE References</h1>
-<p>Set <code>inspire-fetching: true</code> in <code>_quarto.yml</code> to look up missing references in INSPIRE-HEP. Without that setting, or with <code>inspire-fetching: false</code>, citations use the page bibliography alone.</p>
-<p>Write a citation using its INSPIRE key, such as <code>[@Gotz:2014vza]</code>. The filter checks the page bibliography first and looks up the paper if the key is missing. The citation appears in the page’s reference list, as in <span class="citation" data-cites="Gotz:2014vza">[<a href="#ref-Gotz:2014vza" role="doc-biblioref">1</a>]</span>.</p>
+<p>To look up missing references, set this option in <code>_quarto.yml</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">inspire-fetching</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The filter checks the page bibliography first. With fetching switched off, citations still use that bibliography.</p>
+<p>Write the paper’s INSPIRE key inside a Quarto citation.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>The polarization of GRB 140206A was reported in <span class="co">[</span><span class="ot">@Gotz:2014vza</span><span class="co">]</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The polarization of GRB 140206A was reported in <span class="citation" data-cites="Gotz:2014vza">[<a href="#ref-Gotz:2014vza" role="doc-biblioref">1</a>]</span>. Hover over the citation to see the reference, which also appears in the bibliography at the end of the page.</p>
 </section>
 <section id="simbad-sources" class="level1">
 <h1>SIMBAD Sources</h1>
-<p>Use <code>source-catalog: data/sources.json</code> in <code>_quarto.yml</code> to read source details from a file in the project. Give each object an ID and list the names it goes by. For example, an entry for the Crab Nebula could look like this.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"795871"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"main_id"</span><span class="fu">:</span> <span class="st">"M   1"</span><span class="fu">,</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"names"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"Crab Nebula"</span><span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"url"</span><span class="fu">:</span> <span class="st">"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201"</span><span class="fu">,</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"object_type"</span><span class="fu">:</span> <span class="st">"Supernova remnant"</span><span class="fu">,</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"ra_deg"</span><span class="fu">:</span> <span class="fl">83.6324</span><span class="fu">,</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"dec_deg"</span><span class="fu">:</span> <span class="fl">22.0174</span><span class="fu">,</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"distance"</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"distance_unit"</span><span class="fu">:</span> <span class="st">"kpc"</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Set <code>simbad-fetching: true</code> to look up names that are missing from the file. With the switch omitted or set to <code>false</code>, the file still works and names missing from it appear as ordinary text.</p>
-<p>In the text, put the source name in brackets followed by <code>{.simbad}</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>The <span class="co">[</span><span class="ot">Crab Nebula</span><span class="co">]</span>{.simbad} is a supernova remnant.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The <a href="https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201" class="simbad" data-simbad-oid="795871">Crab Nebula</a> is a supernova remnant. Hover over the name or click it to see the source details and a link to SIMBAD. A name that SIMBAD cannot match stays as ordinary text.</p>
+<p>To look up astronomical objects, set this option in <code>_quarto.yml</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">simbad-fetching</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The filter checks the local source catalog first if you configure one. With fetching switched off, names in that catalog still get previews. Unresolved names appear as ordinary text.</p>
+<p>Write the source name in square brackets followed by <code>{.simbad}</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">GRB 140206A</span><span class="co">]</span>{.simbad} is a gamma-ray burst.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><a href="https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Fermi%20bn140206304" class="simbad" data-simbad-oid="8447519">GRB 140206A</a> is a gamma-ray burst. Hover over the name or click it to see the source details and a link to SIMBAD.</p>
+<section id="local-source-catalog" class="level2">
+<h2 class="anchored" data-anchor-id="local-source-catalog">Local Source Catalog</h2>
+<p>To use your own catalog, set its path in <code>_quarto.yml</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source-catalog</span><span class="kw">:</span><span class="at"> data/sources.json</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Give each object an ID, a main name, a list of aliases, and a URL. You can also include details such as the object type, coordinates, distance, and redshift. For example, you could add the Crab Nebula as follows.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"795871"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"main_id"</span><span class="fu">:</span> <span class="st">"M   1"</span><span class="fu">,</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"names"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"Crab Nebula"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"url"</span><span class="fu">:</span> <span class="st">"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201"</span><span class="fu">,</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"object_type"</span><span class="fu">:</span> <span class="st">"Supernova remnant"</span><span class="fu">,</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"ra_deg"</span><span class="fu">:</span> <span class="fl">83.6324</span><span class="fu">,</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"dec_deg"</span><span class="fu">:</span> <span class="fl">22.0174</span><span class="fu">,</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"distance"</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"distance_unit"</span><span class="fu">:</span> <span class="st">"kpc"</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 
 
+</section>
 </section>
 
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" role="list">
@@ -1266,7 +1277,7 @@ window.Quarto = {
   }
 })();
 </script>
-<script type="application/json" id="simbad-objects">{"795871":{"dec_deg":22.0174,"distance":2,"distance_unit":"kpc","main_id":"M   1","names":["Crab Nebula"],"object_type":"SuperNova Remnant","otype":"SNR","ra_deg":83.6324,"redshift":null,"thumbnail":"../../cache/simbad-fetching/thumbnails/795871.jpg","update_date":"2026-10-05","url":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20%20%201"}}</script>
+<script type="application/json" id="simbad-objects">{"8447519":{"dec_deg":66.76186111111112,"distance":null,"distance_unit":null,"main_id":"Fermi bn140206304","names":["GRB 140206A"],"object_type":"Gamma-ray Burst","otype":"gB","ra_deg":145.32041666666666,"redshift":2.739,"thumbnail":"../../cache/simbad-fetching/thumbnails/8447519.jpg","update_date":"2026-09-11","url":"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Fermi%20bn140206304"}}</script>
 <script>
 (() => {
   // Builds an object preview from the catalog record and names used on the page.
