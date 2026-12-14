@@ -758,7 +758,7 @@ window.Quarto = {
 <li><code>src</code> sets the path to the data file (required).</li>
 <li><code>delimiter</code> sets the separator between fields. The default is a comma for CSV and one or more tabs for other files. Use <code>tab</code>, <code>space</code>, or <code>whitespace</code> for runs of tabs, spaces, or either. Quote a literal delimiter, as in <code>delimiter: ", "</code>. Use <code>delimiter: "\t"</code> for a single tab.</li>
 <li><code>comment</code> sets the marker for comment lines. It defaults to <code>#</code>. Use <code>comment: "%"</code> for a file with percent-sign comments.</li>
-<li><code>header-row</code> controls how the reader treats the first record. Use <code>first</code> (the default) to read the headings from the first row after comments and blank lines. Use <code>none</code> to keep that row as data.</li>
+<li><code>header-row</code> defaults to <code>true</code>, which reads column headings from the first record after comments and blank lines. Use <code>header-row: false</code> to keep that record as data.</li>
 <li><code>searchable</code> shows or hides the search bar above the table (<code>true</code> or <code>false</code>, default <code>true</code>).</li>
 <li><code>sortable</code> enables or disables sorting across all columns (<code>true</code> or <code>false</code>, default <code>true</code>).</li>
 <li><code>per-page</code> sets the initial number of rows per page (default 15). The page controls appear when more rows are available.</li>
